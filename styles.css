@@ -34,8 +34,23 @@
   .logo-area { display: flex; align-items: center; gap: 9px; }
   .aditya-logo-img { height: 90px; width: 160px; object-fit: contain; display: block; }
   .aditya-access-icon { color: var(--blue-mid); display: flex; align-items: center; justify-content: center; width: 72px; height: 72px; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
-  .aditya-access-icon svg * { transform-box: fill-box; transform-origin: center; }
-  .aditya-access-icon .ac-path { transform-origin: top right; }
+  .aditya-access-icon svg { overflow: visible; }
+  .aditya-access-icon :is(.moon, .carm, .pg, .sg, .arm) { transform-box: fill-box; }
+  .aditya-access-icon .moon { transform-origin: top center; }
+  .aditya-access-icon .carm { transform-origin: 19.9% 73.2%; }
+  .aditya-access-icon .pg { transform-origin: 48.2% 53%; }
+  .aditya-access-icon .sg { transform-origin: 50% 50%; }
+  .aditya-access-icon .arm { transform-origin: 78% 22%; }
+  .aditya-access-icon.play .moon { animation: ai-moon-rock .8s .22s ease-in-out; }
+  .aditya-access-icon.play .carm { animation: ai-chevron-flick .3s .1s ease-in-out; }
+  .aditya-access-icon.play .pg { animation: ai-body-wobble .8s ease-in-out; }
+  .aditya-access-icon.play .arm { animation: ai-arm-swing .4s .2s ease-in-out; }
+  .aditya-access-icon.play .sg { animation: ai-legs-spin 1s .4s ease-in-out both; }
+  @keyframes ai-moon-rock { 30% { transform: rotate(15deg); } 65% { transform: rotate(-15deg); } }
+  @keyframes ai-chevron-flick { 50% { transform: rotate(-20deg); } }
+  @keyframes ai-body-wobble { 33% { transform: rotate(5deg); } 66% { transform: rotate(-5deg); } }
+  @keyframes ai-arm-swing { 50% { transform: rotate(-60deg); } }
+  @keyframes ai-legs-spin { from { transform: rotate(0); } to { transform: rotate(-360deg); } }
   nav { display: flex; gap: 2px; flex-wrap: wrap; }
   nav a { color: var(--blue-dark); text-decoration: none; font-size: 0.9rem; font-weight: 600; padding: 8px 14px; border-radius: 8px; transition: background .25s ease, color .25s ease, transform .15s ease; }
   nav a:hover { transform: translateY(-1px); }
