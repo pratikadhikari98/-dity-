@@ -31,16 +31,38 @@ const lisp = (info, expression) => ({
         .flatMap((s) => (s.kind === "table" ? s.derivations.flat(2) : s.derivations)),
 });
 
+// तसिल् प्रत्ययान्त अव्यय (यतः, इतरतः)
+const tas = (stem) => ({
+    info: `${toDevanagari(stem)} + तसिल्`,
+    run: () => {
+        const tries = [
+            `(sup (:tadDita (:prAtipadika ${stem}) tasi~l) puM praTamA eka)`,
+            `(sup (:avyaya (:tadDita (:prAtipadika ${stem}) tasi~l)))`,
+            `(tadDita (:prAtipadika ${stem}) tasi~l)`,
+            `(sup (:tadDita (:sup (:prAtipadika ${stem}) napuMsaka paYcamI eka) tasi~l) napuMsaka praTamA eka)`,
+        ];
+        const all = [];
+        for (const t of tries) {
+            const r = v.evaluateLisp(t);
+            const found = r.blocks.flatMap((b) => b.sections)
+                .flatMap((s) => (s.kind === "table" ? s.derivations.flat(2) : s.derivations));
+            console.log(`TRY ${t} => ${found.map((x) => x.text)} ${r.error ?? ""} ${r.warnings}`);
+            all.push(...found);
+        }
+        return all;
+    },
+});
+
 // [श्लोकमा देखिने पद, Vidyut ले बनाउनुपर्ने रूप (SLP1), कसरी]
 const words = [
     ["जन्मादि", "janmAdi", sup("janmAdi", Nap, V1, Eka)],
     ["अस्य", "asya", sup("idam", Pum, V6, Eka)],
-    ["यतः", "yataH", lisp("यद् + तसिल्", "(sup (:tadDita (:prAtipadika yad) tasi~l) puM praTamA eka)")],
+    ["यतः", "yataH", tas("yad")],
     ["अन्वयात्", "anvayAt", sup("anvaya", Pum, V5, Eka)],
-    ["इतरतः", "itarataH", lisp("इतर + तसिल्", "(sup (:tadDita (:prAtipadika itara) tasi~l) puM praTamA eka)")],
+    ["इतरतः", "itarataH", tas("itara")],
     ["अर्थेषु", "arTezu", sup("arTa", Pum, V7, Bahu)],
     ["अभिज्ञः", "aBijYaH", sup("aBijYa", Pum, V1, Eka, { krdanta: { dhatu: { aupadeshika: "jYA\\", gana: Gana.Kryadi, prefixes: ["aBi"] }, krt: Krt.ka } })],
-    ["स्वराट्", "svarAw", sup("svarAj", Pum, V1, Eka)],
+    ["स्वराट्", "svarAw", sup("svarAj", Pum, V1, Eka, { krdanta: { dhatu: { aupadeshika: "rAj~^", gana: Gana.Bhvadi }, krt: Krt.kvip, upapada: { stem: "sva" } } })],
     ["तेने", "tene", tin("तन् धातु · लिट् · प्रथम पुरुष एकवचन", { aupadeshika: "tanu~^", gana: Gana.Tanadi }, Lakara.Lit, Eka)],
     ["ब्रह्म", "brahma", sup("brahman", Nap, V2, Eka)],
     ["हृदा", "hfdA", sup("hfd", Nap, V3, Eka)],
@@ -57,7 +79,7 @@ const words = [
 ];
 
 // पदान्तका वैकल्पिक रूप (त्/द्, म्/अनुस्वार) एउटै मान्ने
-const norm = (s) => s.replace(/d$/, "t").replace(/M$/, "m").replace(/q$/, "w");
+const norm = (s) => s.replace(/s$/, "H").replace(/d$/, "t").replace(/M$/, "m").replace(/q$/, "w");
 
 const out = {};
 for (const [word, slp1, how] of words) {
