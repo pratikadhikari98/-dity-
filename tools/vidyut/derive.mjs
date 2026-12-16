@@ -62,7 +62,7 @@ const words = [
     ["इतरतः", "itarataH", tas("itara")],
     ["अर्थेषु", "arTezu", sup("arTa", Pum, V7, Bahu)],
     ["अभिज्ञः", "aBijYaH", sup("aBijYa", Pum, V1, Eka, { krdanta: { dhatu: { aupadeshika: "jYA\\", gana: Gana.Kryadi, prefixes: ["aBi"] }, krt: Krt.ka } })],
-    ["स्वराट्", "svarAw", sup("svarAj", Pum, V1, Eka, { krdanta: { dhatu: { aupadeshika: "rAj~^", gana: Gana.Bhvadi }, krt: Krt.kvip, upapada: { stem: "sva" } } })],
+    ["स्वराट्", "svarAw", sup("svarAj", Pum, V1, Eka, { krdanta: { dhatu: { aupadeshika: "rAjf~^", gana: Gana.Bhvadi }, krt: Krt.kvip, upapada: { stem: "sva" } } })],
     ["तेने", "tene", tin("तन् धातु · लिट् · प्रथम पुरुष एकवचन", { aupadeshika: "tanu~^", gana: Gana.Tanadi }, Lakara.Lit, Eka)],
     ["ब्रह्म", "brahma", sup("brahman", Nap, V2, Eka)],
     ["हृदा", "hfdA", sup("hfd", Nap, V3, Eka)],
