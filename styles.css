@@ -1165,6 +1165,7 @@
 .about-inner { align-items: stretch; }
 .about-photo { display: flex; background: var(--white); border-radius: 20px; box-shadow: 0 14px 34px rgba(92,47,38,0.16); overflow: hidden; }
 .about-photo img { width: 100%; height: 100%; object-fit: contain; border-radius: 0; box-shadow: none; }
+.about-photo a { display: block; width: 100%; }
 @media (max-width: 768px) { .about-photo { border-radius: 14px; box-shadow: 0 8px 20px rgba(92,47,38,0.16); } }
 @media (min-width: 769px) { .about-text.preeti-about { font-size: 1.75rem; } }
 

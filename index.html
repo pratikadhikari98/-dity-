@@ -53,7 +53,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link href="https://fonts.googleapis.com/css2?family=Akshar:wght@400;500;600;700&family=Eczar:wght@400;500;600;700;800&family=Khand:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700;900&family=Noto+Serif+Devanagari:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261216a" id="themeStylesheet">
+<link rel="stylesheet" href="styles.css?v=20261216b" id="themeStylesheet">
 <style>
   .news-page-inner { max-width: 1080px; margin: 0 auto; padding-top: 14px; }
   .news-feed-section { padding-top: 10px; padding-bottom: 10px; }
@@ -525,7 +525,7 @@ document.addEventListener('click', function(e){
 <section class="why-section" id="purpose">
   <div class="about-inner">
     <div class="about-photo">
-      <img src="photos/about-krishna.webp" alt="प्रतीक अधिकारी">
+      <a href="?book=bhagavat#view=book" aria-label="श्रीमद्भागवतमहापुराणम् पढ्नुहोस्"><img src="photos/bhagavat-about.webp" alt="श्रीमद्भागवतमहापुराणम्"></a>
     </div>
     <div class="about-textcard">
       <p class="about-text" id="aboutText" data-source="data/about.json"></p>
@@ -1059,7 +1059,12 @@ document.addEventListener('click', function(e){
     var withTimeout = function (p, ms) { return Promise.race([p, new Promise(function (r) { setTimeout(r, ms); })]); };
         // book.json तुरुन्तै तान्ने; फन्ट (यही टेक्स्टको अक्षर मात्र) र भित्री फोटो समानान्तर लोड गरेर
         // अधिकतम १.५ सेकेन्ड मात्र पर्खने — सबै फन्ट (document.fonts.ready) को लागि होइन।
-        Promise.resolve(fetch('data/book.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }))
+        // ?book=bhagavat भए भागवतको किताब, नत्र पहिलेकै किताब
+        var isBhagavat = /[?&]book=bhagavat(&|$)/.test(location.search);
+        var bookFile = isBhagavat ? 'data/bhagavat.json' : 'data/book.json';
+        // भागवत खुलेको बेला मेनुको 'किताब' थिच्दा पहिलेकै किताबमा फर्कने
+        if (isBhagavat) { var bl = document.querySelector('.menu-nav-link[data-go="book"]'); if (bl) bl.setAttribute('href', location.pathname + '#view=book'); }
+        Promise.resolve(fetch(bookFile, { cache: 'no-cache' }).then(function (r) { return r.json(); }))
             .then(function (data) {
                 window.__bookTarka = data.style === 'tarka';
                 var bw0 = document.getElementById('bookEmbedWrap'); if (bw0 && data.style) bw0.classList.add('bk-' + data.style);
