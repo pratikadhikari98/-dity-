@@ -19,7 +19,7 @@
     css.textContent +=
         '.bh-panel{max-width:620px;margin:18px auto 0;padding:14px 16px;box-sizing:border-box;background:#fdf8f5;border:1px solid #ecd4c9;border-radius:14px;color:#241a16;text-align:left;font-family:"Eczar","Siddhanta","Noto Serif Devanagari",serif;line-height:1.9}' +
         '.bh-panel h3{margin:0 0 6px;color:#5c2f26;font-size:1.15rem}.bh-panel h3+div{margin-bottom:14px}' +
-        '.bh-panel .vp{line-height:1.6;margin:2px 0}.bh-panel small{display:block;color:#7a5a52}';
+        '.bh-panel h3.bh-verse{margin-top:18px;padding-top:12px;border-top:1px solid #ecd4c9;font-size:1.25rem}.bh-panel .vp{line-height:1.6;margin:2px 0}.bh-panel small{display:block;color:#7a5a52}';
     document.head.appendChild(css);
 
     function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
@@ -42,9 +42,32 @@
         panel.append(el('h3', '', heading), body);
         return body;
     }
-    fetch('data/bhagavat.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (book) {
-        if (book.padaccheda) part('पदच्छेदः', book.padaccheda).appendChild(el('small', '', 'रेखाङ्कित पद छुनुहोस्, प्रक्रिया खुल्छ।'));
-        if (book.commentary) part('व्याख्या', book.commentary);
+    function esc(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+    // पदच्छेद: पुरानो HTML जस्ताको तस्तै; सादा टेक्स्ट भए प्रक्रिया भएका पदलाई मात्र छुन मिल्ने बनाउने
+    function padHtml(txt, all) {
+        if (/<span/.test(txt)) return txt;
+        return String(txt).split(/\s+/).filter(Boolean).map(function (w) {
+            return all[w] ? '<span class="vp" data-w="' + esc(w).replace(/"/g, '&quot;') + '">' + esc(w) + '</span>' : esc(w);
+        }).join(' ');
+    }
+    Promise.all([
+        fetch('data/bhagavat.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }),
+        data.catch(function () { return {}; })
+    ]).then(function (res) {
+        var book = res[0], all = res[1] || {};
+        var verses = Array.isArray(book.verses) ? book.verses : [];
+        // पुरानो ढाँचा: एउटै श्लोकको padaccheda/commentary
+        if (!verses.length && (book.padaccheda || book.commentary)) verses = [{ padaccheda: book.padaccheda, commentary: book.commentary }];
+        var multi = verses.filter(function (v) { return v.padaccheda || v.commentary; }).length > 1;
+        verses.forEach(function (v) {
+            if (!v.padaccheda && !v.commentary) return;
+            if (v.ref && (multi || verses.length > 1)) panel.appendChild(el('h3', 'bh-verse', (v.heading ? v.heading + ' · ' : '') + 'श्लोकः ॥ ' + v.ref + ' ॥'));
+            if (v.padaccheda) {
+                var body = part('पदच्छेदः', padHtml(v.padaccheda, all));
+                if (body.querySelector('.vp')) body.appendChild(el('small', '', 'रेखाङ्कित पद छुनुहोस्, प्रक्रिया खुल्छ।'));
+            }
+            if (v.commentary) part('व्याख्या', v.commentary);
+        });
         panel.hidden = !panel.childElementCount;
     });
 
