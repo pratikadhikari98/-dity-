@@ -48,6 +48,26 @@
         panel.hidden = !panel.childElementCount;
     });
 
+    // श्लोकको हरेक पाउ एउटै लाइनमा अटाउने: चौडाइ नाप्दै अक्षर सानो गर्ने
+    function fitVerse() {
+        document.querySelectorAll('#flipBookContainer .book-page-text p').forEach(function (p) {
+            if (p.textContent.indexOf('॥') < 0 || !p.querySelector('br')) return;
+            p.parentElement.style.paddingLeft = p.parentElement.style.paddingRight = '7px';
+            p.style.padding = '10px 3px';
+            p.style.whiteSpace = 'nowrap';
+            p.style.fontSize = '';
+            var size = parseFloat(getComputedStyle(p).fontSize);
+            while (p.scrollWidth > p.clientWidth && size > 7) { size -= 0.25; p.style.fontSize = size + 'px'; }
+        });
+    }
+    var flip = document.getElementById('flipBookContainer');
+    if (flip) new MutationObserver(fitVerse).observe(flip, { childList: true, subtree: true });
+    if (document.fonts) {
+        document.fonts.ready.then(fitVerse);
+        document.fonts.addEventListener('loadingdone', fitVerse);
+    }
+    fitVerse();
+
     function hide() { back.hidden = true; }
     function show(word) {
         title.textContent = word; info.textContent = ''; list.textContent = ''; back.hidden = false;
