@@ -5,10 +5,7 @@
 
     var css = document.createElement('style');
     css.textContent =
-        '#bookEmbedWrap .vp{position:relative;z-index:101;display:inline-block;padding:0 3px;color:#935447;border-bottom:1px dashed #935447;cursor:pointer}' +
-        // शब्द भएको पानाको पाठ पाना पल्टाउने तहभन्दा माथि राख्ने; शब्दबाहेक अन्त थिच्दा पाना नै पल्टिन्छ
-        '#bookEmbedWrap .book-page-text:has(.vp){z-index:101;pointer-events:none}' +
-        '#bookEmbedWrap .book-page-text .vp{pointer-events:auto}' +
+        '.bh-panel .vp{display:inline-block;padding:0 3px;color:#935447;border-bottom:1px dashed #935447;cursor:pointer}' +
         '.vp-back{position:fixed;inset:0;z-index:1000;background:rgba(40,20,16,.55);display:flex;align-items:center;justify-content:center;padding:14px}' +
         '.vp-back[hidden]{display:none}' +
         '.vp-box{background:#fdf8f5;color:#241a16;border-radius:14px;width:min(520px,100%);max-height:85vh;display:flex;flex-direction:column;font-family:"Eczar","Siddhanta","Noto Serif Devanagari",serif}' +
@@ -19,6 +16,10 @@
         '.vp-steps li{padding:7px 0;border-bottom:1px solid #f0ddd3}.vp-steps b{font-size:1.05rem}' +
         '.vp-steps span{display:block;font-size:.82rem;color:#7a5a52}' +
         '.vp-foot{padding:8px 16px 12px;font-size:.72rem;color:#7a5a52}';
+    css.textContent +=
+        '.bh-panel{max-width:620px;margin:18px auto 0;padding:14px 16px;box-sizing:border-box;background:#fdf8f5;border:1px solid #ecd4c9;border-radius:14px;color:#241a16;text-align:left;font-family:"Eczar","Siddhanta","Noto Serif Devanagari",serif;line-height:1.9}' +
+        '.bh-panel h3{margin:0 0 6px;color:#5c2f26;font-size:1.15rem}.bh-panel h3+div{margin-bottom:14px}' +
+        '.bh-panel .vp{line-height:1.6;margin:2px 0}.bh-panel small{display:block;color:#7a5a52}';
     document.head.appendChild(css);
 
     function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
@@ -30,6 +31,22 @@
     titles.append(title, info); head.append(titles, close);
     box.append(head, list, el('div', 'vp-foot', 'प्रक्रिया: Vidyut (Ambuda), MIT लाइसेन्स'));
     back.appendChild(box); document.body.appendChild(back);
+    back.lang = 'hi';
+
+    // किताबमुनि पदच्छेद र व्याख्या (data/bhagavat.json बाट)
+    var panel = el('div', 'bh-panel'); panel.lang = 'hi'; panel.hidden = true;
+    var section = document.getElementById('bookEmbedSection');
+    if (section) section.appendChild(panel);
+    function part(heading, html) {
+        var body = el('div'); body.innerHTML = String(html).replace(/\n/g, '<br>');
+        panel.append(el('h3', '', heading), body);
+        return body;
+    }
+    fetch('data/bhagavat.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (book) {
+        if (book.padaccheda) part('पदच्छेदः', book.padaccheda).appendChild(el('small', '', 'रेखाङ्कित पद छुनुहोस्, प्रक्रिया खुल्छ।'));
+        if (book.commentary) part('व्याख्या', book.commentary);
+        panel.hidden = !panel.childElementCount;
+    });
 
     function hide() { back.hidden = true; }
     function show(word) {
@@ -47,9 +64,8 @@
         }).catch(function () { info.textContent = 'प्रक्रिया लोड गर्न सकिएन।'; });
     }
 
-    // पाना पल्टिनुभन्दा पहिले नै पकड्ने
     document.addEventListener('click', function (e) {
-        var w = e.target.closest && e.target.closest('#bookEmbedWrap .vp');
+        var w = e.target.closest && e.target.closest('.bh-panel .vp');
         if (!w) return;
         e.preventDefault(); e.stopPropagation();
         show(w.getAttribute('data-w'));
