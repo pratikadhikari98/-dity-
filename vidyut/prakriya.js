@@ -75,7 +75,7 @@
             var v = x.v;
             if (v.ref && items.length > 1) panel.appendChild(el('h3', 'bh-verse', (v.heading ? v.heading + ' · ' : '') + 'श्लोकः ॥ ' + v.ref + ' ॥'));
             if (v.padaccheda) {
-                var body = part('पदच्छेदः', padHtml(v.padaccheda, all));
+                var body = part('अन्वयः', padHtml(v.padaccheda, all));
                 if (body.querySelector('.vp')) body.appendChild(el('small', '', 'रेखाङ्कित पद छुनुहोस्, प्रक्रिया खुल्छ।'));
             }
             if (x.cms.length) {
@@ -83,7 +83,7 @@
                 x.cms.forEach(function (c) {
                     var d = el('details'), sm = el('summary', '', c.name || 'व्याख्या'), bd = el('div');
                     bd.innerHTML = richHtml(c.text);
-                    if (x.cms.length === 1) d.open = true;
+                    d.open = true;   // सबै व्याख्या सुरुमै खुला (नाम थिचेर बन्द गर्न मिल्छ)
                     d.append(sm, bd); panel.appendChild(d);
                 });
             }

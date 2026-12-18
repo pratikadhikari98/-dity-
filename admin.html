@@ -512,7 +512,7 @@ textarea.preeti-input { font-family: 'Ananda Devanagari Round', sans-serif; font
 </div>
 <div class="card acc-panel" id="bhagavatCard" style="display:none;">
   <h2>4c. 📜 भागवत — श्लोकअनुसार व्याख्या <span class="badge" id="bhagavatCount">0</span></h2>
-  <label>श्लोक छान्नुहोस् — छानेपछि मात्र त्यो श्लोकको पदच्छेद र व्याख्या तल खुल्छ</label>
+  <label>श्लोक छान्नुहोस् — छानेपछि मात्र त्यो श्लोकको अन्वय र व्याख्या तल खुल्छ</label>
   <select id="bhVerseSel"></select>
 
   <div id="bhVerseArea" hidden>
@@ -1431,7 +1431,7 @@ function renderBhagavat() {
     </details>`).join('');
   list.innerHTML = `
     <div class="slide-card" style="margin-top:10px;">
-      <label>पदच्छेद (पदहरू space ले छुट्याउनुहोस्)</label>
+      <label>अन्वयः (पदहरू space ले छुट्याउनुहोस्)</label>
       <textarea data-idx="${i}" data-field="padaccheda" spellcheck="false" style="min-height:90px;">${escapeHtml(n.padaccheda)}</textarea>
     </div>
     ${n.commentaries.length ? '<div class="hint" style="margin-top:10px;">यो श्लोकका व्याख्या — नामलाई थिचेर खोल्नुहोस्:</div>' : '<div class="hint" style="margin-top:10px;">यो श्लोकमा अहिले कुनै व्याख्या छैन।</div>'}
