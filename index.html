@@ -115,6 +115,7 @@
   #bookEmbedWrap .book-page-text[data-pg]::after { content: attr(data-pg); position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font-family: 'Eczar','Siddhanta','Noto Serif Devanagari',serif; font-size: .78rem; font-weight: 600; line-height: 1.2; letter-spacing: 0; color: rgba(92,47,38,.75); pointer-events: none; }
 
   /* ══ किताब नियन्त्रण पट्टी — Neumorphism शैली (सुरु / अघिल्लो / अर्को / अन्त्य / पाना जाने / बुकमार्क) ══ */
+  #bookEmbedWrap.bk-instant #bookScaleWrap { transition: none !important; }
   #bookEmbedWrap.bk-instant .page, #bookEmbedWrap.bk-instant .front_cover, #bookEmbedWrap.bk-instant #flip_book { transition: none !important; }
   .bn-wrap { will-change: transform; --bn-bg: var(--sky-pale); --bn-dark: rgba(92,47,38,.20); --bn-light: rgba(255,255,255,.95); --bn-accent: var(--blue-mid);
     max-width: 440px; margin: 18px auto 6px; padding: 0 10px; display: flex; flex-direction: column; align-items: center; gap: 16px; -webkit-user-select: none; user-select: none; }
@@ -1111,6 +1112,15 @@ document.addEventListener('click', function(e){
                 var cover = document.getElementById('cover_checkbox');
                 if (cover) cover.addEventListener('change', applyScale);
                 syncSheets();
+                // भागवत: किताब सुरुमै खुलेको (कभर पल्टिसकेको) देखाउने — एनिमेसनबिना
+                if (isBhagavat && cover && !cover.checked) {
+                    var bw = document.getElementById('bookEmbedWrap');
+                    bw.classList.add('bk-instant');
+                    cover.checked = true;
+                    applyScale(); syncSheets();
+                    void bw.offsetHeight;
+                    setTimeout(function () { bw.classList.remove('bk-instant'); }, 60);
+                }
                 if (!listenersBound) {
                     window.addEventListener('resize', applyScale);
                     window.addEventListener('orientationchange', applyScale);
@@ -1121,7 +1131,7 @@ document.addEventListener('click', function(e){
             // पाना नाप्दा Akshar आइपुगेको थिएन भने (अर्कै फन्टले नापिएको) पाठकले छुनुअघि एकपटक फेरि मिलाउने
             if (document.fonts && document.fonts.check && document.fonts.load && !document.fonts.check('500 17px Akshar', sample)) {
                 document.fonts.load('500 17px Akshar', sample).then(function () {
-                    if (!container.querySelector('input[type=checkbox]:checked')) build();
+                    if (!container.querySelector(isBhagavat ? 'input[type=checkbox]:checked:not(#cover_checkbox)' : 'input[type=checkbox]:checked')) build();
                 }).catch(function () {});
             }
         })
@@ -2075,6 +2085,6 @@ if ('serviceWorker' in navigator) {
   renderList(); update();
 })();
 </script>
-<script src="vidyut/prakriya.js?v=20261217c"></script>
+<script src="vidyut/prakriya.js?v=20261217d"></script>
 </body>
 </html>

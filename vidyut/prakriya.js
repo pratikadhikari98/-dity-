@@ -19,7 +19,7 @@
     css.textContent +=
         '.bh-panel{max-width:620px;margin:18px auto 0;padding:14px 16px;box-sizing:border-box;background:#fdf8f5;border:1px solid #ecd4c9;border-radius:14px;color:#241a16;text-align:left;font-family:"Eczar","Siddhanta","Noto Serif Devanagari",serif;line-height:1.9}' +
         '.bh-panel h3{margin:0 0 6px;color:#5c2f26;font-size:1.15rem}.bh-panel h3+div{margin-bottom:14px}' +
-        '.bh-panel h3.bh-verse{margin-top:18px;padding-top:12px;border-top:1px solid #ecd4c9;font-size:1.25rem}.bh-panel .vp{line-height:1.6;margin:2px 0}.bh-panel small{display:block;color:#7a5a52}';
+        '.bh-panel h3.bh-verse{margin-top:18px;padding-top:12px;border-top:1px solid #ecd4c9;font-size:1.25rem}.bh-panel details{margin:8px 0;border:1px solid #ecd4c9;border-radius:10px;padding:0 12px;background:#fff}.bh-panel summary{cursor:pointer;padding:9px 0;color:#5c2f26;font-weight:600;line-height:1.5}.bh-panel details>div{padding:0 0 12px;border-top:1px solid #f0ddd3;padding-top:8px}.bh-panel .vp{line-height:1.6;margin:2px 0}.bh-panel small{display:block;color:#7a5a52}';
     document.head.appendChild(css);
 
     function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
@@ -54,19 +54,31 @@
         fetch('data/bhagavat.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }),
         data.catch(function () { return {}; })
     ]).then(function (res) {
-        var book = res[0], all = res[1] || {};
+        var book = res[0], all = res[1] || {}, PH = 'व्याख्या चाँडै थपिनेछ।';
         var verses = Array.isArray(book.verses) ? book.verses : [];
         // पुरानो ढाँचा: एउटै श्लोकको padaccheda/commentary
         if (!verses.length && (book.padaccheda || book.commentary)) verses = [{ padaccheda: book.padaccheda, commentary: book.commentary }];
-        var multi = verses.filter(function (v) { return v.padaccheda || v.commentary; }).length > 1;
-        verses.forEach(function (v) {
-            if (!v.padaccheda && !v.commentary) return;
-            if (v.ref && (multi || verses.length > 1)) panel.appendChild(el('h3', 'bh-verse', (v.heading ? v.heading + ' · ' : '') + 'श्लोकः ॥ ' + v.ref + ' ॥'));
+        var items = verses.map(function (v) {
+            var cms = (v.commentaries || []).filter(function (c) { return c && c.text; });
+            if (!cms.length && v.commentary && v.commentary !== PH) cms = [{ name: 'व्याख्या', text: v.commentary }];
+            return { v: v, cms: cms };
+        }).filter(function (x) { return x.v.padaccheda || x.cms.length; });
+        items.forEach(function (x) {
+            var v = x.v;
+            if (v.ref && items.length > 1) panel.appendChild(el('h3', 'bh-verse', (v.heading ? v.heading + ' · ' : '') + 'श्लोकः ॥ ' + v.ref + ' ॥'));
             if (v.padaccheda) {
                 var body = part('पदच्छेदः', padHtml(v.padaccheda, all));
                 if (body.querySelector('.vp')) body.appendChild(el('small', '', 'रेखाङ्कित पद छुनुहोस्, प्रक्रिया खुल्छ।'));
             }
-            if (v.commentary) part('व्याख्या', v.commentary);
+            if (x.cms.length) {
+                panel.appendChild(el('h3', '', x.cms.length > 1 ? 'व्याख्याः (' + x.cms.length + ')' : 'व्याख्या'));
+                x.cms.forEach(function (c) {
+                    var d = el('details'), sm = el('summary', '', c.name || 'व्याख्या'), bd = el('div');
+                    bd.innerHTML = String(c.text).replace(/\n/g, '<br>');
+                    if (x.cms.length === 1) d.open = true;
+                    d.append(sm, bd); panel.appendChild(d);
+                });
+            }
         });
         panel.hidden = !panel.childElementCount;
     });
