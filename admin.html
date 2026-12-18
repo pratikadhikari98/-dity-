@@ -535,13 +535,14 @@ textarea.preeti-input { font-family: 'Ananda Devanagari Round', sans-serif; font
       <option value="श्रीहरिसूरि — भक्तिरसायनम्">
     </datalist>
     <label>व्याख्या</label>
-    <textarea id="bhText" spellcheck="false" style="min-height:140px;"></textarea>
+    <div id="bhTextMount"></div>
+    <div class="hint">पहिले अक्षर छानेर (select गरेर) माथिको बटन थिच्नुहोस्: <b>B</b> बोल्ड, 🎨 अक्षर रङ, 🖍 हाइलाइट। नयाँ अनुच्छेदका लागि Enter।</div>
     <div class="top-actions">
       <button class="btn-outline" id="bhAddBtn">+ यो श्लोकमा थप्नुहोस्</button>
     </div>
     <div class="hint">थपेपछि तलको सूचीमा देखिन्छ। एउटै श्लोकमा एउटै नामको व्याख्या फेरि थपे पुरानो व्याख्या बदलिन्छ। अन्त्यमा तल "Save" थिच्न नबिर्सनुहोस्।</div>
   </div>
-  <div class="hint">व्याख्यामा नयाँ लाइन र &lt;b&gt;बोल्ड&lt;/b&gt; चल्छ। पदच्छेद: पदहरू space ले छुट्याउनुहोस्।</div>
+  <div class="hint">तलको हरेक व्याख्यामा पनि उही बटनले बोल्ड / रङ / हाइलाइट गर्न मिल्छ। पदच्छेद: पदहरू space ले छुट्याउनुहोस्।</div>
   <div id="bhagavatList"></div>
   <div class="top-actions">
     <button class="btn-primary" id="bhagavatSaveBtn">भागवत व्याख्या Save गर्नुहोस्</button>
@@ -1354,6 +1355,9 @@ $('bookSaveBtn').addEventListener('click', async () => {
 // ढाँचा: verses: [{ ref, heading, start, padaccheda, commentaries: [{ name, text }] }]
 const BHAGAVAT_PLACEHOLDER = 'व्याख्या चाँडै थपिनेछ।';
 let bhagavatNotes = []; // [{ref, heading, verse, start, padaccheda, commentaries:[{name,text}]}]
+const BH_BASE = '#241a16';  // वेबसाइटमा व्याख्याको सामान्य अक्षर रङ
+const bhNewEditor = makeRichEditor({ html: '', baseColor: BH_BASE, align: false, upload: reUploadImage });
+$('bhTextMount').appendChild(bhNewEditor.root);
 function bhagavatParseVerses(text) {
   const out = [], re = /॥\s*([०-९0-9]+)\s*॥/g;
   let last = 0, m, heading = '';
@@ -1410,7 +1414,7 @@ function renderBhagavat() {
         <label>व्याख्याको नाम</label>
         <input type="text" data-idx="${i}" data-c="${j}" data-field="name" value="${escapeHtml(c.name)}">
         <label>व्याख्या</label>
-        <textarea data-idx="${i}" data-c="${j}" data-field="text" spellcheck="false" style="min-height:140px;">${escapeHtml(c.text)}</textarea>
+        <div class="re-mount" data-bh="${i}:${j}"></div>
         <button class="btn-outline" data-del="${i}:${j}" style="margin-top:6px;">🗑 यो व्याख्या हटाउनुहोस्</button>
       </div>`).join('');
     div.innerHTML = `
@@ -1421,12 +1425,19 @@ function renderBhagavat() {
       ${cms}`;
     list.appendChild(div);
   });
-  list.querySelectorAll('textarea, input').forEach(el => {
+  list.querySelectorAll('textarea[data-idx], input[data-idx]').forEach(el => {
     el.addEventListener('input', () => {
       const n = bhagavatNotes[+el.dataset.idx];
       if (el.dataset.c !== undefined) n.commentaries[+el.dataset.c][el.dataset.field] = el.value;
       else n[el.dataset.field] = el.value;
     });
+  });
+  // हरेक व्याख्याको लागि बोल्ड / रङ / हाइलाइट भएको एडिटर
+  list.querySelectorAll('[data-bh]').forEach(m => {
+    const [i, j] = m.dataset.bh.split(':').map(Number);
+    const c = bhagavatNotes[i].commentaries[j];
+    const ed = makeRichEditor({ html: c.text, baseColor: BH_BASE, align: false, upload: reUploadImage, onChange: t => { c.text = t; } });
+    m.appendChild(ed.root);
   });
   list.querySelectorAll('[data-del]').forEach(el => {
     el.addEventListener('click', () => {
@@ -1441,13 +1452,13 @@ $('bhAddBtn').addEventListener('click', () => {
   const st = $('bhagavatStatus');
   if (!bhagavatNotes.length) { setStatus(st, '✗ पहिले Load गर्नुहोस्।', 'err'); return; }
   const idx = +$('bhVerseSel').value;
-  const name = $('bhName').value.trim(), text = $('bhText').value.trim();
+  const name = $('bhName').value.trim(), text = bhNewEditor.getText().trim();
   if (!name) { setStatus(st, '✗ व्याख्याको नाम लेख्नुहोस्।', 'err'); return; }
   if (!text) { setStatus(st, '✗ व्याख्या लेख्नुहोस्।', 'err'); return; }
   const n = bhagavatNotes[idx];
   const old = n.commentaries.find(c => c.name.trim() === name);
   if (old) old.text = text; else n.commentaries.push({ name, text });
-  $('bhText').value = '';
+  bhNewEditor.setText('');
   renderBhagavat();
   setStatus(st, `✓ श्लोक ${n.ref} मा "${name}" ${old ? 'बदलियो' : 'थपियो'} — अब तल Save गर्नुहोस्।`, 'ok');
 });

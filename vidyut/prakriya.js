@@ -19,7 +19,7 @@
     css.textContent +=
         '.bh-panel{max-width:620px;margin:18px auto 0;padding:14px 16px;box-sizing:border-box;background:#fdf8f5;border:1px solid #ecd4c9;border-radius:14px;color:#241a16;text-align:left;font-family:"Eczar","Siddhanta","Noto Serif Devanagari",serif;line-height:1.9}' +
         '.bh-panel h3{margin:0 0 6px;color:#5c2f26;font-size:1.15rem}.bh-panel h3+div{margin-bottom:14px}' +
-        '.bh-panel h3.bh-verse{margin-top:18px;padding-top:12px;border-top:1px solid #ecd4c9;font-size:1.25rem}.bh-panel details{margin:8px 0;border:1px solid #ecd4c9;border-radius:10px;padding:0 12px;background:#fff}.bh-panel summary{cursor:pointer;padding:9px 0;color:#5c2f26;font-weight:600;line-height:1.5}.bh-panel details>div{padding:0 0 12px;border-top:1px solid #f0ddd3;padding-top:8px}.bh-panel .vp{line-height:1.6;margin:2px 0}.bh-panel small{display:block;color:#7a5a52}';
+        '.bh-panel h3.bh-verse{margin-top:18px;padding-top:12px;border-top:1px solid #ecd4c9;font-size:1.25rem}.bh-panel details{margin:8px 0;border:1px solid #ecd4c9;border-radius:10px;padding:0 12px;background:#fff}.bh-panel summary{cursor:pointer;padding:9px 0;color:#5c2f26;font-weight:600;line-height:1.5}.bh-panel details>div{padding:0 0 12px;border-top:1px solid #f0ddd3;padding-top:8px}.bh-panel details p{margin:0 0 .8em}.bh-panel details img{max-width:100%;height:auto;border-radius:8px;display:block;margin:6px auto}.bh-panel .vp{line-height:1.6;margin:2px 0}.bh-panel small{display:block;color:#7a5a52}';
     document.head.appendChild(css);
 
     function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
@@ -41,6 +41,14 @@
         var body = el('div'); body.innerHTML = String(html).replace(/\n/g, '<br>');
         panel.append(el('h3', '', heading), body);
         return body;
+    }
+    // admin एडिटरले बनाएको पाठ: खाली लाइनले अनुच्छेद छुट्याउँछ, एउटा नयाँ लाइन = <br>; <b>, रङ आदि जस्ताको तस्तै
+    function richHtml(t) {
+        return String(t).split(/\n\s*\n/).map(function (b) {
+            b = b.trim(); if (!b) return '';
+            b = b.replace(/\n/g, '<br>');
+            return /^<p[\s>]/i.test(b) ? b : '<p>' + b + '</p>';
+        }).join('');
     }
     function esc(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
     // पदच्छेद: पुरानो HTML जस्ताको तस्तै; सादा टेक्स्ट भए प्रक्रिया भएका पदलाई मात्र छुन मिल्ने बनाउने
@@ -74,7 +82,7 @@
                 panel.appendChild(el('h3', '', x.cms.length > 1 ? 'व्याख्याः (' + x.cms.length + ')' : 'व्याख्या'));
                 x.cms.forEach(function (c) {
                     var d = el('details'), sm = el('summary', '', c.name || 'व्याख्या'), bd = el('div');
-                    bd.innerHTML = String(c.text).replace(/\n/g, '<br>');
+                    bd.innerHTML = richHtml(c.text);
                     if (x.cms.length === 1) d.open = true;
                     d.append(sm, bd); panel.appendChild(d);
                 });
