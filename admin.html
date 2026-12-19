@@ -172,6 +172,8 @@ var PT_FULL = {'क':'s','ख':'v','ग':'u','घ':'3','ङ':'ª','च':'r','छ
   #bhagavatCard .bh-cm[open] > summary:after { transform:rotate(180deg); }
   #bhagavatCard .bh-cm[open] > summary { border-bottom:1px solid var(--border); }
   #bhagavatCard .bh-cm-n { flex:0 0 auto; width:24px; height:24px; border-radius:50%; background:var(--blue-mid); color:#fff; display:flex; align-items:center; justify-content:center; font-size:.78rem; }
+  #bhagavatCard .bh-cm-n.on { background:#2e7d4f; }
+  #bhagavatCard .bh-cm-empty > summary { font-weight:500; opacity:.75; }
   #bhagavatCard .bh-cm-body { padding:4px 12px 12px; }
   #bhagavatCard .bh-to { display:flex; align-items:center; gap:8px; flex-wrap:wrap; } #bhagavatCard .bh-to input { width:80px; }
   #bhagavatCard .bh-inh { border:1px solid var(--blue-mid); background:var(--sky-pale); border-radius:12px; padding:10px 12px; margin-top:12px; font-size:.88rem; line-height:1.9; }
@@ -180,6 +182,27 @@ var PT_FULL = {'क':'s','ख':'v','ग':'u','घ':'3','ङ':'ª','च':'r','छ
   #bhagavatCard .bh-save { display:flex; align-items:center; gap:12px; flex-wrap:wrap; background:var(--card-bg); border-top:1px solid var(--border); padding:10px 0 4px; margin-top:18px; }
   #bhagavatCard .bh-dirty { font-size:.82rem; color:var(--err); display:none; }
   #bhagavatCard .bh-dirty.on { display:inline; }
+  /* ── छान्ने पाना (सादा dropdown को सट्टा) ── */
+  #bhagavatCard .bp-btn { flex:1 1 auto; min-width:0; width:100%; display:flex; align-items:center; justify-content:space-between; gap:8px; text-align:left; font-weight:500; padding:11px 14px; background:var(--sky-pale); color:var(--text); border:1px solid var(--border); border-radius:12px; font-size:.95rem; }
+  #bhagavatCard .bp-btn:after { content:"▾"; color:var(--blue-mid); flex:0 0 auto; }
+  #bhagavatCard .bp-btn:disabled { opacity:.5; cursor:not-allowed; }
+  #bhagavatCard .bp-btn span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #bhagavatCard .bp-btn.ph span { color:var(--text-light); }
+  .bp-back { position:fixed; inset:0; z-index:1000; background:rgba(40,20,16,.5); display:flex; align-items:flex-end; justify-content:center; }
+  .bp-back[hidden] { display:none; }
+  .bp-sheet { background:var(--card-bg); color:var(--text); width:min(560px,100%); max-height:78vh; border-radius:18px 18px 0 0; display:flex; flex-direction:column; box-shadow:0 -8px 30px rgba(0,0,0,.25); }
+  @media (min-width:600px) { .bp-back { align-items:center; } .bp-sheet { border-radius:18px; } }
+  .bp-head { display:flex; align-items:center; justify-content:space-between; padding:14px 16px 10px; font-weight:700; color:var(--blue-mid); }
+  .bp-x { background:transparent; color:var(--blue-mid); padding:4px 10px; font-size:1.1rem; }
+  .bp-body { overflow:auto; padding:2px 12px 18px; }
+  .bp-list { display:flex; flex-direction:column; gap:6px; }
+  .bp-row { text-align:left; font-weight:500; padding:11px 14px; background:var(--sky-pale); color:var(--text); border:1px solid var(--border); border-radius:12px; font-size:.95rem; line-height:1.5; }
+  .bp-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(64px,1fr)); gap:8px; }
+  .bp-cell { padding:10px 2px; background:var(--sky-pale); color:var(--text); border:1px solid var(--border); border-radius:12px; font-size:1.05rem; display:flex; flex-direction:column; align-items:center; gap:2px; line-height:1.3; }
+  .bp-cell small { font-size:.68rem; font-weight:500; color:var(--text-light); }
+  .bp-cell.mark { border-color:var(--blue-mid); }
+  .bp-row.on, .bp-cell.on { background:var(--blue-mid); color:#fff; border-color:var(--blue-mid); }
+  .bp-cell.on small { color:#f6e4dc; }
   .slide-card { border:1px solid var(--border); border-radius:14px; padding:14px; margin-bottom:14px; position:relative; }
   .slide-card img { max-width:120px; max-height:90px; object-fit:cover; border-radius:8px; display:block; margin-top:8px; }
   .slide-actions { display:flex; justify-content:space-between; align-items:center; margin-top:10px; }
@@ -590,22 +613,7 @@ textarea.preeti-input { font-family: 'Ananda Devanagari Round', sans-serif; font
       <div class="slide-card bh-add" id="bhAddForm" hidden>
         <label>व्याख्याको नाम (सूचीबाट छान्नुहोस् वा आफैं लेख्नुहोस्)</label>
         <input type="text" id="bhName" list="bhNameList" placeholder="जस्तै: श्रीधरस्वामिविरचिता — भावार्थदीपिका" autocomplete="off">
-        <datalist id="bhNameList">
-      <option value="श्रीधरस्वामी — भावार्थदीपिका">
-      <option value="श्रीवंशीधर — भावार्थदीपिकाप्रकाशः">
-      <option value="श्रीजीवगोस्वामी — वैष्णवतोषिणी">
-      <option value="श्रीजीवगोस्वामी — क्रमसन्दर्भः">
-      <option value="श्रीसुदर्शनसूरि — शुकपक्षीयम्">
-      <option value="श्रीवीरराघवाचार्य — भागवतचन्द्रचन्द्रिका">
-      <option value="श्रीविजयध्वजतीर्थ — पदरत्नावली">
-      <option value="श्रीनाथचक्रवर्ती — चैतन्यमतमञ्जूषा">
-      <option value="श्रीविश्वनाथचक्रवर्ती — सारार्थदर्शिनी">
-      <option value="श्रीबलदेवविद्याभूषण — वैष्णवानन्दिनी">
-      <option value="श्रीसत्याभिनवयति — दुर्घटभावदीपिका">
-      <option value="श्रीवल्लभाचार्य — सुबोधिनी">
-      <option value="श्रीगोपालानन्दमुनि — निगूढार्थप्रकाशव्याख्यानम्">
-      <option value="श्रीहरिसूरि — भक्तिरसायनम्">
-    </datalist>
+        <datalist id="bhNameList"></datalist>
         <label>कुन श्लोकसम्म लागू? <span style="font-weight:400">(एउटै श्लोकको भए खाली)</span></label>
         <div class="bh-to">यो श्लोकदेखि <input type="text" inputmode="numeric" id="bhNameTo" placeholder="जस्तै ७"> सम्म</div>
         <label>व्याख्या</label>
@@ -1431,6 +1439,38 @@ $('bookSaveBtn').addEventListener('click', async () => {
 // अध्यायको फाइल: { s, a, title?, verses: [{ n, text, speaker?, anvaya?, commentaries?: [{ name, text }] }] }
 const BH_SK = ['प्रथमः', 'द्वितीयः', 'तृतीयः', 'चतुर्थः', 'पञ्चमः', 'षष्ठः', 'सप्तमः', 'अष्टमः', 'नवमः', 'दशमः', 'एकादशः', 'द्वादशः'];
 const BH_BASE = '#241a16';  // वेबसाइटमा व्याख्याको सामान्य अक्षर रङ
+const BH_PRESETS = [
+ "श्रीधरस्वामिविरचिता भावार्थदीपिका",
+ "श्रीवंशीधर भावार्थदीपिकाप्रकाशः",
+ "श्रीमज्जीवगोस्वामिकृता वैष्णवतोषिणी",
+ "श्रीमज्जीवगोस्वामिकृता बृहद्वैष्णवतोषिणी",
+ "श्रीसुदर्शनसूरिकृत शुकपक्षीयम्",
+ "श्रीमद्वीरराघवाचार्यकृता भागवतचन्द्रचन्द्रिका",
+ "श्रीमद्विजयध्वजतीर्थकृता पदरत्नावली",
+ "श्रीमज्जीवगोस्वामिकृतः क्रमसन्दर्भः",
+ "श्रीमज्जीवगोस्वामिकृतः बृहत्क्रमसन्दर्भः",
+ "श्रीनाथचक्रवर्तिपादविरचिता चैतन्यमतमञ्जूषा",
+ "श्रीमद्विश्वनाथचक्रवर्तिकृता सारार्थदर्शिनी",
+ "श्रीमच्छुकदेवकृतः सिद्धान्तप्रदीपः",
+ "श्रीबलदेवविद्याभूषणकृता वैष्णवानन्दिनी",
+ "श्रीसत्याभिनवयतिकृता दुर्घटभावदीपिका",
+ "श्रीपांधरीनारायणाचार्यकृतः विरोधोद्धारः",
+ "श्रीलल्लारिनारायणाचार्यविरचिता श्रीभागवततात्पर्यटिप्पणी",
+ "श्रीसत्यधर्मकृता श्रीभागवतटिप्पणी",
+ "श्रीमद्वल्लभाचार्यचरणविरचिता श्रीसुबोधिनी",
+ "श्रीप्रभुचरणविरचिता श्रीटिप्पणी",
+ "श्रीपुरुषोत्तमचरणप्रणीतः श्रीसुबोधिनीटिप्पण्यः प्रकाशः",
+ "श्रीमद्वल्लभमहाराजकृतः श्रीसुबोधिनीलेखः",
+ "श्रीमद्दीक्षितलालुभट्टयोजिता श्रीसुबोधिनीयोजना",
+ "भगवदीयनिर्भयरामभट्टनिर्मिता श्रीसुबोधिनीकारिकाव्याख्या",
+ "बुभुत्सुबोधिका",
+ "गोस्वामिश्रीगिरिधरलालकृता बालप्रबोधिनी",
+ "श्रीराङ्कासहायप्रणीता अन्वितार्थप्रकाशिका",
+ "श्रीगोपालानन्दमुनिविरचित निगूढार्थप्रकाशव्याख्यानम्",
+ "श्रीभागवतप्रसादाचार्यविरचिता भक्तमनोरञ्जनी",
+ "श्रीहरिसूरिविरचितम् श्रीभक्तिरसायनम्",
+ "कृष्णशङ्करशास्त्रिनिर्वर्तित कृष्णप्रियाभाषानुवादेन"
+];   // तयार व्याख्या (किताबको नाम-सूचीअनुसार) — पाठ मात्र भर्ने
 const BH_DIGITS = '०१२३४५६७८९';
 let bhIndex = null;         // data/bhagavat/index.json
 let bhCh = null;            // हालको अध्याय
@@ -1472,7 +1512,7 @@ function bhFillVerses() {
   const sel = $('bhVerseSel');
   sel.innerHTML = '<option value="">— श्लोक छान्नुहोस् —</option>' + bhCh.verses.map((v, i) => {
     const first = String(v.text || '').split('\n')[0].slice(0, 28);
-    const cm = (v.commentaries || []).length;
+    const cm = (v.commentaries || []).filter(c => (c.text || '').trim()).length;
     const notes = (cm ? ' · ' + cm + ' व्याख्या' : '') + (v.anvaya ? ' · अन्वय' : '') + (v._new ? ' 🆕' : '');
     return `<option value="${i}">${escapeHtml('श्लोक ' + bhDev(v.n) + ' — ' + first + '…' + notes)}</option>`;
   }).join('');
@@ -1508,9 +1548,14 @@ function renderBhagavat() {
   area.hidden = false;
   const i = bhSel, v = bhCh.verses[i];
   v.commentaries = v.commentaries || [];
+  // तयार नामका कार्ड (खाली भए पनि) पहिले, त्यसपछि आफैं थपिएका; खाली कार्ड Save मा आफैं छुट्छन्
+  const have = new Map(v.commentaries.map(c => [(c.name || '').trim(), c]));
+  v.commentaries = BH_PRESETS.map(n => have.get(n) || { name: n, text: '', _empty: true })
+    .concat(v.commentaries.filter(c => BH_PRESETS.indexOf((c.name || '').trim()) < 0));
+  const filled = v.commentaries.filter(c => (c.text || '').trim()).length;
   $('bhVerseHead').innerHTML = `
     <div class="bh-verse">
-      <div class="bh-verse-top"><span class="bh-chip">श्लोक ${bhDev(v.n)}</span><span class="bh-chip">${bhDev(v.commentaries.length)} व्याख्या</span>${v.speaker ? `<span class="bh-speaker">${escapeHtml(v.speaker)}</span>` : ''}</div>
+      <div class="bh-verse-top"><span class="bh-chip">श्लोक ${bhDev(v.n)}</span><span class="bh-chip">${bhDev(filled)} / ${bhDev(v.commentaries.length)} व्याख्या भरिएको</span>${v.speaker ? `<span class="bh-speaker">${escapeHtml(v.speaker)}</span>` : ''}</div>
       <div class="bh-shloka" lang="hi">${escapeHtml(v.text)}</div>
       <details>
         <summary>✏ श्लोकको पाठ सुधार्नुहोस् / हटाउनुहोस्</summary>
@@ -1534,8 +1579,8 @@ function renderBhagavat() {
     bhMark({ text: `✓ श्लोक ${bhDev(v.n)} हटाइयो — अब तल Save गर्नुहोस्।`, type: 'ok' });
   });
   const cms = v.commentaries.map((c, j) => `
-    <details class="bh-cm" ${j === bhOpenJ ? 'open' : ''}>
-      <summary><span class="bh-cm-n">${bhDev(j + 1)}</span><span class="bh-cm-t">${escapeHtml(c.name || 'व्याख्या')}</span>${+c.to > v.n ? `<span class="bh-chip">श्लोक ${bhDev(v.n)}–${bhDev(c.to)}</span>` : ''}</summary>
+    <details class="bh-cm ${(c.text || '').trim() ? '' : 'bh-cm-empty'}" ${j === bhOpenJ ? 'open' : ''}>
+      <summary><span class="bh-cm-n ${(c.text || '').trim() ? 'on' : ''}">${(c.text || '').trim() ? '✓' : bhDev(j + 1)}</span><span class="bh-cm-t">${escapeHtml(c.name || 'व्याख्या')}</span>${+c.to > v.n ? `<span class="bh-chip">श्लोक ${bhDev(v.n)}–${bhDev(c.to)}</span>` : ''}</summary>
       <div class="bh-cm-body">
         <label>व्याख्याको नाम</label>
         <input type="text" data-c="${j}" data-field="name" value="${escapeHtml(c.name)}">
@@ -1553,7 +1598,8 @@ function renderBhagavat() {
     </div>
     ${bhInherited(v)}
     <div class="bh-sec"><span>व्याख्याहरू</span></div>
-    ${v.commentaries.length ? cms : '<div class="bh-empty">यो श्लोकमा अहिले कुनै व्याख्या छैन।<br>तलको "＋ नयाँ व्याख्या थप्नुहोस्" थिच्नुहोस्।</div>'}`;
+    <div class="hint" style="margin:0 0 4px">भरिएका ✓ चिह्नसहित देखिन्छन्। जुन व्याख्या छ, त्यसको कार्ड खोलेर पाठ टाँस्नुहोस्; खाली कार्ड Save मा आफैं छुट्छन्।</div>
+    ${cms}`;
   list.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => { bhSel = +b.dataset.jump; renderBhagavat(); $('bhVerseArea').scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
   bhOpenJ = -1;
   $('bhAnvaya').addEventListener('input', e => { v.anvaya = e.target.value; bhDirty = true; });
@@ -1565,10 +1611,20 @@ function renderBhagavat() {
     });
   });
   // हरेक व्याख्याको लागि बोल्ड / रङ / हाइलाइट भएको एडिटर
-  list.querySelectorAll('[data-bh]').forEach(m => {
-    const c = v.commentaries[+m.dataset.bh];
-    const ed = makeRichEditor({ html: c.text, baseColor: BH_BASE, align: false, upload: reUploadImage, onChange: t => { c.text = t; bhDirty = true; } });
-    m.appendChild(ed.root);
+  list.querySelectorAll('details.bh-cm').forEach(d => {
+    const mount = () => {
+      const m = d.querySelector('[data-bh]'); if (!m || m.firstChild) return;
+      const c = v.commentaries[+m.dataset.bh];
+      const ed = makeRichEditor({ html: c.text, baseColor: BH_BASE, align: false, upload: reUploadImage, onChange: t => {
+        c.text = t; bhDirty = true;
+        const on = !!String(t).replace(/<[^>]*>|&nbsp;|\s/g, '');
+        d.classList.toggle('bh-cm-empty', !on);
+        const n = d.querySelector('.bh-cm-n'); if (n) { n.classList.toggle('on', on); n.textContent = on ? '✓' : bhDev(+m.dataset.bh + 1); }
+      } });
+      m.appendChild(ed.root);
+    };
+    if (d.open) mount();
+    d.addEventListener('toggle', () => { if (d.open) mount(); });
   });
   list.querySelectorAll('input[data-to]').forEach(el => {
     el.addEventListener('change', () => {
@@ -1599,6 +1655,54 @@ $('bhAd').addEventListener('change', () => {
 });
 $('bhChTitle').addEventListener('input', e => { if (!bhCh) return; const t = e.target.value.trim(); if (t) bhCh.title = t; else delete bhCh.title; bhDirty = true; });
 $('bhVerseSel').addEventListener('change', () => { const v = $('bhVerseSel').value; bhSel = v === '' ? -1 : +v; $('bhAddForm').hidden = true; bhMark(''); renderBhagavat(); });
+(function(){ const dl = $('bhNameList'); BH_PRESETS.forEach(n => { const o = document.createElement('option'); o.value = n; dl.appendChild(o); }); })();
+// ═══ साइटकै ढाँचाको छान्ने पाना: लुकेको <select> जस्ताको तस्तै रहन्छ, केवल देखावट बदलिन्छ ═══
+(function () {
+  const back = document.createElement('div'); back.className = 'bp-back'; back.hidden = true;
+  back.innerHTML = '<div class="bp-sheet" role="dialog" aria-modal="true"><div class="bp-head"><span id="bpTitle"></span><button type="button" class="bp-x" aria-label="बन्द गर्नुहोस्">✕</button></div><div class="bp-body" id="bpBody"></div></div>';
+  document.body.appendChild(back);
+  const close = () => { back.hidden = true; };
+  back.addEventListener('click', e => { if (e.target === back) close(); });
+  back.querySelector('.bp-x').addEventListener('click', close);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  const pickers = [];
+  window.bhPicker = function (sel, title, mode) {
+    sel.style.display = 'none';
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'bp-btn'; btn.innerHTML = '<span></span>';
+    sel.parentNode.insertBefore(btn, sel);
+    const opts = () => [...sel.options].filter(o => o.value !== '');
+    const refresh = () => {
+      const o = sel.selectedOptions[0], none = !o || o.value === '';
+      btn.firstChild.textContent = o ? o.textContent : '';
+      btn.classList.toggle('ph', none); btn.disabled = sel.disabled;
+    };
+    const cellOf = o => {   // ग्रिडमा: अङ्क ठूलो, साना जानकारी तल
+      const t = o.textContent;
+      if (mode === 'chapter') { const m = /अध्यायः?:?\s*(\S+)\s*—\s*(.+)/.exec(t); return m ? [m[1], m[2], false] : [t, '', false]; }
+      const m = /श्लोक\s+(\S+)\s*—[^·]*(·.*)?/.exec(t); return m ? [m[1], '', !!m[2]] : [t, '', false];
+    };
+    btn.addEventListener('click', () => {
+      refresh(); back.querySelector('#bpTitle').textContent = title;
+      const body = back.querySelector('#bpBody'); body.textContent = '';
+      const wrap = document.createElement('div'); wrap.className = mode ? 'bp-grid' : 'bp-list'; body.appendChild(wrap);
+      opts().forEach(o => {
+        const b = document.createElement('button'); b.type = 'button'; const on = o.value === sel.value;
+        if (mode) { const [a, s, mk] = cellOf(o); b.className = 'bp-cell' + (on ? ' on' : '') + (mk ? ' mark' : ''); b.innerHTML = '<span></span><small></small>'; b.children[0].textContent = a; b.children[1].textContent = s || (mk ? '●' : ''); b.title = o.textContent; }
+        else { b.className = 'bp-row' + (on ? ' on' : ''); b.textContent = o.textContent; }
+        b.addEventListener('click', () => { close(); if (sel.value !== o.value) { sel.value = o.value; sel.dispatchEvent(new Event('change')); } refresh(); });
+        wrap.appendChild(b);
+      });
+      back.hidden = false;
+      const on = body.querySelector('.on'); if (on) on.scrollIntoView({ block: 'center' });
+    });
+    sel.addEventListener('change', refresh);
+    pickers.push(refresh); refresh();
+  };
+  setInterval(() => pickers.forEach(f => f()), 400);
+})();
+bhPicker($('bhSk'), 'स्कन्ध छान्नुहोस्');
+bhPicker($('bhAd'), 'अध्याय छान्नुहोस्', 'chapter');
+bhPicker($('bhVerseSel'), 'श्लोक छान्नुहोस्', 'verse');
 function bhStep(d) {
   const sel = $('bhVerseSel'), opts = [...sel.options].filter(o => o.value !== ''), cur = opts.findIndex(o => o.value === sel.value), nx = opts[cur + d];
   if (!nx) return;
