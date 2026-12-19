@@ -892,7 +892,7 @@ document.addEventListener('click', function(e){
 </script>
 
 <!-- भागवत: स्कन्ध/अध्याय/श्लोक डाटा र नेभिगेटर (?book=bhagavat मा मात्र सक्रिय) -->
-<script src="bhagavat-reader.js?v=20261219a"></script>
+<script src="bhagavat-reader.js?v=20261219c"></script>
 <!-- किताब (FLIP BOOK) — data/book.json बाट, book.html बाट सारिएको -->
 <script>
 (function () {
@@ -933,7 +933,11 @@ document.addEventListener('click', function(e){
                 return '<div style="height:' + Math.round(d.h * sc + 12) + 'px"></div>';
             });
         }
-        function fits(html) { measure.innerHTML = forMeasure(html); return measure.scrollHeight <= PAGE_TARGET_HEIGHT; }
+        function fits(html) {
+            measure.innerHTML = forMeasure(html);
+            if (window.BH && window.BH.fitIn) window.BH.fitIn(measure);   // भागवत: श्लोकको एक-लाइन अटाउने नाप पनि गनेर मात्र पाना भर्ने
+            return measure.scrollHeight <= PAGE_TARGET_HEIGHT;
+        }
         function hasText(s) { return s.replace(/<[^>]+>/g, '').trim().length > 0; }
         function updateStack(stack, unit) {
             unit.replace(/<(\/?)([a-zA-Z][a-zA-Z0-9]*)[^>]*>/g, function (m, close, name) {
@@ -2161,6 +2165,6 @@ if ('serviceWorker' in navigator) {
   renderList(); update();
 })();
 </script>
-<script src="bhagavat-panel.js?v=20261219a"></script>
+<script src="bhagavat-panel.js?v=20261219b"></script>
 </body>
 </html>

@@ -95,6 +95,29 @@
         });
     };
 
+    // ── श्लोकको हरेक पाउ एउटै लाइनमा अटाउने (पाना नाप्दा र देखाउँदा एउटै नियम) ──
+    // चौडाइ नाप्दै अक्षर सानो गर्ने; धेरै लामो पाउमा ८०% भन्दा तल नझार्ने, नअटे लाइन मोडिन्छ।
+    // नतिजा याद राखिन्छ (एउटै श्लोक बारम्बार नाप्न नपरोस्)।
+    var fitCache = {};
+    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { fitCache = {}; });
+    BH.fitIn = function (root) {
+        // हरेक पानाको दायाँ-बायाँ किनारा एउटै (७px) — श्लोक नभएका पानामा पनि, ताकि नाप र असली पाना मिलून्
+        var pages = root.classList && root.classList.contains('book-page-text') ? [root] : root.querySelectorAll('.book-page-text');
+        pages.forEach(function (e) { e.style.paddingLeft = e.style.paddingRight = '7px'; });
+        root.querySelectorAll('p').forEach(function (p) {
+            if (p.textContent.indexOf('॥') < 0 || !p.querySelector('br')) return;
+            var par = p.parentElement;
+            p.style.padding = '10px 3px';
+            var key = par.clientWidth + '|' + p.innerHTML, hit = fitCache[key];
+            if (hit) { p.style.whiteSpace = hit.ws; p.style.fontSize = hit.fs; return; }
+            p.style.whiteSpace = 'nowrap'; p.style.fontSize = '';
+            var base = parseFloat(getComputedStyle(p).fontSize), size = base, min = Math.max(9, base * 0.8);
+            while (p.scrollWidth > p.clientWidth && size > min) { size -= 0.25; p.style.fontSize = size + 'px'; }
+            if (p.scrollWidth > p.clientWidth) { p.style.whiteSpace = 'normal'; p.style.fontSize = (base * 0.92) + 'px'; }
+            fitCache[key] = { ws: p.style.whiteSpace, fs: p.style.fontSize };
+        });
+    };
+
     // ── श्लोक छान्ने / पानामा जाने ──
     BH.verse = function (n) { var vs = BH.cur ? BH.cur.verses : []; for (var i = 0; i < vs.length; i++) if (vs[i].n === n) return vs[i]; return null; };
     BH.pageOf = function (n) { for (var i = 0; i < BH.pageVerses.length; i++) if (BH.pageVerses[i].indexOf(n) >= 0) return i + 1; return 1; };

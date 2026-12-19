@@ -162,20 +162,8 @@
     document.addEventListener('bh:verse', function () { render(true); });
     if (window.BH && window.BH.cur) render(false);
 
-    // श्लोकको हरेक पाउ एउटै लाइनमा अटाउने: चौडाइ नाप्दै अक्षर सानो गर्ने।
-    // धेरै लामो पाउ (२ पाउका श्लोक) मा अति सानो नहोस् भनेर ८०% भन्दा तल नझार्ने, नअटे लाइन मोडिन्छ।
-    function fitVerse() {
-        document.querySelectorAll('#flipBookContainer .book-page-text p').forEach(function (p) {
-            if (p.textContent.indexOf('॥') < 0 || !p.querySelector('br')) return;
-            p.parentElement.style.paddingLeft = p.parentElement.style.paddingRight = '7px';
-            p.style.padding = '10px 3px';
-            p.style.whiteSpace = 'nowrap';
-            p.style.fontSize = '';
-            var base = parseFloat(getComputedStyle(p).fontSize), size = base, min = Math.max(9, base * 0.8);
-            while (p.scrollWidth > p.clientWidth && size > min) { size -= 0.25; p.style.fontSize = size + 'px'; }
-            if (p.scrollWidth > p.clientWidth) { p.style.whiteSpace = 'normal'; p.style.fontSize = (base * 0.92) + 'px'; }
-        });
-    }
+    // श्लोकको हरेक पाउ एउटै लाइनमा अटाउने — नियम bhagavat-reader.js (BH.fitIn) मा, पाना नाप्दा पनि त्यही
+    function fitVerse() { var f = document.getElementById('flipBookContainer'); if (f && window.BH && BH.fitIn) BH.fitIn(f); }
     var flip = document.getElementById('flipBookContainer');
     if (flip) new MutationObserver(fitVerse).observe(flip, { childList: true, subtree: true });
     if (document.fonts) {
