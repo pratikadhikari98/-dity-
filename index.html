@@ -758,6 +758,7 @@ document.addEventListener('click', function(e){
             <div class="bn-zip-pull" id="bnZipPull"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="3.2"/><circle cx="12" cy="9" r="1.7"/><line x1="12" y1="13" x2="12" y2="17"/></svg></div>
           </div>
           <button type="button" class="bn-btn" id="bnNext" aria-label="अर्को पाना" title="अर्को पाना"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
+          <button type="button" class="bn-btn" id="bnNavi" hidden aria-label="स्कन्ध, अध्याय र श्लोकमा जाने" title="स्कन्ध · अध्याय · श्लोक"><svg viewBox="0 0 24 24"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg></button>
           <button type="button" class="bn-btn" id="bnMark" aria-label="बुकमार्क गर्ने" title="यो पाना बुकमार्क गर्ने"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button>
           <div class="bn-jump"><svg class="bn-hash" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg><input class="bn-input" id="bnInput" type="text" inputmode="numeric" autocomplete="off" aria-label="पाना नम्बर" ><button type="button" class="bn-go bn-go-icon" id="bnGo" aria-label="यो पानामा जाने" title="जाने"><svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button></div>
         </div>
@@ -890,6 +891,8 @@ document.addEventListener('click', function(e){
 })();
 </script>
 
+<!-- भागवत: स्कन्ध/अध्याय/श्लोक डाटा र नेभिगेटर (?book=bhagavat मा मात्र सक्रिय) -->
+<script src="bhagavat-reader.js?v=20261219a"></script>
 <!-- किताब (FLIP BOOK) — data/book.json बाट, book.html बाट सारिएको -->
 <script>
 (function () {
@@ -903,7 +906,7 @@ document.addEventListener('click', function(e){
         return String(raw || '').split(/\n\s*\n/).map(function (b) {
             var t = b.trim();
             if (!t) return '';
-            if (/^<img\b/i.test(t)) return t;
+            if (/^<(img|p)\b/i.test(t)) return t;   // तयारी <p> (भागवतका श्लोक) जस्ताको तस्तै
             return '<p>' + t.replace(/\n/g, '<br>') + '</p>';
         }).filter(Boolean);
     }
@@ -1111,7 +1114,7 @@ document.addEventListener('click', function(e){
         }
         // भागवत खुलेको बेला मेनुको 'किताब' थिच्दा पहिलेकै किताबमा फर्कने
         if (isBhagavat) { var bl = document.querySelector('.menu-nav-link[data-go="book"]'); if (bl) bl.setAttribute('href', location.pathname + '#view=book'); }
-        Promise.resolve(fetch(bookFile, { cache: 'no-cache' }).then(function (r) { return r.json(); }))
+        Promise.resolve((isBhagavat && window.BH) ? window.BH.init() : fetch(bookFile, { cache: 'no-cache' }).then(function (r) { return r.json(); }))
             .then(function (data) {
                 window.__bookTarka = data.style === 'tarka';
                 var bw0 = document.getElementById('bookEmbedWrap'); if (bw0 && data.style) bw0.classList.add('bk-' + data.style);
@@ -1152,6 +1155,9 @@ document.addEventListener('click', function(e){
             function build() {
                 var old = document.getElementById('dynamicBookPageStyles'); if (old) old.remove();
                 var pages = paginate(toBlocks(data.text));
+                if (isBhagavat && window.BH) {     // कुन पानामा कुन श्लोक — नेभिगेटर र पैनलका लागि
+                    window.BH.pageVerses = pages.map(function (h) { var r = [], m, re = /data-v="(\d+)"/g; while ((m = re.exec(h))) r.push(+m[1]); return r; });
+                }
                 buildFlipBook(data, pages, colorStyle);
                 applyScale();
                 Array.prototype.forEach.call(container.querySelectorAll('input[type=checkbox]'), function (cb) { cb.addEventListener('change', syncSheets); });
@@ -1178,6 +1184,10 @@ document.addEventListener('click', function(e){
                 }
             }
             build();
+            if (isBhagavat && window.BH) {
+                window.__bkRebuild = function (text) { data.text = text; build(); };   // अर्को अध्याय छान्दा किताब फेरि बनाउने
+                window.BH.start();
+            }
             // पाना नाप्दा Akshar आइपुगेको थिएन भने (अर्कै फन्टले नापिएको) पाठकले छुनुअघि एकपटक फेरि मिलाउने
             if (document.fonts && document.fonts.check && document.fonts.load && !document.fonts.check('500 17px Akshar', sample)) {
                 document.fonts.load('500 17px Akshar', sample).then(function () {
@@ -2088,6 +2098,7 @@ if ('serviceWorker' in navigator) {
     var n = sheets(), open = isOpen(), f = curF(), P = totalPages();
     if (!n) return;
     syncZip();
+    if (open && window.BH && window.BH.onSpread) window.BH.onSpread(f);   // भागवत: देखिने श्लोक पछ्याउने
     var lastF = Math.min(n, Math.floor(P / 2));
     btn.prev.classList.toggle('is-idle', !open);
     btn.next.classList.toggle('is-idle', open && f >= lastF);
@@ -2133,9 +2144,23 @@ if ('serviceWorker' in navigator) {
   /* हातले पाना पल्टाउँदा पनि स्थिति अपडेट; किताब पुनःनिर्माण हुँदा सूची पनि फेरि बनाउने */
   cont.addEventListener('change', update);
   new MutationObserver(function () { renderList(); update(); }).observe(cont, { childList: true });
+  /* अरू स्क्रिप्ट (भागवत नेभिगेटर) का लागि: पानामा जाने र एनिमेसनबिना सीधै पुग्ने */
+  window.bookNav = {
+    goToPage: goToPage,
+    instantTo: function (f) {
+      var n = sheets(), cvr = cbCover(); if (!n) return;
+      stopRun();
+      f = Math.max(0, Math.min(Math.min(n, Math.floor(totalPages() / 2)), f));
+      if (wrap) wrap.classList.add('bk-instant');
+      if (cvr && !cvr.checked) cvr.checked = true;
+      for (var i = 1; i <= n; i++) { var c = cbPage(i); if (c) c.checked = i <= f; }
+      var ref = cbPage(Math.max(1, f)); if (ref) fire(ref);
+      setTimeout(function () { if (wrap) wrap.classList.remove('bk-instant'); }, 80);
+    }
+  };
   renderList(); update();
 })();
 </script>
-<script src="bhagavat-panel.js?v=20261218c"></script>
+<script src="bhagavat-panel.js?v=20261219a"></script>
 </body>
 </html>

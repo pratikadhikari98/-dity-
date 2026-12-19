@@ -1,16 +1,22 @@
-// भागवतको किताबमुनि अन्वय र व्याख्या देखाउने (data/bhagavat.json बाट) + श्लोकको पाउ एउटै लाइनमा अटाउने
+// भागवतको किताबमुनि चुनिएको श्लोकको अन्वय र व्याख्या (BH.cur.verses बाट) + श्लोकको पाउ एउटै लाइनमा अटाउने
 (function () {
+    'use strict';
     if (!/[?&]book=bhagavat(&|$)/.test(location.search)) return;
 
     var css = document.createElement('style');
     css.textContent =
         '.bh-panel{max-width:620px;margin:14px auto 0;box-sizing:border-box;color:#241a16;text-align:left;font-family:"Eczar","Siddhanta","Noto Serif Devanagari",serif;line-height:1.9}' +
-        // बक्स लेअर: अन्वय र व्याख्या हरेक आफ्नै कार्डमा, दुवै छेउ छुने पूरा चौडाइ
+        // बक्स लेअर: हरेक भाग आफ्नै कार्डमा, दुवै छेउ छुने पूरा चौडाइ
         '.bh-card{box-sizing:border-box;width:100%;background:#fff;border:1px solid #ecd4c9;border-radius:16px;padding:14px 16px;margin:0 0 12px;box-shadow:0 2px 10px -4px rgba(92,47,38,.28)}' +
         '.bh-card h3{margin:0 0 6px;color:#5c2f26;font-size:1.15rem;line-height:1.5}' +
-        '.bh-verse{margin:18px 2px 8px;color:#5c2f26;font-size:1.25rem;font-weight:700;line-height:1.5}' +
+        '.bh-head{padding:10px 12px}' +
+        '.bh-head-row{display:flex;align-items:center;justify-content:space-between;gap:8px}' +
+        '.bh-head-title{flex:1;text-align:center;color:#5c2f26;font-weight:700;font-size:1.1rem;line-height:1.4}.bh-head-title small{display:block;color:#7a5a52;font-weight:500;font-size:.8rem}' +
+        '.bh-head-links{display:flex;justify-content:space-between;gap:8px;margin-top:8px;border-top:1px solid #f0ddd3;padding-top:8px}' +
+        '.bh-link{border:0;background:none;color:#935447;font:inherit;font-size:.9rem;padding:2px 4px;cursor:pointer}.bh-link:disabled{opacity:.35;cursor:default}' +
         '.bh-anvaya{color:#935447;line-height:1.9;text-align:justify;text-justify:inter-word}' +
         '.bh-text{text-align:justify;text-justify:inter-word}.bh-text p{margin:0 0 .8em;text-align:inherit}.bh-text img{max-width:100%;height:auto;border-radius:8px;display:block;margin:6px auto}' +
+        '.bh-empty{color:#7a5a52;font-size:.92rem;text-align:center;margin:0}' +
         // व्याख्या: साइडबाट सर्ने (swipe / तीर / नाम)
         '.bh-cmt-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}' +
         '.bh-nav{flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:1px solid #d9b8ab;background:#fdf8f5;color:#5c2f26;font:inherit;font-size:1.5rem;line-height:1;padding:0;cursor:pointer}' +
@@ -25,7 +31,6 @@
     function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
     function dev(n) { return String(n).replace(/[0-9]/g, function (d) { return '०१२३४५६७८९'.charAt(d); }); }
 
-    // किताबमुनि अन्वय र व्याख्या
     var panel = el('div', 'bh-panel'); panel.lang = 'hi'; panel.hidden = true;
     var section = document.getElementById('bookEmbedSection');
     if (section) section.appendChild(panel);
@@ -47,7 +52,13 @@
     // अन्वय: सादा पाठ (पुरानो HTML भए ट्याग हटाएर)
     function plain(txt) { var d = document.createElement('div'); d.innerHTML = String(txt); return tidy((d.textContent || '').replace(/\s+/g, ' ').trim()); }
 
-    function card(heading) { var c = el('div', 'bh-card'); if (heading) c.appendChild(el('h3', '', heading)); return c; }
+    function card(heading, cls) { var c = el('div', 'bh-card' + (cls ? ' ' + cls : '')); if (heading) c.appendChild(el('h3', '', heading)); return c; }
+
+    // कार्डको सुरु टाँसिएको किताबको ठीक मुनि ल्याउने (किताब टाँसिएको छ र कार्डको सुरु माथि छुटेको छ भने मात्र)
+    function scrollUnderBook(target) {
+        var st = document.getElementById('bookStick'), off = st ? st.getBoundingClientRect().bottom : 0;
+        if (target.getBoundingClientRect().top < off) { target.style.scrollMarginTop = Math.round(off + 8) + 'px'; target.scrollIntoView({ block: 'start', behavior: 'instant' }); }
+    }
 
     // व्याख्याको कार्ड: एउटा भए सिधै, धेरै भए साइडबाट सर्न मिल्ने (swipe, ‹ ›, नामका गोलिया)
     function commentCard(cms) {
@@ -76,11 +87,6 @@
             track.style.height = slides[idx].offsetHeight + 'px';
             if (instant) { void track.offsetHeight; track.style.transition = ''; }
         }
-        // व्याख्या बदलिएपछि कार्डको सुरु टाँसिएको किताबको ठीक मुनि ल्याउने (लामो पाठमा बीचैमा नपुगियोस्)
-        function toCardTop() {
-            var st = document.getElementById('bookStick'), off = st ? st.getBoundingClientRect().bottom : 0;
-            if (c.getBoundingClientRect().top < off) { c.style.scrollMarginTop = Math.round(off + 8) + 'px'; c.scrollIntoView({ block: 'start', behavior: 'instant' }); }
-        }
         function setActive(i, user) {
             idx = i;
             chips.forEach(function (ch, k) { ch.classList.toggle('on', k === i); });
@@ -88,7 +94,7 @@
             prev.disabled = i === 0; next.disabled = i === cms.length - 1;
             chipsBox.scrollTo({ left: Math.max(0, chips[i].offsetLeft - 8), behavior: 'smooth' });
             fitHeight(user);
-            if (user) toCardTop();
+            if (user) scrollUnderBook(c);      // व्याख्या बदलिएपछि कार्डको सुरु किताबको ठीक मुनि
         }
         function go(i) {
             i = Math.max(0, Math.min(cms.length - 1, i));
@@ -113,31 +119,51 @@
         return c;
     }
 
-    fetch('data/bhagavat.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (book) {
-        var PH = 'व्याख्या चाँडै थपिनेछ।';
-        var verses = Array.isArray(book.verses) ? book.verses : [];
-        // पुरानो ढाँचा: एउटै श्लोकको padaccheda/commentary
-        if (!verses.length && (book.padaccheda || book.commentary)) verses = [{ padaccheda: book.padaccheda, commentary: book.commentary }];
-        var items = verses.map(function (v) {
-            var cms = (v.commentaries || []).filter(function (c) { return c && c.text; });
-            if (!cms.length && v.commentary && v.commentary !== PH) cms = [{ name: 'व्याख्या', text: v.commentary }];
-            // श्रीधरस्वामीको व्याख्या सधैं पहिलो
-            var main = cms.filter(function (c) { return /श्रीधर/.test(c.name || ''); });
-            cms = main.concat(cms.filter(function (c) { return main.indexOf(c) < 0; }));
-            return { v: v, cms: cms };
-        }).filter(function (x) { return x.v.padaccheda || x.cms.length; });
-        items.forEach(function (x) {
-            var v = x.v;
-            if (v.ref && items.length > 1) panel.appendChild(el('div', 'bh-verse', (v.heading ? v.heading + ' · ' : '') + 'श्लोकः ॥ ' + v.ref + ' ॥'));
-            if (v.padaccheda) {
-                var a = card('अन्वयः'); a.appendChild(el('div', 'bh-anvaya', plain(v.padaccheda))); panel.appendChild(a);
-            }
-            if (x.cms.length) panel.appendChild(commentCard(x.cms));
-        });
-        panel.hidden = !panel.childElementCount;
-    });
+    // हालको श्लोकको अन्वय र व्याख्या देखाउने
+    function render(userChange) {
+        var BH = window.BH;
+        panel.innerHTML = '';
+        if (!BH || !BH.cur) { panel.hidden = true; return; }
+        var vs = BH.cur.verses, v = BH.verse(BH.sel), idx = vs.indexOf(v);
 
-    // श्लोकको हरेक पाउ एउटै लाइनमा अटाउने: चौडाइ नाप्दै अक्षर सानो गर्ने
+        var head = card('', 'bh-head');
+        var row = el('div', 'bh-head-row');
+        var pv = el('button', 'bh-nav', '‹'), nx = el('button', 'bh-nav', '›'), title = el('div', 'bh-head-title');
+        pv.type = nx.type = 'button'; pv.setAttribute('aria-label', 'अघिल्लो श्लोक'); nx.setAttribute('aria-label', 'अर्को श्लोक');
+        title.appendChild(document.createTextNode(v ? 'श्लोक ' + dev(v.n) : 'श्लोक'));
+        title.appendChild(el('small', '', BH.heading(BH.cur)));
+        pv.disabled = idx <= 0; nx.disabled = idx < 0 || idx >= vs.length - 1;
+        pv.addEventListener('click', function () { BH.goVerse(vs[idx - 1].n); });
+        nx.addEventListener('click', function () { BH.goVerse(vs[idx + 1].n); });
+        row.append(pv, title, nx);
+        var links = el('div', 'bh-head-links');
+        var pc = el('button', 'bh-link', '‹ अघिल्लो अध्याय'), nc = el('button', 'bh-link', 'अर्को अध्याय ›');
+        pc.type = nc.type = 'button';
+        var nbP = BH.neighbour(-1), nbN = BH.neighbour(1);
+        pc.disabled = !nbP; nc.disabled = !nbN;
+        pc.addEventListener('click', function () { BH.go(nbP[0], nbP[1], 0); });
+        nc.addEventListener('click', function () { BH.go(nbN[0], nbN[1], 0); });
+        links.append(pc, nc);
+        head.append(row, links);
+        panel.appendChild(head);
+
+        var cms = ((v && v.commentaries) || []).filter(function (c) { return c && c.text; });
+        // श्रीधरस्वामीको व्याख्या सधैं पहिलो
+        var main = cms.filter(function (c) { return /श्रीधर/.test(c.name || ''); });
+        cms = main.concat(cms.filter(function (c) { return main.indexOf(c) < 0; }));
+        if (v && v.anvaya) { var a = card('अन्वयः'); a.appendChild(el('div', 'bh-anvaya', plain(v.anvaya))); panel.appendChild(a); }
+        if (cms.length) panel.appendChild(commentCard(cms));
+        if (v && !v.anvaya && !cms.length) { var e = card(); e.appendChild(el('p', 'bh-empty', 'यो श्लोकको अन्वय र व्याख्या अहिलेसम्म थपिएको छैन।')); panel.appendChild(e); }
+        panel.hidden = false;
+        if (userChange) scrollUnderBook(head);
+    }
+
+    document.addEventListener('bh:ready', function () { render(false); });
+    document.addEventListener('bh:verse', function () { render(true); });
+    if (window.BH && window.BH.cur) render(false);
+
+    // श्लोकको हरेक पाउ एउटै लाइनमा अटाउने: चौडाइ नाप्दै अक्षर सानो गर्ने।
+    // धेरै लामो पाउ (२ पाउका श्लोक) मा अति सानो नहोस् भनेर ८०% भन्दा तल नझार्ने, नअटे लाइन मोडिन्छ।
     function fitVerse() {
         document.querySelectorAll('#flipBookContainer .book-page-text p').forEach(function (p) {
             if (p.textContent.indexOf('॥') < 0 || !p.querySelector('br')) return;
@@ -145,8 +171,9 @@
             p.style.padding = '10px 3px';
             p.style.whiteSpace = 'nowrap';
             p.style.fontSize = '';
-            var size = parseFloat(getComputedStyle(p).fontSize);
-            while (p.scrollWidth > p.clientWidth && size > 7) { size -= 0.25; p.style.fontSize = size + 'px'; }
+            var base = parseFloat(getComputedStyle(p).fontSize), size = base, min = Math.max(9, base * 0.8);
+            while (p.scrollWidth > p.clientWidth && size > min) { size -= 0.25; p.style.fontSize = size + 'px'; }
+            if (p.scrollWidth > p.clientWidth) { p.style.whiteSpace = 'normal'; p.style.fontSize = (base * 0.92) + 'px'; }
         });
     }
     var flip = document.getElementById('flipBookContainer');
