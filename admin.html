@@ -173,6 +173,8 @@ var PT_FULL = {'क':'s','ख':'v','ग':'u','घ':'3','ङ':'ª','च':'r','छ
   #bhagavatCard .bh-cm[open] > summary { border-bottom:1px solid var(--border); }
   #bhagavatCard .bh-cm-n { flex:0 0 auto; width:24px; height:24px; border-radius:50%; background:var(--blue-mid); color:#fff; display:flex; align-items:center; justify-content:center; font-size:.78rem; }
   #bhagavatCard .bh-cm-body { padding:4px 12px 12px; }
+  #bhagavatCard .bh-to { display:flex; align-items:center; gap:8px; flex-wrap:wrap; } #bhagavatCard .bh-to input { width:80px; }
+  #bhagavatCard .bh-inh { border:1px solid var(--blue-mid); background:var(--sky-pale); border-radius:12px; padding:10px 12px; margin-top:12px; font-size:.88rem; line-height:1.9; }
   #bhagavatCard .bh-empty { text-align:center; color:var(--text-light); padding:20px 10px; border:1.5px dashed var(--border); border-radius:14px; margin-top:10px; font-size:.9rem; }
   #bhagavatCard .bh-add { border:1.5px solid var(--blue-mid) !important; }
   #bhagavatCard .bh-save { display:flex; align-items:center; gap:12px; flex-wrap:wrap; background:var(--card-bg); border-top:1px solid var(--border); padding:10px 0 4px; margin-top:18px; }
@@ -604,6 +606,8 @@ textarea.preeti-input { font-family: 'Ananda Devanagari Round', sans-serif; font
       <option value="श्रीगोपालानन्दमुनि — निगूढार्थप्रकाशव्याख्यानम्">
       <option value="श्रीहरिसूरि — भक्तिरसायनम्">
     </datalist>
+        <label>कुन श्लोकसम्म लागू? <span style="font-weight:400">(एउटै श्लोकको भए खाली)</span></label>
+        <div class="bh-to">यो श्लोकदेखि <input type="text" inputmode="numeric" id="bhNameTo" placeholder="जस्तै ७"> सम्म</div>
         <label>व्याख्या</label>
         <div id="bhTextMount"></div>
         <div class="hint">अक्षर छानेर माथिको बटन थिच्नुहोस्: <b>B</b> बोल्ड, 🎨 रङ, 🖍 हाइलाइट। नयाँ अनुच्छेदका लागि Enter।</div>
@@ -1487,6 +1491,14 @@ async function bhOpenChapter() {
     bhMark({ text: `✓ ${BH_SK[s - 1]} स्कन्धः · अध्यायः ${bhDev(a)} (${bhDev(bhCh.verses.length)} श्लोक) लोड भयो।`, type: 'ok' });
   } catch (err) { $('bhChArea').hidden = true; bhMark({ text: '✗ ' + err.message, type: 'err' }); }
 }
+// अघिल्लो श्लोकबाट यहाँसम्म फैलिएका साझा व्याख्याको जानकारी
+function bhInherited(v) {
+  const rows = [];
+  bhCh.verses.forEach((u, k) => { if (u.n < v.n) (u.commentaries || []).forEach(c => { if (+c.to >= v.n && c.text) rows.push({ k, u, c }); }); });
+  if (!rows.length) return '';
+  return `<div class="bh-inh"><b>यो श्लोकमा अघिल्लो श्लोकबाट साझा व्याख्या पनि लागू छन्:</b>` + rows.map(r =>
+    `<div>• ${escapeHtml(r.c.name)} <span style="color:var(--text-light)">(श्लोक ${bhDev(r.u.n)}–${bhDev(r.c.to)})</span> <button type="button" class="btn-outline" data-jump="${r.k}" style="padding:2px 10px;font-size:.8rem">सच्याउन श्लोक ${bhDev(r.u.n)} मा जानुहोस्</button></div>`).join('') + `</div>`;
+}
 function renderBhagavat() {
   if (!bhCh) return;
   bhFillVerses();
@@ -1523,10 +1535,12 @@ function renderBhagavat() {
   });
   const cms = v.commentaries.map((c, j) => `
     <details class="bh-cm" ${j === bhOpenJ ? 'open' : ''}>
-      <summary><span class="bh-cm-n">${bhDev(j + 1)}</span><span class="bh-cm-t">${escapeHtml(c.name || 'व्याख्या')}</span></summary>
+      <summary><span class="bh-cm-n">${bhDev(j + 1)}</span><span class="bh-cm-t">${escapeHtml(c.name || 'व्याख्या')}</span>${+c.to > v.n ? `<span class="bh-chip">श्लोक ${bhDev(v.n)}–${bhDev(c.to)}</span>` : ''}</summary>
       <div class="bh-cm-body">
         <label>व्याख्याको नाम</label>
         <input type="text" data-c="${j}" data-field="name" value="${escapeHtml(c.name)}">
+        <label>यो व्याख्या कुन श्लोकसम्म लागू? <span style="font-weight:400">(एउटै श्लोकको भए खाली छोड्नुहोस्)</span></label>
+        <div class="bh-to">श्लोक ${bhDev(v.n)} देखि <input type="text" inputmode="numeric" data-to="${j}" value="${+c.to > v.n ? c.to : ''}" placeholder="${v.n + 1}"> सम्म</div>
         <label>व्याख्या</label>
         <div class="re-mount" data-bh="${j}"></div>
         <div class="top-actions"><button class="btn-danger" data-del="${j}">🗑 यो व्याख्या हटाउनुहोस्</button></div>
@@ -1537,8 +1551,10 @@ function renderBhagavat() {
       <label style="margin-top:0">अन्वयः <span style="font-weight:400">(पदहरू space ले छुट्याउनुहोस्)</span></label>
       <textarea id="bhAnvaya" spellcheck="false" style="min-height:90px;" lang="hi">${escapeHtml(v.anvaya || '')}</textarea>
     </div>
+    ${bhInherited(v)}
     <div class="bh-sec"><span>व्याख्याहरू</span></div>
     ${v.commentaries.length ? cms : '<div class="bh-empty">यो श्लोकमा अहिले कुनै व्याख्या छैन।<br>तलको "＋ नयाँ व्याख्या थप्नुहोस्" थिच्नुहोस्।</div>'}`;
+  list.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => { bhSel = +b.dataset.jump; renderBhagavat(); $('bhVerseArea').scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
   bhOpenJ = -1;
   $('bhAnvaya').addEventListener('input', e => { v.anvaya = e.target.value; bhDirty = true; });
   list.querySelectorAll('input[data-c]').forEach(el => {
@@ -1553,6 +1569,17 @@ function renderBhagavat() {
     const c = v.commentaries[+m.dataset.bh];
     const ed = makeRichEditor({ html: c.text, baseColor: BH_BASE, align: false, upload: reUploadImage, onChange: t => { c.text = t; bhDirty = true; } });
     m.appendChild(ed.root);
+  });
+  list.querySelectorAll('input[data-to]').forEach(el => {
+    el.addEventListener('change', () => {
+      const c = v.commentaries[+el.dataset.to], raw = el.value.trim().replace(/[०-९]/g, d => BH_DIGITS.indexOf(d));
+      const last = bhCh.verses[bhCh.verses.length - 1].n;
+      if (!raw) { delete c.to; }
+      else if (!/^\d+$/.test(raw) || +raw <= v.n || +raw > last) {
+        bhMark({ text: `✗ अन्तिम श्लोक नं ${bhDev(v.n)} भन्दा ठूलो र ${bhDev(last)} सम्मको हुनुपर्छ।`, type: 'err' }); el.value = +c.to > v.n ? c.to : ''; return;
+      } else c.to = +raw;
+      bhDirty = true; bhOpenJ = +el.dataset.to; renderBhagavat();
+    });
   });
   list.querySelectorAll('[data-del]').forEach(el => {
     el.addEventListener('click', () => {
@@ -1620,9 +1647,12 @@ $('bhAddBtn').addEventListener('click', () => {
   if (!text) { bhMark({ text: '✗ व्याख्या लेख्नुहोस्।', type: 'err' }); return; }
   const v = bhCh.verses[bhSel]; v.commentaries = v.commentaries || [];
   const old = v.commentaries.find(c => (c.name || '').trim() === name);
-  if (old) old.text = text; else v.commentaries.push({ name, text });
+  const toRaw = $('bhNameTo').value.trim().replace(/[०-९]/g, d => BH_DIGITS.indexOf(d)), last = bhCh.verses[bhCh.verses.length - 1].n;
+  if (toRaw && (!/^\d+$/.test(toRaw) || +toRaw <= v.n || +toRaw > last)) { bhMark({ text: `✗ अन्तिम श्लोक नं ${bhDev(v.n)} भन्दा ठूलो र ${bhDev(last)} सम्मको हुनुपर्छ।`, type: 'err' }); return; }
+  const to = toRaw ? +toRaw : 0;
+  if (old) { old.text = text; if (to) old.to = to; else delete old.to; } else v.commentaries.push(to ? { name, text, to } : { name, text });
   bhOpenJ = v.commentaries.findIndex(c => (c.name || '').trim() === name);
-  bhDirty = true; bhNewEditor.setText(''); $('bhName').value = ''; $('bhAddForm').hidden = true;
+  bhDirty = true; bhNewEditor.setText(''); $('bhName').value = ''; $('bhNameTo').value = ''; $('bhAddForm').hidden = true;
   renderBhagavat();
   bhMark({ text: `✓ श्लोक ${bhDev(v.n)} मा "${name}" ${old ? 'बदलियो' : 'थपियो'} — अब तल Save गर्नुहोस्।`, type: 'ok' });
 });
@@ -1638,7 +1668,7 @@ $('bhagavatSaveBtn').addEventListener('click', async () => {
       const o = { n: v.n, text: v.text };
       if (v.speaker) o.speaker = v.speaker;
       const an = (v.anvaya || '').replace(/\s+/g, ' ').trim(); if (an) o.anvaya = an;
-      const cms = (v.commentaries || []).map(c => ({ name: (c.name || '').trim() || 'व्याख्या', text: (c.text || '').trim() })).filter(c => c.text);
+      const cms = (v.commentaries || []).map(c => { const o2 = { name: (c.name || '').trim() || 'व्याख्या', text: (c.text || '').trim() }; if (+c.to > v.n) o2.to = +c.to; return o2; }).filter(c => c.text);
       if (cms.length) o.commentaries = cms;
       return o;
     });

@@ -119,6 +119,19 @@
     };
 
     // ── श्लोक छान्ने / पानामा जाने ──
+    // श्लोक v का व्याख्या: आफ्नै + अघिल्लो श्लोकमा सुरु भएका (to ले यो श्लोकसम्म ढाक्ने) समूह व्याख्या
+    BH.notes = function (ch, v) {
+        var out = [];
+        if (!ch || !v) return out;
+        ch.verses.forEach(function (u) {
+            (u.commentaries || []).forEach(function (c) {
+                if (!c || !c.text) return;
+                var to = +c.to || u.n;
+                if (u === v || (u.n < v.n && to >= v.n)) out.push({ name: c.name, text: c.text, from: u.n, to: to, own: u === v });
+            });
+        });
+        return out;
+    };
     BH.verse = function (n) { var vs = BH.cur ? BH.cur.verses : []; for (var i = 0; i < vs.length; i++) if (vs[i].n === n) return vs[i]; return null; };
     BH.pageOf = function (n) { for (var i = 0; i < BH.pageVerses.length; i++) if (BH.pageVerses[i].indexOf(n) >= 0) return i + 1; return 1; };
     BH.highlight = function () {
@@ -243,7 +256,7 @@
             } else {
                 var ch = BH.cache[key], here = BH.cur.s === pick.s && BH.cur.a === pick.a;
                 html = '<p class="bhn-label">' + esc(BH.heading(ch)) + ' — श्लोक छान्नुहोस् (' + dev(ch.verses.length) + ')</p><div class="bhn-grid">' +
-                    ch.verses.map(function (v) { return cell(v.n, dev(v.n), here && BH.sel === v.n, '', !!(v.anvaya || (v.commentaries && v.commentaries.length))); }).join('') + '</div>';
+                    ch.verses.map(function (v) { return cell(v.n, dev(v.n), here && BH.sel === v.n, '', !!(v.anvaya || BH.notes(ch, v).length)); }).join('') + '</div>';
             }
         }
         body.innerHTML = html;

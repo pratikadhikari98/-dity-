@@ -14,6 +14,7 @@
         '.bh-head-title{flex:1;text-align:center;color:#5c2f26;font-weight:700;font-size:1.1rem;line-height:1.4}.bh-head-title small{display:block;color:#7a5a52;font-weight:500;font-size:.8rem}' +
         '.bh-head-links{display:flex;justify-content:space-between;gap:8px;margin-top:8px;border-top:1px solid #f0ddd3;padding-top:8px}' +
         '.bh-link{border:0;background:none;color:#935447;font:inherit;font-size:.9rem;padding:2px 4px;cursor:pointer}.bh-link:disabled{opacity:.35;cursor:default}' +
+        '.bh-range{display:inline-block;margin:-2px 0 8px;padding:1px 10px;border-radius:12px;background:#f0ddd3;color:#5c2f26;font-size:.8rem}' +
         '.bh-anvaya{color:#935447;line-height:1.9;text-align:justify;text-justify:inter-word}' +
         '.bh-text{text-align:justify;text-justify:inter-word}.bh-text p{margin:0 0 .8em;text-align:inherit}.bh-text img{max-width:100%;height:auto;border-radius:8px;display:block;margin:6px auto}' +
         '.bh-empty{color:#7a5a52;font-size:.92rem;text-align:center;margin:0}' +
@@ -66,6 +67,7 @@
         var track = el('div', 'bh-track');
         cms.forEach(function (m) {
             var s = el('div', 'bh-slide'); s.appendChild(el('h3', '', m.name || 'व्याख्या'));
+            if (m.to > m.from) s.appendChild(el('div', 'bh-range', 'श्लोक ' + dev(m.from) + '–' + dev(m.to) + ' को साझा व्याख्या'));
             var b = el('div', 'bh-text'); b.innerHTML = richHtml(m.text); tidyNodes(b); s.appendChild(b);
             track.appendChild(s); slides.push(s);
         });
@@ -147,7 +149,7 @@
         head.append(row, links);
         panel.appendChild(head);
 
-        var cms = ((v && v.commentaries) || []).filter(function (c) { return c && c.text; });
+        var cms = BH.notes(BH.cur, v);
         // श्रीधरस्वामीको व्याख्या सधैं पहिलो
         var main = cms.filter(function (c) { return /श्रीधर/.test(c.name || ''); });
         cms = main.concat(cms.filter(function (c) { return main.indexOf(c) < 0; }));
