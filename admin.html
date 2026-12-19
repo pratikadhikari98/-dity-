@@ -199,7 +199,10 @@ var PT_FULL = {'क':'s','ख':'v','ग':'u','घ':'3','ङ':'ª','च':'r','छ
   .bw-in.bad { animation:bw-shake .3s; border-color:var(--err) !important; }
   @keyframes bw-shake { 25% { transform:translateX(-5px); } 75% { transform:translateX(5px); } }
   .bw-sep { font-size:2rem; font-weight:800; color:var(--blue-mid); opacity:.5; padding-top:20px; }
-  .bw-cap { text-align:center; color:var(--text-light); font-size:.85rem; margin:2px 0 10px; min-height:1.2em; }
+  .bw-capwrap { display:flex; align-items:center; justify-content:center; gap:8px; margin:2px 0 10px; }
+  .bw-snd { background:var(--sky); color:var(--blue-mid); padding:3px 9px; border-radius:20px; font-size:.9rem; line-height:1.3; }
+  .bw-stack { display:flex; flex-direction:column; align-items:center; width:100%; will-change:transform; }
+  .bw-cap { text-align:center; color:var(--text-light); font-size:.85rem; min-height:1.2em; }
   .slide-card { border:1px solid var(--border); border-radius:14px; padding:14px; margin-bottom:14px; position:relative; }
   .slide-card img { max-width:120px; max-height:90px; object-fit:cover; border-radius:8px; display:block; margin-top:8px; }
   .slide-actions { display:flex; justify-content:space-between; align-items:center; margin-top:10px; }
@@ -570,7 +573,7 @@ textarea.preeti-input { font-family: 'Ananda Devanagari Round', sans-serif; font
   <div class="hint">अङ्कमा माथि/तल तानेर, माउस घुमाएर वा बीचको अङ्क थिचेर टाइप गरेर स्कन्ध, अध्याय र श्लोक छान्नुहोस्। हरेक अध्यायको फाइल अलग-अलग सेभ हुन्छ।</div>
 
   <div class="bw" id="bw" role="group" aria-label="स्कन्ध, अध्याय र श्लोक छान्नुहोस्" lang="hi"></div>
-  <div class="bw-cap" id="bwCap"></div>
+  <div class="bw-capwrap"><div class="bw-cap" id="bwCap"></div><button type="button" class="bw-snd" id="bwSound" aria-label="आवाज" title="आवाज खोल्ने / बन्द गर्ने">🔊</button></div>
   <div hidden>
     <select id="bhSk"></select><select id="bhAd" disabled></select><select id="bhVerseSel"></select>
     <button type="button" id="bhPrevV"></button><button type="button" id="bhNextV"></button>
@@ -1658,14 +1661,37 @@ $('bhVerseSel').addEventListener('change', () => { const v = $('bhVerseSel').val
 let bhAutoVerse = false;
 (function () {
   const host = $('bw');
+  // ── आवाज (टिक) र नरम घुमाइ ──
+  let ac = null, soundOn = true;
+  try { soundOn = localStorage.getItem('bwSound') !== '0'; } catch (e) {}
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sndBtn = $('bwSound'); sndBtn.textContent = soundOn ? '🔊' : '🔇';
+  sndBtn.addEventListener('click', () => {
+    soundOn = !soundOn; sndBtn.textContent = soundOn ? '🔊' : '🔇';
+    try { localStorage.setItem('bwSound', soundOn ? '1' : '0'); } catch (e) {}
+    if (soundOn) tick(1300, 1);
+  });
+  function tick(freq, vol) {
+    if (!soundOn) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
+      const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(freq, t); o.frequency.exponentialRampToValueAtTime(freq * 0.55, t + 0.05);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16 * vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.08);
+    } catch (e) {}
+    try { if (navigator.vibrate) navigator.vibrate(5); } catch (e) {}
+  }
   const toNum = s => +String(s).trim().replace(/[०-९]/g, d => BH_DIGITS.indexOf(d));
-  function make(sel, label, kind, after) {
+  function make(sel, label, kind, after, pitch) {
     const col = document.createElement('div'); col.className = 'bw-col'; col.tabIndex = 0;
     col.setAttribute('role', 'spinbutton'); col.setAttribute('aria-label', label);
     const lab = document.createElement('div'); lab.className = 'bw-lab'; lab.textContent = label;
     const mk = cls => { const b = document.createElement('button'); b.type = 'button'; b.className = 'bw-n ' + cls; b.tabIndex = -1; return b; };
     const up = mk('dim'), cur = mk('cur'), dn = mk('dim');
-    col.append(lab, up, cur, dn); host.appendChild(col);
+    const stack = document.createElement('div'); stack.className = 'bw-stack'; stack.append(up, cur, dn);
+    col.append(lab, stack); host.appendChild(col);
     const items = () => [...sel.options].filter(o => o.value !== '').map(o => ({
       value: o.value, num: kind === 'verse' ? (bhCh && bhCh.verses[+o.value] ? bhCh.verses[+o.value].n : 0) : +o.value }));
     const idxOf = it => it.findIndex(x => x.value === sel.value);
@@ -1678,13 +1704,22 @@ let bhAutoVerse = false;
       up.disabled = off || i <= 0; dn.disabled = off || i >= it.length - 1; cur.disabled = off;
       col.setAttribute('aria-valuetext', cur.textContent);
     }
-    function set(value) {
+    // d: +१ अर्को, -१ अघिल्लो, ० सिधै जान (टाइप)। अङ्क तल/माथिबाट घुमेर आउँछ।
+    function feel(d) {
+      tick(pitch, d === 0 ? 0.8 : 1);
+      if (reduce || !stack.animate) return;
+      const ease = 'cubic-bezier(.2,.8,.2,1)';
+      stack.animate(d ? [{ transform: 'translateY(' + (d * 46) + 'px)', opacity: 0.35 }, { transform: 'translateY(0)', opacity: 1 }]
+                      : [{ opacity: 0.35 }, { opacity: 1 }], { duration: 240, easing: ease });
+      cur.animate([{ transform: 'scale(.78)' }, { transform: 'scale(1.06)', offset: 0.6 }, { transform: 'scale(1)' }], { duration: 280, easing: ease });
+    }
+    function set(value, d) {
       if (sel.value === value) return;
-      sel.value = value; sel.dispatchEvent(new Event('change')); if (after) after(); render();
+      sel.value = value; sel.dispatchEvent(new Event('change')); if (after) after(); render(); feel(d || 0);
     }
     function step(d) {
       const it = items(), i = idxOf(it), t = i < 0 ? (d > 0 ? 0 : -1) : i + d;
-      if (t >= 0 && t < it.length && !sel.disabled) set(it[t].value);
+      if (t >= 0 && t < it.length && !sel.disabled) set(it[t].value, d);
     }
     function edit() {
       if (sel.disabled || col.querySelector('.bw-in')) return;
@@ -1706,11 +1741,11 @@ let bhAutoVerse = false;
     col.addEventListener('keydown', e => { if (e.target !== col) return; if (e.key === 'ArrowUp') { step(-1); e.preventDefault(); } else if (e.key === 'ArrowDown') { step(1); e.preventDefault(); } else if (/^[0-9०-९]$/.test(e.key)) { edit(); } });
     // माउस पाङ्ग्रा
     let acc = 0, last = 0;
-    col.addEventListener('wheel', e => { e.preventDefault(); acc += e.deltaY; const now = Date.now(); if (Math.abs(acc) >= 40 && now - last > 90) { step(acc > 0 ? 1 : -1); acc = 0; last = now; } }, { passive: false });
+    col.addEventListener('wheel', e => { e.preventDefault(); acc += e.deltaY; const now = Date.now(); if (Math.abs(acc) >= 40 && now - last > 70) { step(acc > 0 ? 1 : -1); acc = 0; last = now; } }, { passive: false });
     // औँलाले माथि/तल तान्ने
     let y0 = null, moved = false;
     col.addEventListener('pointerdown', e => { if (e.target.closest('.bw-in')) return; y0 = e.clientY; moved = false; });
-    col.addEventListener('pointermove', e => { if (y0 === null) return; const dy = e.clientY - y0; if (Math.abs(dy) >= 30) { moved = true; step(dy < 0 ? 1 : -1); y0 = e.clientY; } });
+    col.addEventListener('pointermove', e => { if (y0 === null) return; const dy = e.clientY - y0; if (Math.abs(dy) >= 24) { moved = true; step(dy < 0 ? 1 : -1); y0 = e.clientY; } });
     const endDrag = () => { y0 = null; };
     col.addEventListener('pointerup', endDrag); col.addEventListener('pointercancel', endDrag);
     col.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
@@ -1718,11 +1753,11 @@ let bhAutoVerse = false;
     return render;
   }
   const sep = () => { const s = document.createElement('div'); s.className = 'bw-sep'; s.textContent = ':'; host.appendChild(s); };
-  const rS = make($('bhSk'), 'स्कन्ध', 'sk', () => { bhAutoVerse = true; autoChapter(); });
+  const rS = make($('bhSk'), 'स्कन्ध', 'sk', () => { bhAutoVerse = true; autoChapter(); }, 900);
   sep();
-  const rA = make($('bhAd'), 'अध्याय', 'ad', () => { bhAutoVerse = true; });
+  const rA = make($('bhAd'), 'अध्याय', 'ad', () => { bhAutoVerse = true; }, 1150);
   sep();
-  const rV = make($('bhVerseSel'), 'श्लोक', 'verse', () => { bhAutoVerse = false; });
+  const rV = make($('bhVerseSel'), 'श्लोक', 'verse', () => { bhAutoVerse = false; }, 1500);
   // स्कन्ध बदलेपछि पहिलो अध्याय आफैं; अध्याय खुलेपछि पहिलो श्लोक आफैं
   function autoChapter() {
     const ad = $('bhAd'), first = [...ad.options].find(o => o.value !== '');
