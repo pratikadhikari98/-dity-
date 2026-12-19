@@ -115,6 +115,7 @@
   #bookEmbedWrap .cover-art { position: absolute; inset: 0; box-sizing: border-box; padding: 9% 6% 9% 12%; container-type: inline-size; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; color: #fff; pointer-events: none; font-family: 'Ananda Devanagari Round', 'Noto Serif Devanagari', serif; font-weight: normal; -webkit-text-stroke: .045em currentColor; text-shadow: 0 .06em .12em rgba(0,0,0,.35); }
   #bookEmbedWrap #cover_checkbox:checked~#flip_book .cover-art { transform: scaleX(-1); }
   #bookEmbedWrap .cover-om { font-size: 26cqw; line-height: 1; }
+  #bookEmbedWrap .cover-logo img { display: block; width: 30cqw; height: 30cqw; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
   #bookEmbedWrap .cover-main { margin-top: auto; }
   #bookEmbedWrap .cover-line { font-size: 29cqw; line-height: 1.12; white-space: nowrap; }
   #bookEmbedWrap .cover-sub { margin: 7% 0 auto; font-size: 14.5cqw; line-height: 1.3; white-space: nowrap; opacity: .95; }
@@ -1018,9 +1019,10 @@ document.addEventListener('click', function(e){
         // CSS ले खुलेको अवस्थामा scaleX(-1) गरी अक्षर सुल्टो राख्छ।
         function pt(t) { return window.toPreeti ? window.toPreeti(t) : esc(t); }
         var coverArt = '';
-        if (data.coverOm || (data.coverLines && data.coverLines.length) || data.coverSub) {
+        if (data.coverLogo || data.coverOm || (data.coverLines && data.coverLines.length) || data.coverSub) {
             coverArt = '<div class="cover-art">' +
-                (data.coverOm ? '<div class="cover-om" aria-hidden="true">' + pt(data.coverOm) + '</div>' : '') +
+                (data.coverLogo ? '<div class="cover-om cover-logo" aria-hidden="true"><img src="' + esc(data.coverLogo) + '" alt=""></div>'
+                    : (data.coverOm ? '<div class="cover-om" aria-hidden="true">' + pt(data.coverOm) + '</div>' : '')) +
                 '<div class="cover-main" aria-label="' + esc(title) + '">' +
                 (data.coverLines || []).map(function (l) { return '<div class="cover-line">' + pt(l) + '</div>'; }).join('') +
                 '</div>' +
