@@ -117,6 +117,7 @@
   /* ══ किताब नियन्त्रण पट्टी — Neumorphism शैली (सुरु / अघिल्लो / अर्को / अन्त्य / पाना जाने / बुकमार्क) ══ */
   #bookEmbedWrap.bk-instant #bookScaleWrap { transition: none !important; }
   /* भागवत: किताब सधैं खुला (कभरले बन्द नगर्ने) र लामो व्याख्या स्क्रोल गर्दा किताब माथि एउटै ठाउँमा टाँसिने */
+  #bookEmbedSection.bk-bh.bk-nostick #bookStick { position: static; box-shadow: none; }
   #bookEmbedWrap.bk-always-open .front_cover label { pointer-events: none; cursor: default; }
   #bookEmbedSection.bk-bh #bookStick { position: sticky; top: var(--bk-top, 44px); z-index: 30; background: #faf1ec; padding-bottom: 6px; box-shadow: 0 10px 10px -10px rgba(60,30,20,.4); }
   #bookEmbedWrap.bk-instant .page, #bookEmbedWrap.bk-instant .front_cover, #bookEmbedWrap.bk-instant #flip_book { transition: none !important; }
@@ -1041,6 +1042,11 @@ document.addEventListener('click', function(e){
         // चिप्किने किताबको top = स्थिर हेडरको उचाइ
         var hdr = document.getElementById('siteHeader');
         if (hdr) document.getElementById('bookEmbedSection').style.setProperty('--bk-top', Math.round(hdr.getBoundingClientRect().height) + 'px');
+        // किताब+नियन्त्रण पर्दाको आधाभन्दा बढी ओगट्छ भने (ठूलो/ल्यान्डस्केप स्क्रिन) टाँस्ने बन्द — नत्र पाठ पढ्न ठाउँ बाँकी रहँदैन
+        requestAnimationFrame(function () {
+            var sec = document.getElementById('bookEmbedSection'), stk = document.getElementById('bookStick');
+            if (sec && stk) sec.classList.toggle('bk-nostick', stk.offsetHeight > window.innerHeight * 0.5);
+        });
         // बन्द हुँदा (कभर मात्र) एउटा पानाको चौडाइमा जुम-इन गरेर मोबाइल स्क्रिनमा फिट;
         // खोल्दा (दुई पाना देखिने) दोब्बर चौडाइमा जुम-आउट गरेर दुवै पाना फिट हुने।
         var TARGET_W = isOpen ? 596 : 298;
@@ -2103,6 +2109,6 @@ if ('serviceWorker' in navigator) {
   renderList(); update();
 })();
 </script>
-<script src="bhagavat-panel.js?v=20261218b"></script>
+<script src="bhagavat-panel.js?v=20261218c"></script>
 </body>
 </html>
