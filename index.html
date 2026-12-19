@@ -114,10 +114,10 @@
   /* गाताको लेख: आनन्द फन्ट (Preeti कुञ्जी)। किताब खुल्दा गाता rotateY(-180deg) हुँदा उल्टिन्छ → scaleX(-1) ले सुल्टो */
   #bookEmbedWrap .cover-art { position: absolute; inset: 0; box-sizing: border-box; padding: 9% 6% 9% 12%; container-type: inline-size; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; color: #fff; pointer-events: none; font-family: 'Ananda Devanagari Round', 'Noto Serif Devanagari', serif; font-weight: normal; -webkit-text-stroke: .045em currentColor; text-shadow: 0 .06em .12em rgba(0,0,0,.35); }
   #bookEmbedWrap #cover_checkbox:checked~#flip_book .cover-art { transform: scaleX(-1); }
-  #bookEmbedWrap .cover-om { font-size: 17cqw; line-height: 1; }
+  #bookEmbedWrap .cover-om { font-size: 26cqw; line-height: 1; }
   #bookEmbedWrap .cover-main { margin-top: auto; }
-  #bookEmbedWrap .cover-line { font-size: 15cqw; line-height: 1.25; white-space: nowrap; }
-  #bookEmbedWrap .cover-sub { margin: 10% 0 auto; font-size: 8.2cqw; line-height: 1.3; white-space: nowrap; opacity: .95; }
+  #bookEmbedWrap .cover-line { font-size: 29cqw; line-height: 1.12; white-space: nowrap; }
+  #bookEmbedWrap .cover-sub { margin: 7% 0 auto; font-size: 14.5cqw; line-height: 1.3; white-space: nowrap; opacity: .95; }
   #bookEmbedWrap input { display: none; }
   #bookEmbedWrap .book-page-text[data-pg]::after { content: attr(data-pg); position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font-family: 'Eczar','Siddhanta','Noto Serif Devanagari',serif; font-size: .78rem; font-weight: 600; line-height: 1.2; letter-spacing: 0; color: rgba(92,47,38,.75); pointer-events: none; }
 
@@ -796,7 +796,7 @@ document.addEventListener('click', function(e){
   // ═══ Unicode नेपाली → Preeti-layout (Ananda Devanagari Round फन्टको कुञ्जी-नक्सा) ═══
   // यो फन्टमा Unicode देवनागरी अक्षर छैनन्; अक्षर 'पुरानो Preeti' कुञ्जीमा छन्। त्यसैले शीर्षक देखाउँदा मात्र बदलिन्छ
   // (Admin मा सधैं सामान्य Unicode नेपालीमै लेख्ने)।
-  var PT_FULL = {'क':'s','ख':'v','ग':'u','घ':'3','ङ':'ª','च':'r','छ':'5','ज':'h','झ':'´','ञ':'`','ट':'6','ठ':'7','ड':'8','ढ':'9','ण':'0f','त':'t','थ':'y','द':'b','ध':'w','न':'g','प':'k','फ':'km','ब':'a','भ':'e','म':'d','य':'o','र':'/','ल':'n','व':'j','श':'z','ष':'i','स':';','ह':'x','क्ष':'If','त्र':'q','ज्ञ':'1'};
+  var PT_FULL = {'क':'s','ख':'v','ग':'u','घ':'3','ङ':'ª','च':'r','छ':'5','ज':'h','झ':'´','ञ':'`','ट':'6','ठ':'7','ड':'8','ढ':'9','ण':'0f','त':'t','थ':'y','द':'b','ध':'w','न':'g','प':'k','फ':'km','ब':'a','भ':'e','म':'d','य':'o','र':'/','ल':'n','व':'j','श':'z','ष':'i','स':';','ह':'x','क्ष':'If','त्र':'q','ज्ञ':'1','श्र':'>','ङ्क':'Í'};
   var PT_HALF = {'क':'S','ख':'V','ग':'U','घ':'¡','च':'R','ज':'H','त':'T','ध':'W','न':'G','प':'K','ब':'A','भ':'E','म':'D','ल':'N','व':'J','श':'Z','स':':','ह':'X','ण':'0','क्ष':'I'};
   var PT_VOWEL = {'अ':'c','आ':'cf','इ':'O','ई':'O{','उ':'p','ऊ':'pm','ऋ':'C','ए':'P','ऐ':'P]','ओ':'cf]','औ':'cf}','ॐ':'ç'};
   var PT_MATRA = {'ा':'f','ी':'L','ु':"'",'ू':'"','ृ':'[','े':']','ै':'}','ो':'f]','ौ':'f}','ं':'+','ँ':'F','ः':'M'};
@@ -820,6 +820,8 @@ document.addEventListener('click', function(e){
           if (u === 'क' && s.charAt(i) === '्' && s.charAt(i + 1) === 'ष') { u = 'क्ष'; i += 2; }
           else if (u === 'त' && s.charAt(i) === '्' && s.charAt(i + 1) === 'र') { u = 'त्र'; i += 2; }
           else if (u === 'ज' && s.charAt(i) === '्' && s.charAt(i + 1) === 'ञ') { u = 'ज्ञ'; i += 2; }
+          else if (u === 'श' && s.charAt(i) === '्' && s.charAt(i + 1) === 'र') { u = 'श्र'; i += 2; }   // श्र → Preeti '>'
+          else if (u === 'ङ' && s.charAt(i) === '्' && s.charAt(i + 1) === 'क') { u = 'ङ्क'; i += 2; }   // ङ्क → Preeti 'Í'
           units.push(u);
           if (s.charAt(i) === '्') {
             var nx = s.charAt(i + 1);
@@ -839,7 +841,7 @@ document.addEventListener('click', function(e){
         for (var k = 0; !ru && k < units.length; k++) {
           var un = units[k], last = (k === units.length - 1);
           if (!last) out += PT_HALF[un] || (PT_FULL[un] + '\\');
-          else if (trailing) out += PT_HALF[un] || (PT_FULL[un] + '\\');
+          else if (trailing) out += PT_FULL[un] + '\\';   // शब्दान्त हलन्त (म्, त् …) — Preeti मा पूरा अक्षर + '\\'
           else out += PT_FULL[un] + (rakar ? '|' : '');
         }
         if (reph) out += '{';                                  // रेफ अन्तिम अक्षरको माथि
