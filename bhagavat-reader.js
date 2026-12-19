@@ -200,7 +200,7 @@
 
     var ov, crumbs, body, pick = { s: 1, a: 1 }, step = 3;
     function buildNav() {
-        ov = document.createElement('div'); ov.className = 'bhn-overlay'; ov.hidden = true;
+        ov = document.createElement('div'); ov.className = 'bhn-overlay'; ov.lang = 'hi'; ov.hidden = true;
         ov.innerHTML = '<div class="bhn-sheet" role="dialog" aria-modal="true" aria-label="स्कन्ध, अध्याय र श्लोक छान्नुहोस्">' +
             '<div class="bhn-top"><div class="bhn-title">श्रीमद्भागवत — स्कन्ध · अध्याय · श्लोक</div><button type="button" class="bhn-x" aria-label="बन्द गर्नुहोस्">×</button></div>' +
             '<div class="bhn-crumbs"></div><div class="bhn-body"></div>' +
