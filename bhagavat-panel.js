@@ -25,6 +25,10 @@
         '.bh-chips{display:flex;gap:8px;overflow-x:auto;margin:0 0 10px;padding-bottom:4px;scrollbar-width:none}.bh-chips::-webkit-scrollbar{display:none}' +
         '.bh-chip{flex:0 0 auto;max-width:15em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid #d9b8ab;background:#fff;color:#5c2f26;border-radius:999px;padding:3px 12px;font:inherit;font-size:.85rem;line-height:1.7;cursor:pointer}' +
         '.bh-chip.on{background:#5c2f26;border-color:#5c2f26;color:#fff}' +
+        '.bh-cm{position:relative}.bh-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.bh-title-row h3{flex:1;min-width:0}' +
+        '.bh-more{flex:0 0 auto;margin-top:2px;border:1px solid #d9b8ab;background:#fdf8f5;color:#5c2f26;border-radius:999px;padding:2px 11px;font:inherit;font-size:.8rem;line-height:1.7;cursor:pointer;white-space:nowrap}' +
+        '.bh-menu{position:absolute;z-index:5;right:12px;top:48px;max-width:calc(100% - 24px);max-height:60vh;overflow:auto;background:#fff;border:1px solid #d9b8ab;border-radius:12px;box-shadow:0 8px 24px -6px rgba(92,47,38,.4);padding:4px}' +
+        '.bh-menu-it{display:block;width:100%;text-align:left;border:0;background:none;color:#5c2f26;font:inherit;font-size:.9rem;line-height:1.5;padding:7px 12px;border-radius:8px;cursor:pointer}.bh-menu-it:hover,.bh-menu-it.on{background:#f0ddd3}' +
         '.bh-track{display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;transition:height .25s ease}.bh-track::-webkit-scrollbar{display:none}' +
         '.bh-slide{flex:0 0 100%;min-width:0;box-sizing:border-box;scroll-snap-align:start}';
     document.head.appendChild(css);
@@ -61,62 +65,72 @@
         if (target.getBoundingClientRect().top < off) { target.style.scrollMarginTop = Math.round(off + 8) + 'px'; target.scrollIntoView({ block: 'start', behavior: 'instant' }); }
     }
 
-    // व्याख्याको कार्ड: एउटा भए सिधै, धेरै भए साइडबाट सर्न मिल्ने (swipe, ‹ ›, नामका गोलिया)
+    // व्याख्याको कार्ड: श्रीधरी मूल व्याख्या सुरुमा; शीर्षकको छेउको बटनले अरू व्याख्यामा जान मिल्ने (swipe पनि चल्छ)
     function commentCard(cms) {
-        var c = card(), slides = [];
+        var c = card('', 'bh-cm'), slides = [], menuBtns = [];
         var track = el('div', 'bh-track');
+        var idx = 0, timer = 0, menu = null;
         cms.forEach(function (m) {
-            var s = el('div', 'bh-slide'); s.appendChild(el('h3', '', m.name || 'व्याख्या'));
+            var s = el('div', 'bh-slide'), row = el('div', 'bh-title-row');
+            row.appendChild(el('h3', '', m.name || 'व्याख्या'));
+            if (cms.length > 1) {
+                var mb = el('button', 'bh-more', '▾ अरू व्याख्या'); mb.type = 'button';
+                mb.setAttribute('aria-haspopup', 'listbox'); mb.setAttribute('aria-expanded', 'false');
+                mb.setAttribute('aria-label', 'अरू व्याख्या छान्नुहोस्');
+                mb.addEventListener('click', function (e) { e.stopPropagation(); toggleMenu(mb); });
+                row.appendChild(mb); menuBtns.push(mb);
+            }
+            s.appendChild(row);
             if (m.to > m.from) s.appendChild(el('div', 'bh-range', 'श्लोक ' + dev(m.from) + '–' + dev(m.to) + ' को साझा व्याख्या'));
             var b = el('div', 'bh-text'); b.innerHTML = richHtml(m.text); tidyNodes(b); s.appendChild(b);
             track.appendChild(s); slides.push(s);
         });
-        if (cms.length === 1) { c.appendChild(slides[0]); return c; }
+        c.appendChild(track);
+        if (cms.length === 1) return c;
 
-        var idx = 0, chips = [], timer = 0;
-        var top = el('div', 'bh-cmt-top'), prev = el('button', 'bh-nav', '‹'), next = el('button', 'bh-nav', '›'), count = el('div', 'bh-count');
-        prev.type = next.type = 'button'; prev.setAttribute('aria-label', 'अघिल्लो व्याख्या'); next.setAttribute('aria-label', 'अर्को व्याख्या');
-        top.append(prev, count, next);
-        var chipsBox = el('div', 'bh-chips');
-        cms.forEach(function (m, i) {
-            var ch = el('button', 'bh-chip', m.name || 'व्याख्या'); ch.type = 'button'; ch.title = m.name || '';
-            ch.addEventListener('click', function () { go(i); });
-            chips.push(ch); chipsBox.appendChild(ch);
-        });
+        function closeMenu() {
+            if (menu) { menu.remove(); menu = null; }
+            menuBtns.forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
+            document.removeEventListener('click', closeMenu);
+        }
+        function toggleMenu(btn) {
+            if (menu) { closeMenu(); return; }
+            menu = el('div', 'bh-menu'); menu.setAttribute('role', 'listbox');
+            cms.forEach(function (m, i) {
+                var it = el('button', 'bh-menu-it' + (i === idx ? ' on' : ''), (i === idx ? '✓ ' : '') + (m.name || 'व्याख्या'));
+                it.type = 'button'; it.setAttribute('role', 'option');
+                it.addEventListener('click', function (e) { e.stopPropagation(); closeMenu(); go(i); });
+                menu.appendChild(it);
+            });
+            c.appendChild(menu); btn.setAttribute('aria-expanded', 'true');
+            setTimeout(function () { document.addEventListener('click', closeMenu); }, 0);
+        }
         function fitHeight(instant) {
             if (!slides[idx]) return;
-            if (instant) track.style.transition = 'none';          // व्याख्या बदल्दा उचाइ झट्ट मिलाउने, ताकि स्क्रोल ठीक ठाउँमा पुगोस्
+            if (instant) track.style.transition = 'none';
             track.style.height = slides[idx].offsetHeight + 'px';
             if (instant) { void track.offsetHeight; track.style.transition = ''; }
         }
         function setActive(i, user) {
-            idx = i;
-            chips.forEach(function (ch, k) { ch.classList.toggle('on', k === i); });
-            count.textContent = 'व्याख्या ' + dev(i + 1) + ' / ' + dev(cms.length);
-            prev.disabled = i === 0; next.disabled = i === cms.length - 1;
-            chipsBox.scrollTo({ left: Math.max(0, chips[i].offsetLeft - 8), behavior: 'smooth' });
-            fitHeight(user);
-            if (user) scrollUnderBook(c);      // व्याख्या बदलिएपछि कार्डको सुरु किताबको ठीक मुनि
+            idx = i; fitHeight(user);
+            if (user) scrollUnderBook(c);
         }
         function go(i) {
             i = Math.max(0, Math.min(cms.length - 1, i));
             track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' });
             setActive(i, true);
         }
-        prev.addEventListener('click', function () { go(idx - 1); });
-        next.addEventListener('click', function () { go(idx + 1); });
-        track.addEventListener('scroll', function () {        // औंलाले सारेपछि रोकिएको पाना पत्ता लगाउने
+        track.addEventListener('scroll', function () {
             clearTimeout(timer);
             timer = setTimeout(function () {
                 var i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
                 if (i !== idx && i >= 0 && i < cms.length) setActive(i, true);
             }, 90);
         });
-        if (window.ResizeObserver) {                           // चौडाइ/सामग्री बदलिँदा उचाइ र स्थिति मिलाउने
+        if (window.ResizeObserver) {
             var ro = new ResizeObserver(function () { track.scrollLeft = idx * track.clientWidth; fitHeight(); });
             ro.observe(track); slides.forEach(function (s) { ro.observe(s); });
         }
-        c.append(top, chipsBox, track);
         setActive(0);
         return c;
     }
