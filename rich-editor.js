@@ -25,7 +25,7 @@ document.addEventListener('selectionchange', () => {
   const ed = el && el.closest && el.closest('.re-editor');
   if (ed) {
     reLastEditor = ed; reLastRange = s.getRangeAt(0).cloneRange();
-    if (ed._reUpdate) ed._reUpdate();
+    if (ed._reUpdate && !ed._reQ) ed._reQ = requestAnimationFrame(() => { ed._reQ = 0; ed._reUpdate(); });
   }
 });
 const _reCtx = document.createElement('canvas').getContext('2d');

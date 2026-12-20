@@ -28,17 +28,19 @@
         '.bh-edit svg{width:19px;height:19px}.bh-editing .bh-acts{display:none}' +
         '.bh-editing .bh-title-row{margin-bottom:8px;padding-bottom:8px}' +
         '.bh-editing .re-editor{font-family:inherit;font-size:1rem;line-height:1.9;min-height:120px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:10px 12px;color:#241a16;background:#fffdfb;border:1.5px dashed #d9b8ab;border-radius:12px;outline:none}' +
-        '.bh-editing .re-editor:focus{border-color:#935447}.bh-editing .re-editor p{margin:0 0 .8em;text-align:justify}' +
+        '.bh-editing .re-editor:focus{border-color:#935447}.bh-editing .re-editor p{margin:0 0 .8em;text-align:left}' +
         '#bookNav.bh-edmode>.bn-row,#bookNav.bh-edmode>.bn-panel{display:none!important}' +
         '#bookNav>.re-wrap{border:0;background:transparent;margin:0;padding:2px 0;min-width:0;width:100%;max-width:100%;box-sizing:border-box}' +
-        '#bookNav .re-toolbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:12px;align-items:center;padding:8px 10px 16px;border:0;border-radius:0;background:transparent}#bookNav .re-toolbar::-webkit-scrollbar{display:none}' +
-        '#bookNav .re-toolbar button{flex:0 0 auto;position:relative;width:56px;min-width:56px;height:56px;padding:0;margin:0;border:1px solid rgba(255,255,255,.55);border-radius:18px;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#5c2f26;font:inherit;line-height:1;background:linear-gradient(135deg,#faf1ec,rgba(255,255,255,.35));box-shadow:1px 1px 2px rgba(92,47,38,.14),3px 3px 7px -1px rgba(92,47,38,.16),7px 7px 16px -4px rgba(92,47,38,.20),-3px -3px 8px rgba(255,255,255,.95);transition:all .2s ease-out;-webkit-tap-highlight-color:transparent;outline:0}' +
-        '#bookNav .re-toolbar button:active{box-shadow:inset 2px 2px 5px rgba(92,47,38,.28),inset -2px -2px 5px rgba(255,255,255,.9);border-color:rgba(92,47,38,.12);transform:scale(.97)}' +
+        '#bookNav .re-toolbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:8px;align-items:center;padding:6px 8px 10px;border:0;border-radius:0;background:transparent;-webkit-overflow-scrolling:touch}#bookNav .re-toolbar::-webkit-scrollbar{display:none}' +
+        '#bookNav .re-toolbar button{flex:0 0 auto;width:42px;min-width:42px;height:42px;padding:0;margin:0;border:1px solid rgba(255,255,255,.6);border-radius:13px;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#5c2f26;font:inherit;line-height:1;background:linear-gradient(135deg,#faf1ec,#fff);box-shadow:1px 2px 5px rgba(92,47,38,.2),-2px -2px 5px rgba(255,255,255,.9);transition:background-color .15s,color .15s;-webkit-tap-highlight-color:transparent;outline:0}' +
+        '#bookNav .re-toolbar button:active{box-shadow:inset 1px 1px 3px rgba(92,47,38,.3);transform:scale(.96)}' +
         '#bookNav .re-toolbar button.on,#bookNav .re-toolbar .bh-sv{background:#935447;color:#fff;border-color:rgba(0,0,0,.12)}' +
-        '#bookNav .re-toolbar button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}' +
-        '#bookNav .re-toolbar button .g{font-size:1.25rem;line-height:1;font-weight:700}#bookNav .re-toolbar button span{font-size:.6rem;font-weight:700;line-height:1;white-space:nowrap}' +
-        '#bookNav .re-toolbar .re-sep{flex:0 0 1px;width:1px;align-self:stretch;margin:8px 0;background:rgba(92,47,38,.18)}' +
-        '#bookNav .re-toolbar .bh-fix{position:sticky;left:0;z-index:2;display:flex;gap:12px;flex:0 0 auto;background:#faf1ec;padding:0 10px 0 0;margin-right:-2px;box-shadow:10px 0 10px -6px #faf1ec}' +
+        '#bookNav .re-toolbar button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}' +
+        '#bookNav .re-toolbar button .g{font-size:1rem;line-height:1;font-weight:700}#bookNav .re-toolbar button span{font-size:.5rem;font-weight:700;line-height:1;white-space:nowrap}' +
+        '#bookNav .re-toolbar .re-sep{flex:0 0 1px;width:1px;align-self:stretch;margin:6px 0;background:rgba(92,47,38,.18)}' +
+        '#bookNav .re-toolbar .bh-fix{position:sticky;left:0;z-index:2;display:flex;gap:8px;flex:0 0 auto;background:#faf1ec;padding:0 8px 0 0;margin-right:-2px;box-shadow:8px 0 8px -6px #faf1ec}' +
+        '#bookEmbedSection.bh-ed #bookEmbedWrap{max-height:0!important;overflow:hidden!important;margin:0!important;padding:0!important;border:0!important;height:0!important}' +
+        '#bookEmbedSection.bh-ed #bookStick{padding-bottom:0}#bookNav.bh-edmode{margin:4px auto 0;gap:0}' +
         '#bookNav .re-pal{max-height:34vh;overflow:auto;border:1px solid #e6d3ca;border-radius:14px;margin:0 10px 8px;background:#fff}' +
         '.bh-edstatus{font-size:.85rem;margin:6px 2px 0;color:#7a5a52}.bh-edstatus.err{color:#b3261e}.bh-edstatus.ok{color:#2e7d32}' +
         '.bh-track{display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;transition:height .25s ease}.bh-track::-webkit-scrollbar{display:none}' +
@@ -93,11 +95,11 @@
         bold: [G('B'), 'मोटो'], italic: [G('I', 'font-style:italic;font-family:serif'), 'ढल्के'], underline: [G('U', 'text-decoration:underline'), 'रेखा'], strikeThrough: [G('S', 'text-decoration:line-through'), 'काट्ने'],
         color: [IC('<path d="M12 3c3 4 6 7 6 10a6 6 0 0 1-12 0c0-3 3-6 6-10z"/>'), 'रङ'],
         hilite: [IC('<path d="M4 21h7M14 4l6 6-9 9H5v-6z"/>'), 'हाइलाइट'],
-        sizeDown: [G('A−', 'font-size:1rem'), 'सानो'], sizeUp: [G('A+', 'font-size:1.1rem'), 'ठूलो'],
+        sizeDown: [G('A−', 'font-size:.85rem'), 'सानो'], sizeUp: [G('A+', 'font-size:.95rem'), 'ठूलो'],
         justifyLeft: [IC('<path d="M4 6h16M4 10h10M4 14h16M4 18h10"/>'), 'बायाँ'], justifyCenter: [IC('<path d="M4 6h16M7 10h10M4 14h16M7 18h10"/>'), 'बीच'],
         justifyRight: [IC('<path d="M4 6h16M10 10h10M4 14h16M10 18h10"/>'), 'दायाँ'], justifyFull: [IC('<path d="M4 6h16M4 10h16M4 14h16M4 18h16"/>'), 'सामान्य'],
         undo: [IC('<path d="M9 14L4 9l5-5M4 9h9a6 6 0 0 1 0 12h-3"/>'), 'पछि'], redo: [IC('<path d="M15 14l5-5-5-5M20 9h-9a6 6 0 0 0 0 12h3"/>'), 'अघि'],
-        clear: [G('Tx', 'font-size:1.05rem'), 'सफा']
+        clear: [G('Tx', 'font-size:.9rem'), 'सफा']
     };
     function skinToolbar(tb) {
         tb.querySelectorAll('button[data-c]').forEach(function (b) {
@@ -111,7 +113,7 @@
         if (edLoad) return edLoad;
         edLoad = new Promise(function (ok, bad) {
             var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'rich-editor.css?v=1'; document.head.appendChild(l);
-            var s = document.createElement('script'); s.src = 'rich-editor.js?v=2';
+            var s = document.createElement('script'); s.src = 'rich-editor.js?v=3';
             s.onload = function () { ok(); }; s.onerror = function () { edLoad = null; bad(new Error('सम्पादक लोड हुन सकेन')); };
             document.head.appendChild(s);
         });
@@ -174,13 +176,14 @@
             track.appendChild(s); slides.push(s);
         });
         c.appendChild(track);
-        var editing = false, fitHeight = function () {};
+        var editing = false, fitHeight = function () {}, ro = null, roOn = function () {}, roOff = function () {};
         function startEdit(i, m, s) {
             if (editing) return; editing = true;
             if (menu) closeMenu();
             var txt = s.querySelector('.bh-text'), row = s.querySelector('.bh-title-row');
             loadEditor().then(function () {
-                c.classList.add('bh-editing');
+                c.classList.add('bh-editing'); roOff();
+                var secEl = document.getElementById('bookEmbedSection'); if (secEl) secEl.classList.add('bh-ed');
                 slides.forEach(function (x, k) { if (k !== i) x.style.display = 'none'; });
                 track.style.cssText += ';display:block;overflow:visible;height:auto;transition:none';
                 txt.hidden = true;
@@ -192,22 +195,24 @@
                 var grp = el('span', 'bh-fix'); grp.append(sv, cx); tb.insertBefore(grp, tb.firstChild);
                 // सम्पादकका टुल जिपर (किताबको नियन्त्रण पट्टी) को ठाउँमा; लेख्ने ठाउँ व्याख्याकै ठाउँमा
                 if (nav) { nav.classList.add('bh-edmode'); nav.insertBefore(ed.root, nav.firstChild); } else { s.insertBefore(ed.root, txt); }
+                area.setAttribute('spellcheck', 'false'); area.setAttribute('autocorrect', 'off'); area.setAttribute('autocapitalize', 'off');
                 s.insertBefore(area, txt); s.insertBefore(msg, area.nextSibling);
                 function stop() {
                     activeStop = null; editing = false; c.classList.remove('bh-editing');
                     ed.root.remove(); area.remove(); msg.remove(); if (nav) nav.classList.remove('bh-edmode'); txt.hidden = false;
                     slides.forEach(function (x) { x.style.display = ''; });
                     track.style.display = ''; track.style.overflow = ''; track.style.height = ''; track.style.transition = '';
-                    track.scrollLeft = idx * track.clientWidth; fitHeight(true);
+                    var sec2 = document.getElementById('bookEmbedSection'); if (sec2) sec2.classList.remove('bh-ed');
+                    track.scrollLeft = idx * track.clientWidth; fitHeight(true); roOn();
                 }
                 // लेख्ने ठाउँ आफैँ स्क्रोल हुने (किताब/टुलमुनि पाठ नछिर्ने, ताकि कर्सर माथि नदेखियोस्)
                 var vv = window.visualViewport;
                 function fitArea() { var H = vv ? vv.height : innerHeight; area.style.maxHeight = Math.max(120, Math.round(H - area.getBoundingClientRect().top - 12)) + 'px'; }
                 var fitTimer = 0, fitSoon = function () { clearTimeout(fitTimer); fitTimer = setTimeout(fitArea, 60); };
-                window.addEventListener('scroll', fitSoon, { passive: true }); window.addEventListener('resize', fitSoon);
+                window.addEventListener('resize', fitSoon);
                 if (vv) { vv.addEventListener('resize', fitSoon); vv.addEventListener('scroll', fitSoon); }
                 var prevStop = null;
-                activeStop = function () { window.removeEventListener('scroll', fitSoon); window.removeEventListener('resize', fitSoon); if (vv) { vv.removeEventListener('resize', fitSoon); vv.removeEventListener('scroll', fitSoon); } stop(); };
+                activeStop = function () { window.removeEventListener('resize', fitSoon); if (vv) { vv.removeEventListener('resize', fitSoon); vv.removeEventListener('scroll', fitSoon); } stop(); };
                 cx.addEventListener('click', function (e) { e.stopPropagation(); activeStop(); });
                 sv.addEventListener('click', function (e) {
                     e.stopPropagation();
@@ -267,8 +272,9 @@
             }, 90);
         });
         if (window.ResizeObserver) {
-            var ro = new ResizeObserver(function () { track.scrollLeft = idx * track.clientWidth; fitHeight(); });
-            ro.observe(track); slides.forEach(function (s) { ro.observe(s); });
+            ro = new ResizeObserver(function () { track.scrollLeft = idx * track.clientWidth; fitHeight(); });
+            roOn = function () { ro.observe(track); slides.forEach(function (s) { ro.observe(s); }); }; roOff = function () { ro.disconnect(); };
+            roOn();
         }
         setActive(0);
         return c;
