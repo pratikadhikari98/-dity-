@@ -39,6 +39,7 @@
         '#bookNav .re-toolbar button .g{font-size:1rem;line-height:1;font-weight:700}#bookNav .re-toolbar button span{font-size:.5rem;font-weight:700;line-height:1;white-space:nowrap}' +
         '#bookNav .re-toolbar .re-sep{flex:0 0 1px;width:1px;align-self:stretch;margin:6px 0;background:rgba(92,47,38,.18)}' +
         '#bookNav .re-toolbar .bh-fix{position:sticky;left:0;z-index:2;display:flex;gap:8px;flex:0 0 auto;background:#faf1ec;padding:0 8px 0 0;margin-right:-2px;box-shadow:8px 0 8px -6px #faf1ec}' +
+        '#bookEmbedSection.bh-kb #bookEmbedWrap{max-height:0!important;height:0!important;overflow:hidden!important;margin:0!important}' +
         '.bh-panel.bh-edonly>:not(.bh-editing){display:none}#bookNav.bh-edmode{margin:6px auto 0;gap:0}' +
         '#bookNav .re-pal{max-height:34vh;overflow:auto;border:1px solid #e6d3ca;border-radius:14px;margin:0 10px 8px;background:#fff}' +
         '.bh-edstatus{font-size:.85rem;margin:6px 2px 0;color:#7a5a52}.bh-edstatus.err{color:#b3261e}.bh-edstatus.ok{color:#2e7d32}' +
@@ -205,13 +206,28 @@
                     track.scrollLeft = idx * track.clientWidth; fitHeight(true); roOn();
                 }
                 // लेख्ने ठाउँ आफैँ स्क्रोल हुने (किताब/टुलमुनि पाठ नछिर्ने, ताकि कर्सर माथि नदेखियोस्)
-                var vv = window.visualViewport;
-                function fitArea() { var H = vv ? vv.height : innerHeight; area.style.maxHeight = Math.max(120, Math.round(H - area.getBoundingClientRect().top - 12)) + 'px'; }
-                var fitTimer = 0, fitSoon = function () { clearTimeout(fitTimer); fitTimer = setTimeout(fitArea, 60); };
-                window.addEventListener('resize', fitSoon);
+                var vv = window.visualViewport, secEl = document.getElementById('bookEmbedSection');
+                var VH = function () { return vv ? vv.height : innerHeight; }, startH = VH(), kb = false, fitTimer = 0;
+                // कीबोर्ड खुल्दा (देखिने उचाइ घट्दा) मात्र किताब सानो गरेर लेख्ने ठाउँ ठूलो बनाउने; बन्द हुँदा किताब फर्कन्छ
+                function fitArea() {
+                    var open = VH() < startH - 120;
+                    if (open !== kb) {
+                        kb = open; if (secEl) secEl.classList.toggle('bh-kb', kb);
+                        var st = document.getElementById('bookStick'), off = st ? st.getBoundingClientRect().bottom : 0;
+                        c.style.scrollMarginTop = Math.round(off + 8) + 'px'; c.scrollIntoView({ block: 'start', behavior: 'instant' });
+                    }
+                    var top = area.getBoundingClientRect().top - (vv ? vv.offsetTop : 0);
+                    area.style.maxHeight = Math.max(100, Math.round(VH() - top - 8)) + 'px';
+                }
+                var fitSoon = function () { clearTimeout(fitTimer); fitTimer = setTimeout(fitArea, 50); };
+                var fitBurst = function () { [0, 150, 350, 700].forEach(function (t) { setTimeout(fitArea, t); }); };
+                window.addEventListener('resize', fitSoon); area.addEventListener('focus', fitBurst);
                 if (vv) { vv.addEventListener('resize', fitSoon); vv.addEventListener('scroll', fitSoon); }
-                var prevStop = null;
-                activeStop = function () { window.removeEventListener('resize', fitSoon); if (vv) { vv.removeEventListener('resize', fitSoon); vv.removeEventListener('scroll', fitSoon); } stop(); };
+                activeStop = function () {
+                    window.removeEventListener('resize', fitSoon); area.removeEventListener('focus', fitBurst);
+                    if (vv) { vv.removeEventListener('resize', fitSoon); vv.removeEventListener('scroll', fitSoon); }
+                    if (secEl) secEl.classList.remove('bh-kb'); stop();
+                };
                 cx.addEventListener('click', function (e) { e.stopPropagation(); activeStop(); });
                 sv.addEventListener('click', function (e) {
                     e.stopPropagation();
