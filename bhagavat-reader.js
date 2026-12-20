@@ -132,6 +132,32 @@
         });
         return out;
     };
+    // श्लोक v को अन्वय: आफ्नै; नभए अघिल्लो श्लोकमा सुरु भई यही श्लोकसम्म ढाक्ने (anvayaTo) अन्वय
+    BH.anvaya = function (ch, v) {
+        if (!ch || !v) return null;
+        if (v.anvaya) return { text: v.anvaya, from: v.n, to: Math.max(v.n, +v.anvayaTo || v.n) };
+        var best = null;
+        ch.verses.forEach(function (u) { if (u.anvaya && u.n < v.n && (+u.anvayaTo || u.n) >= v.n) best = u; });
+        return best ? { text: best.anvaya, from: best.n, to: +best.anvayaTo } : null;
+    };
+    // अर्को/अघिल्लो अन्वयको समूहमा जाने ठाउँ ({s,a,n}); अध्यायको अन्त्य/सुरुमा अर्को/अघिल्लो अध्यायमा
+    BH.stepTarget = function (dir) {
+        var ch = BH.cur, v = ch && BH.verse(BH.sel); if (!v) return null;
+        var vs = ch.verses, an = BH.anvaya(ch, v), i;
+        if (dir > 0) {
+            var end = an ? an.to : v.n;
+            for (i = 0; i < vs.length; i++) if (vs[i].n > end) return { s: ch.s, a: ch.a, n: vs[i].n };
+            var nb = BH.neighbour(1); return nb ? { s: nb[0], a: nb[1], n: 0 } : null;
+        }
+        var start = an ? an.from : v.n, pv = null;
+        for (i = 0; i < vs.length; i++) if (vs[i].n < start) pv = vs[i];
+        if (pv) { var pa = BH.anvaya(ch, pv); return { s: ch.s, a: ch.a, n: pa ? pa.from : pv.n }; }
+        var pb = BH.neighbour(-1); return pb ? { s: pb[0], a: pb[1], n: -1 } : null;   // -1 = अघिल्लो अध्यायको अन्तिम श्लोक
+    };
+    BH.stepTo = function (t) {
+        if (!t) return;
+        if (t.s === BH.cur.s && t.a === BH.cur.a) BH.goVerse(t.n); else BH.go(t.s, t.a, t.n === -1 ? 'last' : t.n);
+    };
     BH.verse = function (n) { var vs = BH.cur ? BH.cur.verses : []; for (var i = 0; i < vs.length; i++) if (vs[i].n === n) return vs[i]; return null; };
     BH.pageOf = function (n) { for (var i = 0; i < BH.pageVerses.length; i++) if (BH.pageVerses[i].indexOf(n) >= 0) return i + 1; return 1; };
     BH.highlight = function () {
@@ -145,6 +171,8 @@
     };
     BH.goVerse = function (n) {
         BH.select(n);
+        BH.hold = n;                                           // पाना पल्टिरहँदा बीचका पानाले श्लोक नबदलून्
+        clearTimeout(BH.holdTimer); BH.holdTimer = setTimeout(function () { BH.hold = null; }, 4000);
         if (window.bookNav) window.bookNav.goToPage(BH.pageOf(n));
     };
     // पाना पल्टिएपछि (वा किताब बनेपछि): चुनिएको श्लोक देखिने दुई पानामा छैन भने पहिलो देखिने श्लोक छान्ने
@@ -152,6 +180,10 @@
         var L = 2 * f, R = 2 * f + 1, vis = [];
         if (L >= 1 && BH.pageVerses[L - 1]) vis = vis.concat(BH.pageVerses[L - 1]);
         if (BH.pageVerses[R - 1]) vis = vis.concat(BH.pageVerses[R - 1]);
+        if (BH.hold != null) {                                 // श्लोकमा जाँदै गर्दा: लक्ष्य पानामा पुगेपछि मात्र छोड्ने
+            if (vis.indexOf(BH.hold) >= 0) { BH.hold = null; clearTimeout(BH.holdTimer); BH.highlight(); }
+            return;
+        }
         if (vis.length && vis.indexOf(BH.sel) < 0) BH.select(vis[0]);
         else BH.highlight();
     };
@@ -163,7 +195,7 @@
     };
     BH.go = function (s, a, v) {
         return BH.load(s, a).then(function (ch) {
-            var n = pickVerse(ch, v);
+            var n = v === 'last' ? ch.verses[ch.verses.length - 1].n : pickVerse(ch, v);
             if (BH.cur && BH.cur.s === s && BH.cur.a === a) { BH.goVerse(n); return; }
             BH.cur = ch; BH.sel = n;
             window.__bkRebuild(BH.compose(ch));                       // नयाँ अध्यायका पाना (पाना नम्बर-१ बाट)
@@ -256,7 +288,7 @@
             } else {
                 var ch = BH.cache[key], here = BH.cur.s === pick.s && BH.cur.a === pick.a;
                 html = '<p class="bhn-label">' + esc(BH.heading(ch)) + ' — श्लोक छान्नुहोस् (' + dev(ch.verses.length) + ')</p><div class="bhn-grid">' +
-                    ch.verses.map(function (v) { return cell(v.n, dev(v.n), here && BH.sel === v.n, '', !!(v.anvaya || BH.notes(ch, v).length)); }).join('') + '</div>';
+                    ch.verses.map(function (v) { return cell(v.n, dev(v.n), here && BH.sel === v.n, '', !!(BH.anvaya(ch, v) || BH.notes(ch, v).length)); }).join('') + '</div>';
             }
         }
         body.innerHTML = html;

@@ -10,6 +10,11 @@
         '.bh-card{box-sizing:border-box;width:100%;background:#fff;border:1px solid #ecd4c9;border-radius:16px;padding:14px 16px;margin:0 0 12px;box-shadow:0 2px 10px -4px rgba(92,47,38,.28)}' +
         '.bh-card h3{margin:0 0 6px;color:#5c2f26;font-size:1.15rem;line-height:1.5}' +
         '.bh-range{display:inline-block;margin:0 0 10px;padding:1px 10px;border-radius:12px;background:#f0ddd3;color:#5c2f26;font-size:.8rem}' +
+        '.bh-an-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}' +
+        '.bh-an-title{flex:1;text-align:center;line-height:1.5}' +
+        // आनन्द फन्ट (Preeti कुञ्जी) — toPreeti() ले नेपाली लेखलाई यही फन्टमा देखिने बनाउँछ
+        '.bh-ananda{font-family:"Ananda Devanagari Round","Noto Serif Devanagari",serif;font-weight:normal;-webkit-text-stroke:.55px currentColor;font-size:1.5rem;line-height:1.4;color:#5c2f26}' +
+        '.bh-none{color:#7a5a52;font-size:.92rem;text-align:center;margin:0}' +
         '.bh-anvaya{color:#935447;line-height:1.6;text-align:justify;text-justify:inter-word}' +
         '.bh-text *,.bh-editing .re-editor *{line-height:inherit}.bh-text{text-align:justify;text-justify:inter-word}.bh-text p{margin:0 0 .6em;text-align:inherit}.bh-text img{max-width:100%;height:auto;border-radius:8px;display:block;margin:6px auto}' +
         '.bh-empty{color:#7a5a52;font-size:.92rem;text-align:center;margin:0}' +
@@ -291,6 +296,25 @@
         return c;
     }
 
+    // अन्वयको कार्ड: दुवै छेउमा ‹ › (अर्को/अघिल्लो अन्वयको समूहमा), बीचमा "श्लोक १ देखि ३ सम्मको अन्वयः" (आनन्द फन्टमा)
+    function anvayaCard(BH, v) {
+        var an = BH.anvaya(BH.cur, v), c = card();
+        var row = el('div', 'bh-an-row'), pv = el('button', 'bh-nav', '‹'), nx = el('button', 'bh-nav', '›'), title = el('div', 'bh-an-title');
+        pv.type = nx.type = 'button'; pv.setAttribute('aria-label', 'अघिल्लो अन्वय'); nx.setAttribute('aria-label', 'अर्को अन्वय');
+        var tp = BH.stepTarget(-1), tn = BH.stepTarget(1);
+        pv.disabled = !tp; nx.disabled = !tn;
+        pv.addEventListener('click', function () { BH.stepTo(tp); });
+        nx.addEventListener('click', function () { BH.stepTo(tn); });
+        var label = an && an.to > an.from ? 'श्लोक ' + dev(an.from) + ' देखि ' + dev(an.to) + ' सम्मको अन्वयः' : 'श्लोक ' + dev(an ? an.from : v.n) + ' को अन्वयः';
+        var t = el('span', 'bh-ananda'); t.setAttribute('aria-label', label);
+        if (window.toPreeti) t.innerHTML = window.toPreeti(label); else { t.textContent = label; t.style.fontWeight = '700'; }
+        title.appendChild(t);
+        row.append(pv, title, nx); c.appendChild(row);
+        if (an) c.appendChild(el('div', 'bh-anvaya', plain(an.text)));
+        else c.appendChild(el('p', 'bh-none', 'अन्वय अहिलेसम्म थपिएको छैन।'));
+        return c;
+    }
+
     // हालको श्लोकको अन्वय र व्याख्या देखाउने
     function render(userChange) {
         var BH = window.BH;
@@ -303,9 +327,8 @@
         // श्रीधरस्वामीको व्याख्या सधैं पहिलो
         var main = cms.filter(function (c) { return /श्रीधर/.test(c.name || ''); });
         cms = main.concat(cms.filter(function (c) { return main.indexOf(c) < 0; }));
-        if (v && v.anvaya) { var a = card('श्लोक ' + dev(v.n) + ' · अन्वयः'); a.appendChild(el('div', 'bh-anvaya', plain(v.anvaya))); panel.appendChild(a); }
+        if (v) panel.appendChild(anvayaCard(BH, v));
         if (cms.length) panel.appendChild(commentCard(cms));
-        if (v && !v.anvaya && !cms.length) { var e = card(); e.appendChild(el('p', 'bh-empty', 'श्लोक ' + dev(v.n) + ' — अन्वय र व्याख्या अहिलेसम्म थपिएको छैन।')); panel.appendChild(e); }
         panel.hidden = false;
         if (userChange && panel.firstElementChild) scrollUnderBook(panel.firstElementChild);
     }
