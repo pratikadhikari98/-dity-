@@ -26,8 +26,8 @@
         '.bh-chip{flex:0 0 auto;max-width:15em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid #d9b8ab;background:#fff;color:#5c2f26;border-radius:999px;padding:3px 12px;font:inherit;font-size:.85rem;line-height:1.7;cursor:pointer}' +
         '.bh-chip.on{background:#5c2f26;border-color:#5c2f26;color:#fff}' +
         '.bh-cm{position:relative}.bh-title-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid #f0ddd3}.bh-title-row h3{flex:1;min-width:0;margin:0}' +
-        '.bh-more{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;border:1px solid #e3c9bd;background:linear-gradient(#fffaf7,#f7e8e0);color:#5c2f26;border-radius:999px;padding:5px 8px 5px 11px;font:inherit;font-size:.78rem;line-height:1;cursor:pointer;box-shadow:0 2px 6px -2px rgba(92,47,38,.35);transition:background .2s,transform .15s}.bh-more:active{transform:scale(.95)}.bh-more svg{width:18px;height:18px;display:block;transition:transform .25s}.bh-more[aria-expanded=true]{background:#5c2f26;border-color:#5c2f26;color:#fff}.bh-more[aria-expanded=true] svg{transform:rotate(180deg)}.bh-more b{font-weight:700;background:#935447;color:#fff;border-radius:999px;min-width:18px;height:18px;line-height:18px;text-align:center;font-size:.72rem}' +
-        '.bh-menu{position:absolute;z-index:5;right:12px;top:58px;max-width:calc(100% - 24px);max-height:60vh;overflow:auto;background:#fff;border:1px solid #d9b8ab;border-radius:12px;box-shadow:0 8px 24px -6px rgba(92,47,38,.4);padding:4px}' +
+        '.bh-more{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:1px solid #e6d3ca;background:#fff;color:#935447;border-radius:50%;cursor:pointer;transition:background .2s,border-color .2s,transform .15s}.bh-more:hover{background:#fbf3ef}.bh-more:active{transform:scale(.92)}.bh-more svg{width:20px;height:20px;display:block}.bh-more[aria-expanded=true]{background:#fbf3ef;border-color:#d9b8ab}' +
+        '.bh-menu{position:absolute;z-index:5;right:12px;top:50px;max-width:calc(100% - 24px);max-height:60vh;overflow:auto;background:#fff;border:1px solid #d9b8ab;border-radius:12px;box-shadow:0 8px 24px -6px rgba(92,47,38,.4);padding:4px}' +
         '.bh-menu-it{display:block;width:100%;text-align:left;border:0;background:none;color:#5c2f26;font:inherit;font-size:.9rem;line-height:1.5;padding:7px 12px;border-radius:8px;cursor:pointer}.bh-menu-it:hover,.bh-menu-it.on{background:#f0ddd3}' +
         '.bh-track{display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;transition:height .25s ease}.bh-track::-webkit-scrollbar{display:none}' +
         '.bh-slide{flex:0 0 100%;min-width:0;box-sizing:border-box;scroll-snap-align:start}';
@@ -75,9 +75,9 @@
             row.appendChild(el('h3', '', m.name || 'व्याख्या'));
             if (cms.length > 1) {
                 var mb = el('button', 'bh-more'); mb.type = 'button';
-                mb.innerHTML = '<span>अरू</span><b>' + dev(cms.length - 1) + '</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+                mb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>';
                 mb.setAttribute('aria-haspopup', 'listbox'); mb.setAttribute('aria-expanded', 'false');
-                mb.setAttribute('aria-label', 'अरू व्याख्या छान्नुहोस्');
+                mb.setAttribute('aria-label', 'अरू व्याख्या छान्नुहोस्'); mb.title = 'अरू व्याख्या';
                 mb.addEventListener('click', function (e) { e.stopPropagation(); toggleMenu(mb); });
                 row.appendChild(mb); menuBtns.push(mb);
             }
