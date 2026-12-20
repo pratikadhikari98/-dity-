@@ -32,13 +32,14 @@
         '.bh-acts{flex:0 0 auto;display:flex;align-items:center;gap:8px}' +
         '.bh-edit svg{width:19px;height:19px}.bh-editing .bh-acts{display:none}' +
         '.bh-editing .bh-title-row{margin-bottom:8px;padding-bottom:8px}' +
-        '.bh-editing .re-wrap{border:0;margin:0;background:transparent}' +
-        '.bh-editing .re-toolbar{position:sticky;top:var(--bh-tb,60px);z-index:6;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;border:1px solid #e6d3ca;border-radius:12px;box-shadow:0 4px 12px -6px rgba(92,47,38,.4);background:#fbf3ef;align-items:center}.bh-editing .re-toolbar::-webkit-scrollbar{display:none}' +
-        '.bh-editing .re-toolbar button{flex:0 0 auto;white-space:nowrap}' +
-        '.bh-editing .re-toolbar .bh-sv,.bh-editing .re-toolbar .bh-cx{position:sticky;left:0;z-index:2}' +
-        '.bh-editing .re-toolbar .bh-sv{background:#5c2f26;color:#fff;border-color:#5c2f26;font-weight:700}.bh-editing .re-toolbar .bh-cx{background:#fff}' +
-        '.bh-editing .re-pal{position:sticky;top:calc(var(--bh-tb,60px) + var(--bh-tbh,52px));z-index:6;max-height:42vh;overflow:auto;border:1px solid #e6d3ca;border-radius:12px;margin-top:6px;background:#fbf3ef}' +
-        '.bh-editing .re-editor{font-family:inherit;font-size:1rem;line-height:1.9;min-height:160px;padding:10px 2px;color:#241a16;background:transparent}' +
+        '.bh-editing .re-editor{font-family:inherit;font-size:1rem;line-height:1.9;min-height:160px;padding:10px 12px;color:#241a16;background:#fffdfb;border:1.5px dashed #d9b8ab;border-radius:12px;outline:none}' +
+        '.bh-editing .re-editor:focus{border-color:#935447}.bh-editing .re-editor p{margin:0 0 .8em;text-align:justify}' +
+        '#bookNav.bh-edmode>.bn-row,#bookNav.bh-edmode>.bn-panel{display:none!important}' +
+        '#bookNav>.re-wrap{border:0;background:transparent;margin:0;padding:2px 0;min-width:0;width:100%;max-width:100%;box-sizing:border-box}' +
+        '#bookNav .re-toolbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;border:1px solid #e6d3ca;border-radius:14px;background:#fbf3ef;align-items:center;padding:7px}#bookNav .re-toolbar::-webkit-scrollbar{display:none}' +
+        '#bookNav .re-toolbar button{flex:0 0 auto;white-space:nowrap}' +
+        '#bookNav .re-toolbar .bh-fix{position:sticky;left:0;z-index:2;display:flex;gap:6px;flex:0 0 auto;background:#fbf3ef;padding-right:8px;box-shadow:8px 0 8px -6px #fbf3ef}#bookNav .re-toolbar .bh-sv{background:#5c2f26;color:#fff;border-color:#5c2f26;font-weight:700}#bookNav .re-toolbar .bh-cx{background:#fff}' +
+        '#bookNav .re-pal{max-height:34vh;overflow:auto;border:1px solid #e6d3ca;border-radius:12px;margin-top:6px;background:#fbf3ef}' +
         '.bh-edstatus{font-size:.85rem;margin:6px 2px 0;color:#7a5a52}.bh-edstatus.err{color:#b3261e}.bh-edstatus.ok{color:#2e7d32}' +
         '.bh-track{display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;transition:height .25s ease}.bh-track::-webkit-scrollbar{display:none}' +
         '.bh-slide{flex:0 0 100%;min-width:0;box-sizing:border-box;scroll-snap-align:start}';
@@ -47,6 +48,7 @@
     function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
     function dev(n) { return String(n).replace(/[0-9]/g, function (d) { return '०१२३४५६७८९'.charAt(d); }); }
 
+    var activeStop = null;   // चलिरहेको सम्पादन बन्द गर्ने काम (श्लोक/पाना बदलिँदा सफा गर्न)
     var panel = el('div', 'bh-panel'); panel.lang = 'hi'; panel.hidden = true;
     var section = document.getElementById('bookEmbedSection');
     if (section) section.appendChild(panel);
@@ -164,16 +166,21 @@
                 track.style.cssText += ';display:block;overflow:visible;height:auto;transition:none';
                 txt.hidden = true;
                 var ed = makeRichEditor({ html: m.text, baseColor: '#241a16', align: true, size: true });
-                var tb = ed.root.querySelector('.re-toolbar');
+                var tb = ed.root.querySelector('.re-toolbar'), area = ed.root.querySelector('.re-editor'), nav = document.getElementById('bookNav');
                 var sv = el('button', 'bh-sv', '✓ सेभ'), cx = el('button', 'bh-cx', '✕'), msg = el('div', 'bh-edstatus');
                 sv.type = cx.type = 'button'; cx.title = 'रद्द गर्नुहोस्'; cx.setAttribute('aria-label', 'रद्द');
-                tb.insertBefore(cx, tb.firstChild); tb.insertBefore(sv, tb.firstChild);
+                var grp = el('span', 'bh-fix'); grp.append(sv, cx); tb.insertBefore(grp, tb.firstChild);
+                // सम्पादकका टुल जिपर (किताबको नियन्त्रण पट्टी) को ठाउँमा; लेख्ने ठाउँ व्याख्याकै ठाउँमा
+                if (nav) { nav.classList.add('bh-edmode'); nav.insertBefore(ed.root, nav.firstChild); } else { s.insertBefore(ed.root, txt); }
+                s.insertBefore(area, txt); s.insertBefore(msg, area.nextSibling);
                 function stop() {
-                    editing = false; c.classList.remove('bh-editing'); ed.root.remove(); msg.remove(); txt.hidden = false;
+                    activeStop = null; editing = false; c.classList.remove('bh-editing');
+                    ed.root.remove(); area.remove(); msg.remove(); if (nav) nav.classList.remove('bh-edmode'); txt.hidden = false;
                     slides.forEach(function (x) { x.style.display = ''; });
                     track.style.display = ''; track.style.overflow = ''; track.style.height = ''; track.style.transition = '';
                     track.scrollLeft = idx * track.clientWidth; fitHeight(true);
                 }
+                activeStop = stop;
                 cx.addEventListener('click', function (e) { e.stopPropagation(); stop(); });
                 sv.addEventListener('click', function (e) {
                     e.stopPropagation();
@@ -188,14 +195,7 @@
                         msg.className = 'bh-edstatus err'; msg.textContent = '✗ ' + err.message;
                     });
                 });
-                s.insertBefore(ed.root, txt); s.insertBefore(msg, ed.root.nextSibling);
                 scrollUnderBook(c);
-                requestAnimationFrame(function () {
-                    var st = document.getElementById('bookStick'), top = 60;
-                    if (st) { var cs = getComputedStyle(st); top = cs.position === 'sticky' ? (parseFloat(cs.top) || 0) + st.offsetHeight : Math.max(60, st.getBoundingClientRect().bottom); }
-                    c.style.setProperty('--bh-tb', Math.round(top + 6) + 'px');
-                    c.style.setProperty('--bh-tbh', (tb.offsetHeight + 6) + 'px');
-                });
             }).catch(function (err) { editing = false; alert(err.message); });
         }
         if (cms.length === 1) return c;
@@ -250,6 +250,7 @@
     // हालको श्लोकको अन्वय र व्याख्या देखाउने
     function render(userChange) {
         var BH = window.BH;
+        if (activeStop) activeStop();
         panel.innerHTML = '';
         if (!BH || !BH.cur) { panel.hidden = true; return; }
         var vs = BH.cur.verses, v = BH.verse(BH.sel), idx = vs.indexOf(v);
