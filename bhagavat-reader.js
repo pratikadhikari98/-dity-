@@ -107,7 +107,7 @@
         root.querySelectorAll('p').forEach(function (p) {
             if (p.textContent.indexOf('॥') < 0 || !p.querySelector('br')) return;
             var par = p.parentElement;
-            p.style.padding = '10px 3px';
+            p.style.padding = '6px 3px'; p.style.lineHeight = '1.4'; p.style.marginBottom = '5px';   // श्लोकका बाकस कसिलो — पानामा बढी श्लोक अटून्
             var key = par.clientWidth + '|' + p.innerHTML, hit = fitCache[key];
             if (hit) { p.style.whiteSpace = hit.ws; p.style.fontSize = hit.fs; return; }
             p.style.whiteSpace = 'nowrap'; p.style.fontSize = '';

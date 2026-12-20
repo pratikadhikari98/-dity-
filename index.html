@@ -892,7 +892,7 @@ document.addEventListener('click', function(e){
 </script>
 
 <!-- भागवत: स्कन्ध/अध्याय/श्लोक डाटा र नेभिगेटर (?book=bhagavat मा मात्र सक्रिय) -->
-<script src="bhagavat-reader.js?v=20261219dh"></script>
+<script src="bhagavat-reader.js?v=20261219f"></script>
 <!-- किताब (FLIP BOOK) — data/book.json बाट, book.html बाट सारिएको -->
 <script>
 (function () {
@@ -1191,6 +1191,13 @@ document.addEventListener('click', function(e){
             if (isBhagavat && window.BH) {
                 window.__bkRebuild = function (text) { data.text = text; build(); };   // अर्को अध्याय छान्दा किताब फेरि बनाउने
                 window.BH.start();
+            }
+            // भागवत: सबै फन्ट आइपुगेपछि एकपटक फेरि पाना मिलाउने (पहिलो नापमा फन्ट नआइपुग्दा पाना कम भरिन्थे), पढ्दै गरेको श्लोकमै रहने गरी
+            if (isBhagavat && window.BH && document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(function () {
+                    window.__bkRebuild(data.text);
+                    window.BH.start();
+                }).catch(function () {});
             }
             // पाना नाप्दा Akshar आइपुगेको थिएन भने (अर्कै फन्टले नापिएको) पाठकले छुनुअघि एकपटक फेरि मिलाउने
             if (document.fonts && document.fonts.check && document.fonts.load && !document.fonts.check('500 17px Akshar', sample)) {
