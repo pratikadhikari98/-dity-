@@ -5,13 +5,13 @@
 
     var css = document.createElement('style');
     css.textContent =
-        '.bh-panel{max-width:620px;margin:14px auto 0;box-sizing:border-box;color:#241a16;text-align:left;font-family:"Eczar","Siddhanta","Noto Serif Devanagari",serif;line-height:1.9}' +
+        '.bh-panel{max-width:620px;margin:14px auto 0;box-sizing:border-box;color:#241a16;text-align:left;font-family:"Eczar","Siddhanta","Noto Serif Devanagari",serif;line-height:1.6}' +
         // बक्स लेअर: हरेक भाग आफ्नै कार्डमा, दुवै छेउ छुने पूरा चौडाइ
         '.bh-card{box-sizing:border-box;width:100%;background:#fff;border:1px solid #ecd4c9;border-radius:16px;padding:14px 16px;margin:0 0 12px;box-shadow:0 2px 10px -4px rgba(92,47,38,.28)}' +
         '.bh-card h3{margin:0 0 6px;color:#5c2f26;font-size:1.15rem;line-height:1.5}' +
         '.bh-range{display:inline-block;margin:0 0 10px;padding:1px 10px;border-radius:12px;background:#f0ddd3;color:#5c2f26;font-size:.8rem}' +
-        '.bh-anvaya{color:#935447;line-height:1.9;text-align:justify;text-justify:inter-word}' +
-        '.bh-lw{word-break:break-all}.bh-text{text-align:justify;text-justify:inter-word}.bh-text p{margin:0 0 .8em;text-align:inherit}.bh-text img{max-width:100%;height:auto;border-radius:8px;display:block;margin:6px auto}' +
+        '.bh-anvaya{color:#935447;line-height:1.6;text-align:justify;text-justify:inter-word}' +
+        '.bh-text *,.bh-editing .re-editor *{line-height:inherit}.bh-lw{word-break:break-all}.bh-text{text-align:justify;text-justify:inter-word}.bh-text p{margin:0 0 .6em;text-align:inherit}.bh-text img{max-width:100%;height:auto;border-radius:8px;display:block;margin:6px auto}' +
         '.bh-empty{color:#7a5a52;font-size:.92rem;text-align:center;margin:0}' +
         // व्याख्या: साइडबाट सर्ने (swipe / तीर / नाम)
         '.bh-cmt-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}' +
@@ -27,8 +27,8 @@
         '.bh-acts{flex:0 0 auto;display:flex;align-items:center;gap:8px}' +
         '.bh-edit svg{width:19px;height:19px}.bh-editing .bh-acts{display:none}' +
         '.bh-editing .bh-title-row{margin-bottom:8px;padding-bottom:8px}' +
-        '.bh-editing .re-editor{font-family:inherit;font-size:1rem;line-height:1.9;min-height:120px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:10px 12px;color:#241a16;background:#fffdfb;border:1.5px dashed #d9b8ab;border-radius:12px;outline:none}' +
-        '.bh-editing .re-editor:focus{border-color:#935447}.bh-editing .re-editor p{margin:0 0 .8em;text-align:left}' +
+        '.bh-editing .re-editor{font-family:inherit;font-size:1rem;line-height:1.6;min-height:120px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:10px 12px;color:#241a16;background:#fffdfb;border:1.5px dashed #d9b8ab;border-radius:12px;outline:none}' +
+        '.bh-editing .re-editor:focus{border-color:#935447}.bh-editing .re-editor p{margin:0 0 .6em;text-align:left}' +
         '#bookNav.bh-edmode>.bn-row,#bookNav.bh-edmode>.bn-panel{display:none!important}' +
         '#bookNav>.re-wrap{border:0;background:transparent;margin:0;padding:2px 0;min-width:0;width:100%;max-width:100%;box-sizing:border-box}' +
         '#bookNav .re-toolbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:8px;align-items:center;padding:6px 8px 10px;border:0;border-radius:0;background:transparent;-webkit-overflow-scrolling:touch}#bookNav .re-toolbar::-webkit-scrollbar{display:none}' +
