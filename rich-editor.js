@@ -216,7 +216,7 @@ function makeRichEditor(opts) {
   }
   function flashSizeBtn(dir) {
     const b = root.querySelector('.re-toolbar [data-c=' + (dir > 0 ? 'sizeUp' : 'sizeDown') + ']');
-    if (b && !b._flash) { const old = b.textContent; b._flash = true; b.textContent = 'पाठ छान्नुहोस्'; setTimeout(() => { b.textContent = old; b._flash = false; }, 1300); }
+    if (b && !b._flash) { const old = b.innerHTML; b._flash = true; b.textContent = 'पाठ छान्नुहोस्'; setTimeout(() => { b.innerHTML = old; b._flash = false; }, 1300); }
   }
   function resize(dir) {
     restore();
