@@ -177,7 +177,6 @@
     // ── नेभिगेटर (स्कन्ध · अध्याय · श्लोक) ──
     var css = document.createElement('style');
     css.textContent =
-        '#flipBookContainer p[data-v].bh-sel{background:#fff4ec;box-shadow:inset 0 0 0 2px rgba(147,84,71,.75)}' +
         '#bookEmbedSection.bk-bh #bookEmbedWrap.bk-tarka .book-page-text p:has(> b:only-child){margin-top:1px}' +   /* अध्यायको शीर्षक थोरै माथि */
         '.bn-btn[hidden]{display:none}.bh-spk{font-size:.82em;font-weight:600;color:#935447}' +
         '#bookEmbedSection.bk-bh .bn-row-zip{gap:6px}#bookEmbedSection.bk-bh .bn-row-zip .bn-btn{width:46px;height:46px;border-radius:15px}' +

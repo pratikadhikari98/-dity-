@@ -9,11 +9,6 @@
         // बक्स लेअर: हरेक भाग आफ्नै कार्डमा, दुवै छेउ छुने पूरा चौडाइ
         '.bh-card{box-sizing:border-box;width:100%;background:#fff;border:1px solid #ecd4c9;border-radius:16px;padding:14px 16px;margin:0 0 12px;box-shadow:0 2px 10px -4px rgba(92,47,38,.28)}' +
         '.bh-card h3{margin:0 0 6px;color:#5c2f26;font-size:1.15rem;line-height:1.5}' +
-        '.bh-head{padding:10px 12px}' +
-        '.bh-head-row{display:flex;align-items:center;justify-content:space-between;gap:8px}' +
-        '.bh-head-title{flex:1;text-align:center;color:#5c2f26;font-weight:700;font-size:1.1rem;line-height:1.4}.bh-head-title small{display:block;color:#7a5a52;font-weight:500;font-size:.8rem}' +
-        '.bh-head-links{display:flex;justify-content:space-between;gap:8px;margin-top:8px;border-top:1px solid #f0ddd3;padding-top:8px}' +
-        '.bh-link{border:0;background:none;color:#935447;font:inherit;font-size:.9rem;padding:2px 4px;cursor:pointer}.bh-link:disabled{opacity:.35;cursor:default}' +
         '.bh-range{display:inline-block;margin:0 0 10px;padding:1px 10px;border-radius:12px;background:#f0ddd3;color:#5c2f26;font-size:.8rem}' +
         '.bh-anvaya{color:#935447;line-height:1.9;text-align:justify;text-justify:inter-word}' +
         '.bh-text{text-align:justify;text-justify:inter-word}.bh-text p{margin:0 0 .8em;text-align:inherit}.bh-text img{max-width:100%;height:auto;border-radius:8px;display:block;margin:6px auto}' +
@@ -285,38 +280,17 @@
         if (activeStop) activeStop();
         panel.innerHTML = '';
         if (!BH || !BH.cur) { panel.hidden = true; return; }
-        var vs = BH.cur.verses, v = BH.verse(BH.sel), idx = vs.indexOf(v);
-
-        var head = card('', 'bh-head');
-        var row = el('div', 'bh-head-row');
-        var pv = el('button', 'bh-nav', '‹'), nx = el('button', 'bh-nav', '›'), title = el('div', 'bh-head-title');
-        pv.type = nx.type = 'button'; pv.setAttribute('aria-label', 'अघिल्लो श्लोक'); nx.setAttribute('aria-label', 'अर्को श्लोक');
-        title.appendChild(document.createTextNode(v ? 'श्लोक ' + dev(v.n) : 'श्लोक'));
-        title.appendChild(el('small', '', BH.heading(BH.cur)));
-        pv.disabled = idx <= 0; nx.disabled = idx < 0 || idx >= vs.length - 1;
-        pv.addEventListener('click', function () { BH.goVerse(vs[idx - 1].n); });
-        nx.addEventListener('click', function () { BH.goVerse(vs[idx + 1].n); });
-        row.append(pv, title, nx);
-        var links = el('div', 'bh-head-links');
-        var pc = el('button', 'bh-link', '‹ अघिल्लो अध्याय'), nc = el('button', 'bh-link', 'अर्को अध्याय ›');
-        pc.type = nc.type = 'button';
-        var nbP = BH.neighbour(-1), nbN = BH.neighbour(1);
-        pc.disabled = !nbP; nc.disabled = !nbN;
-        pc.addEventListener('click', function () { BH.go(nbP[0], nbP[1], 0); });
-        nc.addEventListener('click', function () { BH.go(nbN[0], nbN[1], 0); });
-        links.append(pc, nc);
-        head.append(row, links);
-        panel.appendChild(head);
+        var v = BH.verse(BH.sel);
 
         var cms = BH.notes(BH.cur, v);
         // श्रीधरस्वामीको व्याख्या सधैं पहिलो
         var main = cms.filter(function (c) { return /श्रीधर/.test(c.name || ''); });
         cms = main.concat(cms.filter(function (c) { return main.indexOf(c) < 0; }));
-        if (v && v.anvaya) { var a = card('अन्वयः'); a.appendChild(el('div', 'bh-anvaya', plain(v.anvaya))); panel.appendChild(a); }
+        if (v && v.anvaya) { var a = card('श्लोक ' + dev(v.n) + ' · अन्वयः'); a.appendChild(el('div', 'bh-anvaya', plain(v.anvaya))); panel.appendChild(a); }
         if (cms.length) panel.appendChild(commentCard(cms));
-        if (v && !v.anvaya && !cms.length) { var e = card(); e.appendChild(el('p', 'bh-empty', 'यो श्लोकको अन्वय र व्याख्या अहिलेसम्म थपिएको छैन।')); panel.appendChild(e); }
+        if (v && !v.anvaya && !cms.length) { var e = card(); e.appendChild(el('p', 'bh-empty', 'श्लोक ' + dev(v.n) + ' — अन्वय र व्याख्या अहिलेसम्म थपिएको छैन।')); panel.appendChild(e); }
         panel.hidden = false;
-        if (userChange) scrollUnderBook(head);
+        if (userChange && panel.firstElementChild) scrollUnderBook(panel.firstElementChild);
     }
 
     document.addEventListener('bh:ready', function () { render(false); });
