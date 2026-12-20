@@ -1,0 +1,21 @@
+/* साझा सम्पादक (admin.html र साइटको admin-सम्पादन) */
+  .re-wrap { border:1.5px solid var(--border,#e6d5cc); border-radius:12px; background:#fff; margin-top:6px; }
+  .re-toolbar { display:flex; flex-wrap:wrap; gap:6px; padding:8px; background:var(--sky-pale,#faf1ec); border-bottom:1px solid var(--border,#e6d5cc); border-radius:12px 12px 0 0; align-items:center; }
+  .re-toolbar button { padding:7px 11px; font-size:.85rem; border-radius:8px; background:#fff; border:1px solid var(--blue-mid,#935447); color:var(--blue-mid,#935447); min-width:38px; }
+  .re-toolbar button.on { background:var(--blue-mid,#935447); color:#fff; }
+  .re-toolbar button:disabled { opacity:.5; }
+  .re-sep { width:1px; align-self:stretch; background:var(--border,#e6d5cc); margin:0 2px; }
+  .re-pal { padding:10px; background:var(--sky-pale,#faf1ec); border-bottom:1px solid var(--border,#e6d5cc); }
+  .re-pal[hidden] { display:none; }
+  .re-pal-title { font-size:.8rem; color:var(--text-light,#7a5a52); margin-bottom:6px; font-weight:700; }
+  .re-swatches { display:flex; flex-wrap:wrap; }
+  .re-sw { width:30px; height:30px; padding:0; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 1px #aaa; margin:3px; cursor:pointer; }
+  .re-pal-row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:8px; }
+  .re-custom { display:flex; align-items:center; gap:8px; margin:0; font-size:.85rem; }
+  .re-custom input[type=color] { width:46px; height:32px; padding:1px; border-radius:6px; }
+  .re-pal-clear { padding:7px 12px; font-size:.82rem; background:#fff; border:1px solid var(--err,#c0392b); color:var(--err,#c0392b); border-radius:8px; }
+  .re-editor { min-height:180px; padding:12px 14px; outline:none; font-family:'Noto Sans Devanagari',sans-serif; font-size:1.05rem; line-height:1.85; color:#1a2a3a; background:#fff; word-break:break-word; border-radius:0 0 12px 12px; }
+  .re-editor p { margin:0 0 .8em; text-align:justify; }
+  .re-editor .ed-img { position:relative; margin:.6em 0; text-align:center; }
+  .re-editor .ed-img img { max-width:100%; max-height:300px; width:auto; height:auto; border-radius:8px; display:inline-block; margin:0; object-fit:contain; }
+  .re-editor .ed-img-del { position:absolute; top:6px; right:6px; width:32px; height:32px; border-radius:50%; padding:0; background:rgba(0,0,0,.65); color:#fff; font-size:.9rem; }

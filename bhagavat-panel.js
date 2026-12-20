@@ -29,6 +29,17 @@
         '.bh-more{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:1px solid #e6d3ca;background:#fff;color:#935447;border-radius:50%;cursor:pointer;transition:background .2s,border-color .2s,transform .15s}.bh-more:hover{background:#fbf3ef}.bh-more:active{transform:scale(.92)}.bh-more svg{width:20px;height:20px;display:block}.bh-more[aria-expanded=true]{background:#fbf3ef;border-color:#d9b8ab}' +
         '.bh-menu{position:absolute;z-index:5;right:12px;top:50px;max-width:calc(100% - 24px);max-height:60vh;overflow:auto;background:#fff;border:1px solid #d9b8ab;border-radius:12px;box-shadow:0 8px 24px -6px rgba(92,47,38,.4);padding:4px}' +
         '.bh-menu-it{display:block;width:100%;text-align:left;border:0;background:none;color:#5c2f26;font:inherit;font-size:.9rem;line-height:1.5;padding:7px 12px;border-radius:8px;cursor:pointer}.bh-menu-it:hover,.bh-menu-it.on{background:#f0ddd3}' +
+        '.bh-acts{flex:0 0 auto;display:flex;align-items:center;gap:8px}' +
+        '.bh-edit svg{width:19px;height:19px}.bh-editing .bh-acts{display:none}' +
+        '.bh-editing .bh-title-row{margin-bottom:8px;padding-bottom:8px}' +
+        '.bh-editing .re-wrap{border:0;margin:0;background:transparent}' +
+        '.bh-editing .re-toolbar{position:sticky;top:var(--bh-tb,60px);z-index:6;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;border:1px solid #e6d3ca;border-radius:12px;box-shadow:0 4px 12px -6px rgba(92,47,38,.4);background:#fbf3ef;align-items:center}.bh-editing .re-toolbar::-webkit-scrollbar{display:none}' +
+        '.bh-editing .re-toolbar button{flex:0 0 auto;white-space:nowrap}' +
+        '.bh-editing .re-toolbar .bh-sv,.bh-editing .re-toolbar .bh-cx{position:sticky;left:0;z-index:2}' +
+        '.bh-editing .re-toolbar .bh-sv{background:#5c2f26;color:#fff;border-color:#5c2f26;font-weight:700}.bh-editing .re-toolbar .bh-cx{background:#fff}' +
+        '.bh-editing .re-pal{position:sticky;top:calc(var(--bh-tb,60px) + var(--bh-tbh,52px));z-index:6;max-height:42vh;overflow:auto;border:1px solid #e6d3ca;border-radius:12px;margin-top:6px;background:#fbf3ef}' +
+        '.bh-editing .re-editor{font-family:inherit;font-size:1rem;line-height:1.9;min-height:160px;padding:10px 2px;color:#241a16;background:transparent}' +
+        '.bh-edstatus{font-size:.85rem;margin:6px 2px 0;color:#7a5a52}.bh-edstatus.err{color:#b3261e}.bh-edstatus.ok{color:#2e7d32}' +
         '.bh-track{display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;transition:height .25s ease}.bh-track::-webkit-scrollbar{display:none}' +
         '.bh-slide{flex:0 0 100%;min-width:0;box-sizing:border-box;scroll-snap-align:start}';
     document.head.appendChild(css);
@@ -65,6 +76,54 @@
         if (target.getBoundingClientRect().top < off) { target.style.scrollMarginTop = Math.round(off + 8) + 'px'; target.scrollIntoView({ block: 'start', behavior: 'instant' }); }
     }
 
+    // ── admin ले साइटबाटै व्याख्या सम्पादन: admin.html मा सेभ भएको GitHub token यही ब्राउजरमा भए मात्र बटन देखिन्छ ──
+    function creds() {
+        try {
+            var g = function (k) { return (localStorage.getItem('adityaAdmin_' + k) || '').trim(); };
+            var t = g('token'), o = g('owner'), r = g('repo');
+            return t && o && r ? { token: t, owner: o, repo: r, branch: g('branch') || 'main' } : null;
+        } catch (e) { return null; }
+    }
+    var edLoad = null;
+    function loadEditor() {
+        if (window.makeRichEditor) return Promise.resolve();
+        if (edLoad) return edLoad;
+        edLoad = new Promise(function (ok, bad) {
+            var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'rich-editor.css?v=1'; document.head.appendChild(l);
+            var s = document.createElement('script'); s.src = 'rich-editor.js?v=1';
+            s.onload = function () { ok(); }; s.onerror = function () { edLoad = null; bad(new Error('सम्पादक लोड हुन सकेन')); };
+            document.head.appendChild(s);
+        });
+        return edLoad;
+    }
+    function pad2(n) { return (n < 10 ? '0' : '') + n; }
+    function b64(str) { return btoa(unescape(encodeURIComponent(str))); }
+    // GitHub मा अध्यायको फाइल ताजा पढेर, त्यही व्याख्याको पाठ मात्र बदलेर फिर्ता राख्ने
+    function saveComment(m, text) {
+        var c = creds(); if (!c) return Promise.reject(new Error('admin सेटिङ भेटिएन'));
+        var ch = window.BH.cur, path = 'data/bhagavat/' + pad2(ch.s) + '/' + pad2(ch.a) + '.json';
+        var url = 'https://api.github.com/repos/' + c.owner + '/' + c.repo + '/contents/' + path;
+        var hd = { 'Authorization': 'Bearer ' + c.token, 'Accept': 'application/vnd.github+json' };
+        return fetch(url + '?ref=' + encodeURIComponent(c.branch), { headers: hd }).then(function (r) {
+            if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'Token ले अनुमति दिएन (' + r.status + ')' : 'फाइल पढ्न सकिएन (' + r.status + ')');
+            return r.json();
+        }).then(function (f) {
+            var data = JSON.parse(decodeURIComponent(escape(atob(f.content.replace(/\n/g, '')))));
+            var v = (data.verses || []).filter(function (x) { return x.n === m.from; })[0];
+            var cm = v && (v.commentaries || []).filter(function (x) { return x.name === m.name; })[0];
+            if (!cm) throw new Error('यो व्याख्या GitHub को फाइलमा भेटिएन');
+            cm.text = text;
+            return fetch(url, { method: 'PUT', headers: hd, body: JSON.stringify({
+                message: 'site: edit bhagavat commentary ' + ch.s + '.' + ch.a + '.' + m.from, content: b64(JSON.stringify(data, null, 2)), branch: c.branch, sha: f.sha
+            }) });
+        }).then(function (r) {
+            if (!r.ok) return r.text().then(function (t) { throw new Error('सेभ भएन (' + r.status + ') ' + t.slice(0, 120)); });
+            var v = window.BH.verse(m.from), cm = v && (v.commentaries || []).filter(function (x) { return x.name === m.name; })[0];
+            if (cm) cm.text = text;           // यही पानामा तुरुन्तै देखिने
+            m.text = text;
+        });
+    }
+
     // व्याख्याको कार्ड: श्रीधरी मूल व्याख्या सुरुमा; शीर्षकको छेउको बटनले अरू व्याख्यामा जान मिल्ने (swipe पनि चल्छ)
     function commentCard(cms) {
         var c = card('', 'bh-cm'), slides = [], menuBtns = [];
@@ -73,13 +132,20 @@
         cms.forEach(function (m) {
             var s = el('div', 'bh-slide'), row = el('div', 'bh-title-row');
             row.appendChild(el('h3', '', m.name || 'व्याख्या'));
+            var acts = el('div', 'bh-acts'); row.appendChild(acts);
+            if (creds()) {
+                var eb = el('button', 'bh-more bh-edit'); eb.type = 'button'; eb.title = 'व्याख्या सम्पादन'; eb.setAttribute('aria-label', 'व्याख्या सम्पादन गर्नुहोस्');
+                eb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M14.5 7.5l3 3"/></svg>';
+                (function (mm, ss, ii) { eb.addEventListener('click', function () { startEdit(ii, mm, ss); }); })(m, s, slides.length);
+                acts.appendChild(eb);
+            }
             if (cms.length > 1) {
                 var mb = el('button', 'bh-more'); mb.type = 'button';
                 mb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>';
                 mb.setAttribute('aria-haspopup', 'listbox'); mb.setAttribute('aria-expanded', 'false');
                 mb.setAttribute('aria-label', 'अरू व्याख्या छान्नुहोस्'); mb.title = 'अरू व्याख्या';
                 mb.addEventListener('click', function (e) { e.stopPropagation(); toggleMenu(mb); });
-                row.appendChild(mb); menuBtns.push(mb);
+                acts.appendChild(mb); menuBtns.push(mb);
             }
             s.appendChild(row);
             if (m.to > m.from) s.appendChild(el('div', 'bh-range', 'श्लोक ' + dev(m.from) + '–' + dev(m.to) + ' को साझा व्याख्या'));
@@ -87,6 +153,51 @@
             track.appendChild(s); slides.push(s);
         });
         c.appendChild(track);
+        var editing = false, fitHeight = function () {};
+        function startEdit(i, m, s) {
+            if (editing) return; editing = true;
+            if (menu) closeMenu();
+            var txt = s.querySelector('.bh-text'), row = s.querySelector('.bh-title-row');
+            loadEditor().then(function () {
+                c.classList.add('bh-editing');
+                slides.forEach(function (x, k) { if (k !== i) x.style.display = 'none'; });
+                track.style.cssText += ';display:block;overflow:visible;height:auto;transition:none';
+                txt.hidden = true;
+                var ed = makeRichEditor({ html: m.text, baseColor: '#241a16', align: true, size: true });
+                var tb = ed.root.querySelector('.re-toolbar');
+                var sv = el('button', 'bh-sv', '✓ सेभ'), cx = el('button', 'bh-cx', '✕'), msg = el('div', 'bh-edstatus');
+                sv.type = cx.type = 'button'; cx.title = 'रद्द गर्नुहोस्'; cx.setAttribute('aria-label', 'रद्द');
+                tb.insertBefore(cx, tb.firstChild); tb.insertBefore(sv, tb.firstChild);
+                function stop() {
+                    editing = false; c.classList.remove('bh-editing'); ed.root.remove(); msg.remove(); txt.hidden = false;
+                    slides.forEach(function (x) { x.style.display = ''; });
+                    track.style.display = ''; track.style.overflow = ''; track.style.height = ''; track.style.transition = '';
+                    track.scrollLeft = idx * track.clientWidth; fitHeight(true);
+                }
+                cx.addEventListener('click', function (e) { e.stopPropagation(); stop(); });
+                sv.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    var t = ed.getText();
+                    if (!t.trim()) { msg.className = 'bh-edstatus err'; msg.textContent = 'पाठ खाली छ — सेभ गरिएन'; return; }
+                    sv.disabled = cx.disabled = true; sv.textContent = 'सेभ हुँदैछ…'; msg.className = 'bh-edstatus'; msg.textContent = '';
+                    saveComment(m, t).then(function () {
+                        txt.innerHTML = richHtml(t); tidyNodes(txt);
+                        stop();
+                    }).catch(function (err) {
+                        sv.disabled = cx.disabled = false; sv.textContent = '✓ सेभ';
+                        msg.className = 'bh-edstatus err'; msg.textContent = '✗ ' + err.message;
+                    });
+                });
+                s.insertBefore(ed.root, txt); s.insertBefore(msg, ed.root.nextSibling);
+                scrollUnderBook(c);
+                requestAnimationFrame(function () {
+                    var st = document.getElementById('bookStick'), top = 60;
+                    if (st) { var cs = getComputedStyle(st); top = cs.position === 'sticky' ? (parseFloat(cs.top) || 0) + st.offsetHeight : Math.max(60, st.getBoundingClientRect().bottom); }
+                    c.style.setProperty('--bh-tb', Math.round(top + 6) + 'px');
+                    c.style.setProperty('--bh-tbh', (tb.offsetHeight + 6) + 'px');
+                });
+            }).catch(function (err) { editing = false; alert(err.message); });
+        }
         if (cms.length === 1) return c;
 
         function closeMenu() {
@@ -106,7 +217,7 @@
             c.appendChild(menu); btn.setAttribute('aria-expanded', 'true');
             setTimeout(function () { document.addEventListener('click', closeMenu); }, 0);
         }
-        function fitHeight(instant) {
+        fitHeight = function (instant) {
             if (!slides[idx]) return;
             if (instant) track.style.transition = 'none';
             track.style.height = slides[idx].offsetHeight + 'px';
