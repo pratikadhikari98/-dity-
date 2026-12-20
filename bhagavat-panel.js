@@ -39,6 +39,7 @@
         '#bookNav .re-toolbar button .g{font-size:1rem;line-height:1;font-weight:700}#bookNav .re-toolbar button span{font-size:.5rem;font-weight:700;line-height:1;white-space:nowrap}' +
         '#bookNav .re-toolbar .re-sep{flex:0 0 1px;width:1px;align-self:stretch;margin:6px 0;background:rgba(92,47,38,.18)}' +
         '#bookNav .re-toolbar .bh-fix{position:sticky;left:0;z-index:2;display:flex;gap:8px;flex:0 0 auto;background:#faf1ec;padding:0 8px 0 0;margin-right:-2px;box-shadow:8px 0 8px -6px #faf1ec}' +
+        '.bh-editing .bh-title-row{display:none}#bookNav .bh-edname{margin:0 12px 6px;padding:5px 14px;border-radius:999px;background:#fff;border:1px solid #e6d3ca;color:#5c2f26;font-weight:700;font-size:.95rem;line-height:1.4;text-align:center;box-shadow:inset 1px 1px 3px rgba(92,47,38,.12)}' +
         '.bh-panel.bh-edonly>:not(.bh-editing){display:none}#bookNav.bh-edmode{margin:6px auto 0;gap:0}' +
         '#bookNav .re-pal{max-height:34vh;overflow:auto;border:1px solid #e6d3ca;border-radius:14px;margin:0 10px 8px;background:#fff}' +
         '.bh-edstatus{font-size:.85rem;margin:6px 2px 0;color:#7a5a52}.bh-edstatus.err{color:#b3261e}.bh-edstatus.ok{color:#2e7d32}' +
@@ -195,6 +196,7 @@
                 // सम्पादकका टुल जिपर (किताबको नियन्त्रण पट्टी) को ठाउँमा; लेख्ने ठाउँ व्याख्याकै ठाउँमा
                 if (nav) { nav.classList.add('bh-edmode'); nav.insertBefore(ed.root, nav.firstChild); } else { s.insertBefore(ed.root, txt); }
                 area.setAttribute('spellcheck', 'false'); area.setAttribute('autocorrect', 'off'); area.setAttribute('autocapitalize', 'off');
+                ed.root.appendChild(el('div', 'bh-edname', m.name || 'व्याख्या'));   // नाम टुल पट्टीसँगै टाँसिएर रहने (स्क्रोलमा नहराउने)
                 s.insertBefore(area, txt); s.insertBefore(msg, area.nextSibling);
                 function stop() {
                     activeStop = null; editing = false; c.classList.remove('bh-editing');
