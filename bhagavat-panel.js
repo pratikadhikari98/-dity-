@@ -11,7 +11,7 @@
         '.bh-card h3{margin:0 0 6px;color:#5c2f26;font-size:1.15rem;line-height:1.5}' +
         '.bh-range{display:inline-block;margin:0 0 10px;padding:1px 10px;border-radius:12px;background:#f0ddd3;color:#5c2f26;font-size:.8rem}' +
         '.bh-anvaya{color:#935447;line-height:1.9;text-align:justify;text-justify:inter-word}' +
-        '.bh-text{text-align:justify;text-justify:inter-word}.bh-text p{margin:0 0 .8em;text-align:inherit}.bh-text img{max-width:100%;height:auto;border-radius:8px;display:block;margin:6px auto}' +
+        '.bh-lw{word-break:break-all}.bh-text{text-align:justify;text-justify:inter-word}.bh-text p{margin:0 0 .8em;text-align:inherit}.bh-text img{max-width:100%;height:auto;border-radius:8px;display:block;margin:6px auto}' +
         '.bh-empty{color:#7a5a52;font-size:.92rem;text-align:center;margin:0}' +
         // व्याख्या: साइडबाट सर्ने (swipe / तीर / नाम)
         '.bh-cmt-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}' +
@@ -60,6 +60,22 @@
     function tidyNodes(root) {
         var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n;
         while ((n = w.nextNode())) n.nodeValue = tidy(n.nodeValue);
+        wrapLong(root);
+    }
+    // लामा संस्कृत समास शब्द नयाँ लाइनमा धकेलिँदा अघिल्लो लाइनमा ठूलो खाली ठाउँ बस्थ्यो:
+    // १४ अक्षरभन्दा लामा शब्द मात्र लाइनको अन्त्यमै भाँचिने (छोटा शब्द ज्युँका त्युँ; सेभ हुँदा यो चिन्ह झर्छ)
+    function wrapLong(root) {
+        var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n, list = [];
+        while ((n = w.nextNode())) list.push(n);
+        list.forEach(function (t) {
+            if (!/[^\s]{14,}/.test(t.nodeValue)) return;
+            var f = document.createDocumentFragment();
+            t.nodeValue.split(/(\s+)/).forEach(function (p) {
+                if (p.replace(/\s/g, '').length >= 14) { var s = document.createElement('span'); s.className = 'bh-lw'; s.textContent = p; f.appendChild(s); }
+                else f.appendChild(document.createTextNode(p));
+            });
+            t.parentNode.replaceChild(f, t);
+        });
     }
     // admin एडिटरले बनाएको पाठ: खाली लाइनले अनुच्छेद छुट्याउँछ, एउटा नयाँ लाइन = <br>; <b>, रङ आदि जस्ताको तस्तै
     function richHtml(t) {
@@ -195,7 +211,7 @@
                 var grp = el('span', 'bh-fix'); grp.append(sv, cx); tb.insertBefore(grp, tb.firstChild);
                 // सम्पादकका टुल जिपर (किताबको नियन्त्रण पट्टी) को ठाउँमा; लेख्ने ठाउँ व्याख्याकै ठाउँमा
                 if (nav) { nav.classList.add('bh-edmode'); nav.insertBefore(ed.root, nav.firstChild); } else { s.insertBefore(ed.root, txt); }
-                area.setAttribute('spellcheck', 'false'); area.setAttribute('autocorrect', 'off'); area.setAttribute('autocapitalize', 'off');
+                wrapLong(area); area.setAttribute('spellcheck', 'false'); area.setAttribute('autocorrect', 'off'); area.setAttribute('autocapitalize', 'off');
                 s.insertBefore(area, txt); s.insertBefore(msg, area.nextSibling);
                 function stop() {
                     activeStop = null; editing = false; c.classList.remove('bh-editing');
