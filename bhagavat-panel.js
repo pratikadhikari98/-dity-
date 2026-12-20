@@ -39,8 +39,7 @@
         '#bookNav .re-toolbar button .g{font-size:1rem;line-height:1;font-weight:700}#bookNav .re-toolbar button span{font-size:.5rem;font-weight:700;line-height:1;white-space:nowrap}' +
         '#bookNav .re-toolbar .re-sep{flex:0 0 1px;width:1px;align-self:stretch;margin:6px 0;background:rgba(92,47,38,.18)}' +
         '#bookNav .re-toolbar .bh-fix{position:sticky;left:0;z-index:2;display:flex;gap:8px;flex:0 0 auto;background:#faf1ec;padding:0 8px 0 0;margin-right:-2px;box-shadow:8px 0 8px -6px #faf1ec}' +
-        '#bookEmbedSection.bh-ed #bookEmbedWrap{max-height:0!important;overflow:hidden!important;margin:0!important;padding:0!important;border:0!important;height:0!important}' +
-        '#bookEmbedSection.bh-ed #bookStick{padding-bottom:0}#bookNav.bh-edmode{margin:4px auto 0;gap:0}' +
+        '.bh-panel.bh-edonly>:not(.bh-editing){display:none}#bookNav.bh-edmode{margin:6px auto 0;gap:0}' +
         '#bookNav .re-pal{max-height:34vh;overflow:auto;border:1px solid #e6d3ca;border-radius:14px;margin:0 10px 8px;background:#fff}' +
         '.bh-edstatus{font-size:.85rem;margin:6px 2px 0;color:#7a5a52}.bh-edstatus.err{color:#b3261e}.bh-edstatus.ok{color:#2e7d32}' +
         '.bh-track{display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;transition:height .25s ease}.bh-track::-webkit-scrollbar{display:none}' +
@@ -183,7 +182,7 @@
             var txt = s.querySelector('.bh-text'), row = s.querySelector('.bh-title-row');
             loadEditor().then(function () {
                 c.classList.add('bh-editing'); roOff();
-                var secEl = document.getElementById('bookEmbedSection'); if (secEl) secEl.classList.add('bh-ed');
+                panel.classList.add('bh-edonly');   // किताब र जिपरको ठाउँको टुल पट्टी मुनि सिधै व्याख्या
                 slides.forEach(function (x, k) { if (k !== i) x.style.display = 'none'; });
                 track.style.cssText += ';display:block;overflow:visible;height:auto;transition:none';
                 txt.hidden = true;
@@ -202,7 +201,7 @@
                     ed.root.remove(); area.remove(); msg.remove(); if (nav) nav.classList.remove('bh-edmode'); txt.hidden = false;
                     slides.forEach(function (x) { x.style.display = ''; });
                     track.style.display = ''; track.style.overflow = ''; track.style.height = ''; track.style.transition = '';
-                    var sec2 = document.getElementById('bookEmbedSection'); if (sec2) sec2.classList.remove('bh-ed');
+                    panel.classList.remove('bh-edonly');
                     track.scrollLeft = idx * track.clientWidth; fitHeight(true); roOn();
                 }
                 // लेख्ने ठाउँ आफैँ स्क्रोल हुने (किताब/टुलमुनि पाठ नछिर्ने, ताकि कर्सर माथि नदेखियोस्)
