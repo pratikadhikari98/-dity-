@@ -11,7 +11,7 @@
         '.bh-card h3{margin:0 0 6px;color:#5c2f26;font-size:1.15rem;line-height:1.5}' +
         '.bh-range{display:inline-block;margin:0 0 10px;padding:1px 10px;border-radius:12px;background:#f0ddd3;color:#5c2f26;font-size:.8rem}' +
         '.bh-an-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}' +
-        '.bh-an-title{flex:1;text-align:center;line-height:1.5}' +
+        '.bh-an-title{flex:1;min-width:0;text-align:left;line-height:1.5}.bh-an-num{flex:0 0 auto;text-align:right;line-height:1.5}' +
         // आनन्द फन्ट (Preeti कुञ्जी) — toPreeti() ले नेपाली लेखलाई यही फन्टमा देखिने बनाउँछ
         '.bh-ananda{font-family:"Ananda Devanagari Round","Noto Serif Devanagari",serif;font-weight:normal;-webkit-text-stroke:.55px currentColor;font-size:1.5rem;line-height:1.4;color:#5c2f26}' +
         '.bh-none{color:#7a5a52;font-size:.92rem;text-align:center;margin:0}' +
@@ -305,11 +305,23 @@
         pv.disabled = !tp; nx.disabled = !tn;
         pv.addEventListener('click', function () { BH.stepTo(tp); });
         nx.addEventListener('click', function () { BH.stepTo(tn); });
-        var label = an && an.to > an.from ? 'श्लोक ' + dev(an.from) + ' देखि ' + dev(an.to) + ' सम्मको अन्वयः' : 'श्लोक ' + dev(an ? an.from : v.n) + ' को अन्वयः';
-        var t = el('span', 'bh-ananda'); t.setAttribute('aria-label', label);
-        if (window.toPreeti) t.innerHTML = window.toPreeti(label); else { t.textContent = label; t.style.fontWeight = '700'; }
-        title.appendChild(t);
-        row.append(pv, title, nx); c.appendChild(row);
+        // बायाँ छेउमा शीर्षक "अन्वयः" (व्याख्याको नाम जस्तै), अर्को कुनामा अङ्क मात्र: "१" वा दायरा भए "१-३" — दुवै आनन्द फन्टमा
+        function ananda(text, spoken, cls) {
+            var t = el('span', 'bh-ananda ' + (cls || '')); t.setAttribute('aria-label', spoken);
+            if (window.toPreeti) t.innerHTML = window.toPreeti(text); else { t.textContent = text; t.style.fontWeight = '700'; }
+            return t;
+        }
+        var from = an ? an.from : v.n, range = an && an.to > an.from;
+        title.appendChild(ananda('अन्वयः', 'अन्वय'));
+        var num = el('div', 'bh-an-num');
+        if (range) {      // आनन्द फन्टमा "-" चिह्नको आकार फरक छ — अङ्क आनन्दमा, बीचको रेखा सामान्य फन्टमा
+            num.setAttribute('aria-label', 'श्लोक ' + dev(an.from) + ' देखि ' + dev(an.to) + ' सम्म');
+            num.appendChild(ananda(dev(an.from), ''));
+            var dash = el('span', 'bh-dash', '-'); dash.style.cssText = 'font-family:"Noto Serif Devanagari",serif;font-weight:700;color:#5c2f26;margin:0 2px';
+            num.appendChild(dash);
+            num.appendChild(ananda(dev(an.to), ''));
+        } else num.appendChild(ananda(dev(from), 'श्लोक ' + dev(from)));
+        row.append(pv, title, num, nx); c.appendChild(row);
         if (an) c.appendChild(el('div', 'bh-anvaya', plain(an.text)));
         else c.appendChild(el('p', 'bh-none', 'अन्वय अहिलेसम्म थपिएको छैन।'));
         return c;
