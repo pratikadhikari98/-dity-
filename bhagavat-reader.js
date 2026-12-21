@@ -213,90 +213,192 @@
         '.bn-btn[hidden]{display:none}.bh-spk{font-size:.82em;font-weight:600;color:#935447}' +
         '#bookEmbedSection.bk-bh .bn-row-zip{gap:6px}#bookEmbedSection.bk-bh .bn-row-zip .bn-btn{width:46px;height:46px;border-radius:15px}' +
         '#bookEmbedSection.bk-bh .bn-jump{display:none}   /* पाना नम्बरबाट जाने ठाउँमा अब नेभिगेटर */' +
-        '.bhn-overlay{position:fixed;inset:0;z-index:2000;background:rgba(36,26,22,.55);display:flex;align-items:flex-end;justify-content:center}.bhn-overlay[hidden]{display:none}' +
-        '.bhn-sheet{box-sizing:border-box;width:100%;max-width:560px;max-height:86vh;display:flex;flex-direction:column;background:#fdf8f5;border-radius:20px 20px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.3);color:#241a16;font-family:"Eczar","Siddhanta","Noto Serif Devanagari",serif}' +
-        '@media(min-width:600px){.bhn-overlay{align-items:center}.bhn-sheet{border-radius:20px}}' +
-        '.bhn-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 6px}.bhn-title{font-weight:700;color:#5c2f26;font-size:1.05rem;line-height:1.4}' +
-        '.bhn-x{flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:1px solid #d9b8ab;background:#fff;color:#5c2f26;font-size:1.4rem;line-height:1;cursor:pointer;padding:0}' +
-        '.bhn-crumbs{display:flex;gap:8px;padding:4px 16px 10px;flex-wrap:wrap}' +
-        '.bhn-crumb{border:1px solid #d9b8ab;background:#fff;color:#5c2f26;border-radius:999px;padding:3px 12px;font:inherit;font-size:.88rem;cursor:pointer}.bhn-crumb.on{background:#5c2f26;border-color:#5c2f26;color:#fff}' +
-        '.bhn-body{overflow-y:auto;padding:4px 16px 12px;-webkit-overflow-scrolling:touch;min-height:120px}' +
-        '.bhn-label{margin:0 0 8px;color:#7a5a52;font-size:.9rem}' +
-        '.bhn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}.bhn-grid.wide{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}' +
-        '.bhn-cell{border:1px solid #e3c9bd;background:#fff;color:#5c2f26;border-radius:12px;padding:8px 4px;font:inherit;font-size:1rem;line-height:1.3;cursor:pointer}.bhn-cell small{display:block;color:#935447;font-size:.72rem}' +
-        '.bhn-cell.on{background:#5c2f26;border-color:#5c2f26;color:#fff}.bhn-cell.on small{color:#f1d9cf}.bhn-cell.has{box-shadow:inset 0 -3px 0 #c9a227}' +
-        '.bhn-foot{display:flex;gap:8px;padding:10px 16px 16px;border-top:1px solid #ecd4c9}' +
-        '.bhn-link{flex:1 1 0;min-width:0;white-space:nowrap;border:1px solid #d9b8ab;background:#fff;color:#5c2f26;border-radius:12px;padding:8px 4px;font:inherit;font-size:.82rem;cursor:pointer}.bhn-link:disabled{opacity:.4;cursor:default}' +
         '.bh-lock{overflow:hidden!important}';
     document.head.appendChild(css);
 
-    var ov, crumbs, body, pick = { s: 1, a: 1 }, step = 3;
+    // ── नेभिगेटर: स्कन्ध : अध्याय : श्लोक — घुम्ने अङ्क (थिच्ने, तान्ने, पाङ्ग्रा घुमाउने वा अङ्क टाइप गर्ने) ──
+    var nav = document.createElement('style');
+    nav.textContent =
+        '.bhn-overlay{position:fixed;inset:0;z-index:2000;display:flex;align-items:flex-end;justify-content:center;background:rgba(36,26,22,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}.bhn-overlay[hidden]{display:none}' +
+        '.bhn-sheet{position:relative;box-sizing:border-box;width:100%;max-width:440px;padding:10px 18px calc(18px + env(safe-area-inset-bottom,0px));border-radius:30px 30px 0 0;color:#241a16;font-family:"Eczar","Siddhanta","Noto Serif Devanagari",serif;' +
+            'background:radial-gradient(120% 70% at 50% 0%,#fffdfb 0%,#f8ece5 100%);box-shadow:0 -12px 40px rgba(60,30,20,.35),inset 0 1px 0 #fff;animation:bhn-up .3s cubic-bezier(.2,.8,.2,1)}' +
+        '@keyframes bhn-up{from{transform:translateY(44px);opacity:0}to{transform:none;opacity:1}}' +
+        '@media(min-width:600px){.bhn-overlay{align-items:center}.bhn-sheet{border-radius:30px}}' +
+        '.bhn-grab{width:46px;height:5px;margin:0 auto 12px;border-radius:3px;background:#dcc3b8}' +
+        '.bhn-top{display:flex;align-items:center;justify-content:space-between;gap:10px}' +
+        '.bhn-title{font-family:"Ananda Devanagari Round","Noto Serif Devanagari",serif;-webkit-text-stroke:.55px currentColor;font-size:1.65rem;line-height:1.35;color:#5c2f26}' +
+        '.bhn-tools{display:flex;gap:8px}' +
+        '.bhn-soft{width:42px;height:42px;border-radius:50%;border:0;background:linear-gradient(145deg,#fffaf7,#f1e1d8);color:#5c2f26;font-size:1.15rem;line-height:1;cursor:pointer;padding:0;box-shadow:4px 4px 10px rgba(120,70,50,.22),-3px -3px 8px rgba(255,255,255,.9)}' +
+        '.bhn-soft:active{box-shadow:inset 3px 3px 7px rgba(120,70,50,.22),inset -3px -3px 7px rgba(255,255,255,.9)}' +
+        '.bhn-cap{margin:2px 0 8px;color:#7a5a52;font-size:.95rem;line-height:1.5;min-height:1.5em}' +
+        '.bhn-roll{position:relative;display:grid;grid-template-columns:1fr 1px 1fr 1px 1fr;align-items:stretch;padding:8px 6px 10px;border-radius:24px;background:linear-gradient(180deg,#f3e3da,#fbf3ee 45%,#f3e3da);box-shadow:inset 0 3px 10px rgba(120,70,50,.2),inset 0 -2px 6px rgba(255,255,255,.8)}' +
+        '.bhn-roll:before{content:"";position:absolute;left:10px;right:10px;top:50%;height:74px;margin-top:-23px;border-radius:18px;background:rgba(255,255,255,.75);box-shadow:0 2px 8px rgba(120,70,50,.18),inset 0 0 0 1px rgba(147,84,71,.16);pointer-events:none}' +
+        '.bhn-sep{margin:34px 0 10px;background:linear-gradient(transparent,rgba(147,84,71,.28),transparent)}' +
+        '.bhn-col{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;outline:none;touch-action:none;user-select:none;-webkit-user-select:none}' +
+        '.bhn-col:focus-visible{box-shadow:0 0 0 2px #935447;border-radius:16px}' +
+        '.bhn-lab{font-family:"Ananda Devanagari Round","Noto Serif Devanagari",serif;-webkit-text-stroke:.35px currentColor;font-size:1.05rem;color:#935447;margin:2px 0 0}' +
+        '.bhn-stack{position:relative;display:flex;flex-direction:column;align-items:center;width:100%;will-change:transform}' +
+        '.bhn-n{display:flex;align-items:center;justify-content:center;width:100%;border:0;background:none;padding:0;cursor:pointer;color:#5c2f26;font-family:"Ananda Devanagari Round","Noto Serif Devanagari",serif;-webkit-text-stroke:.45px currentColor;line-height:1.1}' +
+        '.bhn-n.dim{min-height:42px;font-size:1.5rem;opacity:.3}.bhn-n.dim:hover:not(:disabled){opacity:.6}' +
+        '.bhn-n.cur{min-height:62px;font-size:2.7rem;color:#5c2f26;position:relative}' +
+        '.bhn-n.cur:after{content:"";position:absolute;left:50%;bottom:6px;width:26px;height:3px;margin-left:-13px;border-radius:2px;background:#c9a227}' +
+        '.bhn-n:disabled,.bhn-col.off .bhn-n{cursor:default;opacity:.12}' +
+        '.bhn-in{width:86%;max-width:92px;text-align:center;font:inherit;font-size:1.9rem;font-weight:700;color:#5c2f26;background:#fff;border:2px solid #935447;border-radius:14px;padding:4px 2px;outline:none}' +
+        '.bhn-in.bad{animation:bhn-shake .3s;border-color:#b3261e}@keyframes bhn-shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}' +
+        '.bhn-prev{margin:14px 4px 4px;min-height:3.2em;text-align:center;color:#5c2f26;font-size:1rem;line-height:1.6}.bhn-prev small{display:block;color:#935447;font-size:.82em}' +
+        '.bhn-actions{display:flex;gap:10px;margin-top:10px}' +
+        '.bhn-go{flex:1;border:0;border-radius:20px;padding:12px 16px;cursor:pointer;color:#fff;font-family:"Ananda Devanagari Round","Noto Serif Devanagari",serif;-webkit-text-stroke:.5px currentColor;font-size:1.5rem;line-height:1.3;' +
+            'background:linear-gradient(180deg,#86402f,#5c2f26);box-shadow:0 8px 18px rgba(92,47,38,.38),inset 0 1px 0 rgba(255,255,255,.25)}.bhn-go:active{transform:translateY(1px);box-shadow:0 3px 8px rgba(92,47,38,.35)}.bhn-go:disabled{opacity:.45;cursor:default}';
+    document.head.appendChild(nav);
+
+    var ov, host, capEl, prevEl, goBtn, rollers = [], pick = null, ac = null, sound = true;
+    try { sound = localStorage.getItem('bhnSound') !== '0'; } catch (e) {}
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function ananda(t) { return window.toPreeti ? window.toPreeti(String(t)) : esc(t); }
+    function toNum(s) { return +String(s).trim().replace(/[०-९]/g, function (d) { return '०१२३४५६७८९'.indexOf(d); }); }
+    function tick(freq, vol) {
+        if (!sound) return;
+        try {
+            ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+            if (ac.state === 'suspended') ac.resume();
+            var t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+            o.type = 'triangle'; o.frequency.setValueAtTime(freq, t); o.frequency.exponentialRampToValueAtTime(freq * 0.55, t + 0.05);
+            g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.14 * vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+            o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.08);
+        } catch (e) {}
+        try { if (navigator.vibrate) navigator.vibrate(5); } catch (e) {}
+    }
+
+    // हालको छनोटबाट तीन सूची
+    function chaps() { return BH.chapters(pick.s); }
+    function curChapter() { var c = chaps()[pick.ai]; return c ? BH.cache[pick.s + '.' + c.n] || null : null; }
+    function itemsOf(kind) {
+        if (kind === 's') return BH.index.skandhas.map(function (k) { return k.n; });
+        if (kind === 'a') return chaps().map(function (c) { return c.n; });
+        var ch = curChapter(); return ch ? ch.verses.map(function (v) { return v.n; }) : [];
+    }
+    function indexOf(kind) { return kind === 's' ? pick.s - 1 : kind === 'a' ? pick.ai : pick.vi; }
+    function ensureChapter(keepVerse) {
+        var c = chaps()[pick.ai]; if (!c) return renderAll();
+        var key = pick.s + '.' + c.n;
+        if (BH.cache[key]) { pick.loading = false; if (!keepVerse) pick.vi = 0; return renderAll(); }
+        pick.loading = true; renderAll();
+        BH.load(pick.s, c.n).then(function () {
+            if (!ov.hidden && pick.s + '.' + (chaps()[pick.ai] || {}).n === key) { pick.loading = false; if (!keepVerse) pick.vi = 0; renderAll(); }
+        }).catch(function () { pick.loading = false; renderAll(); });
+    }
+    function setIndex(kind, i) {
+        if (kind === 's') { pick.s = i + 1; pick.ai = 0; pick.vi = 0; ensureChapter(); }
+        else if (kind === 'a') { pick.ai = i; pick.vi = 0; ensureChapter(); }
+        else { pick.vi = i; renderAll(); }
+    }
+
+    function makeRoller(label, kind, pitch) {
+        var col = document.createElement('div'); col.className = 'bhn-col'; col.tabIndex = 0;
+        col.setAttribute('role', 'spinbutton'); col.setAttribute('aria-label', label);
+        var lab = document.createElement('div'); lab.className = 'bhn-lab'; lab.innerHTML = ananda(label);
+        var mk = function (cls) { var b = document.createElement('button'); b.type = 'button'; b.className = 'bhn-n ' + cls; b.tabIndex = -1; return b; };
+        var up = mk('dim'), cur = mk('cur'), dn = mk('dim');
+        var stack = document.createElement('div'); stack.className = 'bhn-stack'; stack.append(up, cur, dn);
+        col.append(lab, stack);
+        function show(btn, n) { btn.innerHTML = n == null ? '' : ananda(dev(n)); }
+        function render() {
+            if (col.querySelector('.bhn-in')) return;
+            var it = itemsOf(kind), i = indexOf(kind), off = !it.length || (kind !== 's' && pick.loading);
+            col.classList.toggle('off', off);
+            show(up, it[i - 1]); show(cur, off ? null : it[i]); show(dn, it[i + 1]);
+            if (off && pick.loading) cur.textContent = '…';
+            up.disabled = off || i <= 0; dn.disabled = off || i >= it.length - 1; cur.disabled = off;
+            col.setAttribute('aria-valuetext', off ? '' : String(dev(it[i])));
+        }
+        function feel(d) {
+            tick(pitch, d === 0 ? 0.8 : 1);
+            if (reduce || !stack.animate) return;
+            var ease = 'cubic-bezier(.2,.8,.2,1)';
+            stack.animate(d ? [{ transform: 'translateY(' + (d * 46) + 'px)', opacity: 0.35 }, { transform: 'translateY(0)', opacity: 1 }] : [{ opacity: 0.35 }, { opacity: 1 }], { duration: 240, easing: ease });
+            cur.animate([{ transform: 'scale(.78)' }, { transform: 'scale(1.06)', offset: 0.6 }, { transform: 'scale(1)' }], { duration: 280, easing: ease });
+        }
+        function step(d) {
+            var it = itemsOf(kind), i = indexOf(kind), t = i + d;
+            if (!it.length || (kind !== 's' && pick.loading) || t < 0 || t >= it.length) return;
+            setIndex(kind, t); feel(d);
+        }
+        function edit() {
+            if (col.querySelector('.bhn-in') || cur.disabled) return;
+            var inp = document.createElement('input'); inp.type = 'text'; inp.inputMode = 'numeric'; inp.className = 'bhn-in'; inp.lang = 'hi';
+            inp.placeholder = String(dev(itemsOf(kind)[indexOf(kind)] || '')); cur.replaceWith(inp); inp.focus();
+            var done = false;
+            function end(commit) {
+                if (done) return; done = true;
+                var n = commit && inp.value.trim() ? toNum(inp.value) : null, it = itemsOf(kind), hit = n == null ? -2 : it.indexOf(n);
+                inp.replaceWith(cur);
+                if (hit >= 0) { setIndex(kind, hit); feel(0); } else if (hit === -1) { cur.animate && cur.animate([{ transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'none' }], { duration: 260 }); }
+                render();
+            }
+            inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') end(true); else if (e.key === 'Escape') end(false); });
+            inp.addEventListener('blur', function () { end(true); });
+        }
+        up.addEventListener('click', function () { step(-1); }); dn.addEventListener('click', function () { step(1); }); cur.addEventListener('click', edit);
+        col.addEventListener('keydown', function (e) {
+            if (e.target !== col) return;
+            if (e.key === 'ArrowUp') { step(-1); e.preventDefault(); } else if (e.key === 'ArrowDown') { step(1); e.preventDefault(); } else if (/^[0-9०-९]$/.test(e.key)) { edit(); }
+        });
+        var acc = 0, last = 0;                                                    // माउस पाङ्ग्रा
+        col.addEventListener('wheel', function (e) { e.preventDefault(); acc += e.deltaY; var now = Date.now(); if (Math.abs(acc) >= 40 && now - last > 70) { step(acc > 0 ? 1 : -1); acc = 0; last = now; } }, { passive: false });
+        var y0 = null, moved = false;                                             // औँलाले माथि/तल तान्ने
+        col.addEventListener('pointerdown', function (e) { if (e.target.closest('.bhn-in')) return; y0 = e.clientY; moved = false; });
+        col.addEventListener('pointermove', function (e) { if (y0 === null) return; var dy = e.clientY - y0; if (Math.abs(dy) >= 24) { moved = true; step(dy < 0 ? 1 : -1); y0 = e.clientY; } });
+        var endDrag = function () { y0 = null; }; col.addEventListener('pointerup', endDrag); col.addEventListener('pointercancel', endDrag);
+        col.addEventListener('click', function (e) { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+        return { el: col, render: render };
+    }
+
+    function renderAll() {
+        rollers.forEach(function (x) { x.render(); });
+        var ch = curChapter(), c = chaps()[pick.ai], v = ch && ch.verses[pick.vi];
+        capEl.textContent = BH.skName(pick.s) + ' · ' + (ch ? BH.heading(ch).replace(/^.*?· ?/, '') : 'अध्यायः ' + dev(c ? c.n : ''));
+        if (pick.loading) prevEl.innerHTML = '<small>लोड हुँदै…</small>';
+        else if (v) prevEl.innerHTML = (v.speaker ? '<small>' + esc(v.speaker) + '</small>' : '') + esc(String(v.text).split('\n')[0]) + '…';
+        else prevEl.innerHTML = '';
+        goBtn.disabled = !v;
+    }
+
     function buildNav() {
-        ov = document.createElement('div'); ov.className = 'bhn-overlay'; ov.lang = 'hi'; ov.hidden = true;
-        ov.innerHTML = '<div class="bhn-sheet" role="dialog" aria-modal="true" aria-label="स्कन्ध, अध्याय र श्लोक छान्नुहोस्">' +
-            '<div class="bhn-top"><div class="bhn-title">श्रीमद्भागवत — स्कन्ध · अध्याय · श्लोक</div><button type="button" class="bhn-x" aria-label="बन्द गर्नुहोस्">×</button></div>' +
-            '<div class="bhn-crumbs"></div><div class="bhn-body"></div>' +
-            '<div class="bhn-foot"><button type="button" class="bhn-link" data-act="prev">‹ अघिल्लो अध्याय</button><button type="button" class="bhn-link" data-act="start">अध्यायको सुरुमा</button><button type="button" class="bhn-link" data-act="next">अर्को अध्याय ›</button></div></div>';
+        ov = document.createElement('div'); ov.className = 'bhn-overlay'; ov.hidden = true;
+        ov.innerHTML = '<div class="bhn-sheet" role="dialog" aria-modal="true" aria-label="स्कन्ध, अध्याय र श्लोक छान्नुहोस्" lang="hi">' +
+            '<div class="bhn-grab"></div>' +
+            '<div class="bhn-top"><div class="bhn-title"></div><div class="bhn-tools"><button type="button" class="bhn-soft bhn-snd" aria-label="आवाज" title="आवाज खोल्ने / बन्द गर्ने"></button><button type="button" class="bhn-soft bhn-x" aria-label="बन्द गर्नुहोस्">✕</button></div></div>' +
+            '<div class="bhn-cap"></div><div class="bhn-roll"></div><div class="bhn-prev"></div>' +
+            '<div class="bhn-actions"><button type="button" class="bhn-go"></button></div></div>';
         document.body.appendChild(ov);
-        crumbs = ov.querySelector('.bhn-crumbs'); body = ov.querySelector('.bhn-body');
+        ov.querySelector('.bhn-title').innerHTML = ananda('श्रीमद्भागवत');
+        host = ov.querySelector('.bhn-roll'); capEl = ov.querySelector('.bhn-cap'); prevEl = ov.querySelector('.bhn-prev'); goBtn = ov.querySelector('.bhn-go');
+        goBtn.innerHTML = ananda('जाउँ');
+        var s = makeRoller('स्कन्ध', 's', 900), a = makeRoller('अध्याय', 'a', 1150), v = makeRoller('श्लोक', 'v', 1500);
+        rollers = [s, a, v];
+        var sep = function () { var d = document.createElement('div'); d.className = 'bhn-sep'; return d; };
+        host.append(s.el, sep(), a.el, sep(), v.el);
+        var snd = ov.querySelector('.bhn-snd');
+        snd.textContent = sound ? '🔊' : '🔇';
+        snd.addEventListener('click', function () { sound = !sound; snd.textContent = sound ? '🔊' : '🔇'; try { localStorage.setItem('bhnSound', sound ? '1' : '0'); } catch (e) {} if (sound) tick(1300, 1); });
         ov.addEventListener('click', function (e) { if (e.target === ov) closeNav(); });
         ov.querySelector('.bhn-x').addEventListener('click', closeNav);
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !ov.hidden) closeNav(); });
-        ov.querySelector('.bhn-foot').addEventListener('click', function (e) {
-            var b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
-            var act = b.getAttribute('data-act');
-            if (act === 'start') { closeNav(); BH.go(pick.s, pick.a, 0); return; }
-            var nb = BH.neighbour(act === 'next' ? 1 : -1);
-            if (nb) { closeNav(); BH.go(nb[0], nb[1], 0); }
-        });
-        crumbs.addEventListener('click', function (e) { var b = e.target.closest('[data-step]'); if (b) { step = +b.getAttribute('data-step'); renderNav(); } });
-        body.addEventListener('click', function (e) {
-            var c = e.target.closest('[data-v]'); if (!c) return;
-            var v = +c.getAttribute('data-v');
-            if (step === 1) { pick.s = v; pick.a = 0; step = 2; renderNav(); }
-            else if (step === 2) { pick.a = v; step = 3; renderNav(); }
-            else { closeNav(); BH.go(pick.s, pick.a, v); }
+        goBtn.addEventListener('click', function () {
+            var ch = curChapter(), c = chaps()[pick.ai], v = ch && ch.verses[pick.vi];
+            if (!v) return;
+            tick(1300, 1); closeNav(); BH.go(pick.s, c.n, v.n);
         });
     }
     function openNav() {
         if (!BH.cur) return;
         if (!ov) buildNav();
-        pick = { s: BH.cur.s, a: BH.cur.a }; step = 3;
+        var ai = Math.max(0, BH.chapters(BH.cur.s).findIndex(function (c) { return c.n === BH.cur.a; })), vi = Math.max(0, BH.cur.verses.findIndex(function (v) { return v.n === BH.sel; }));
+        pick = { s: BH.cur.s, ai: ai, vi: vi, loading: false };
         ov.hidden = false; document.documentElement.classList.add('bh-lock');
-        renderNav();
+        renderAll();
     }
     function closeNav() { if (ov) { ov.hidden = true; document.documentElement.classList.remove('bh-lock'); } }
-    function cell(v, label, on, sub, has) { return '<button type="button" class="bhn-cell' + (on ? ' on' : '') + (has ? ' has' : '') + '" data-v="' + v + '">' + label + (sub ? '<small>' + sub + '</small>' : '') + '</button>'; }
-    function renderNav() {
-        var cs = pick.s ? BH.skName(pick.s) : 'स्कन्ध', ca = pick.a ? 'अध्यायः ' + dev(pick.a) : 'अध्याय';
-        crumbs.innerHTML = '<button type="button" class="bhn-crumb' + (step === 1 ? ' on' : '') + '" data-step="1">' + esc(cs) + '</button>' +
-            '<button type="button" class="bhn-crumb' + (step === 2 ? ' on' : '') + '" data-step="2"' + (pick.s ? '' : ' disabled') + '>' + esc(ca) + '</button>' +
-            '<button type="button" class="bhn-crumb' + (step === 3 ? ' on' : '') + '" data-step="3"' + (pick.a ? '' : ' disabled') + '>श्लोक</button>';
-        var html = '';
-        if (step === 1) {
-            html = '<p class="bhn-label">स्कन्ध छान्नुहोस्</p><div class="bhn-grid wide">' + SK.map(function (n, i) {
-                return cell(i + 1, esc(n + ' स्कन्धः'), BH.cur.s === i + 1, dev(i + 1) + ' · ' + dev(BH.chapters(i + 1).length) + ' अध्याय');
-            }).join('') + '</div>';
-        } else if (step === 2) {
-            html = '<p class="bhn-label">' + esc(BH.skName(pick.s)) + ' — अध्याय छान्नुहोस्</p><div class="bhn-grid">' +
-                BH.chapters(pick.s).map(function (c) { return cell(c.n, dev(c.n), BH.cur.s === pick.s && BH.cur.a === c.n, dev(c.verses) + ' श्लो.'); }).join('') + '</div>';
-        } else {
-            var key = pick.s + '.' + pick.a;
-            if (!BH.cache[key]) {
-                html = '<p class="bhn-label">लोड हुँदै…</p>';
-                BH.load(pick.s, pick.a).then(function () { if (!ov.hidden && step === 3) renderNav(); }).catch(function () { body.innerHTML = '<p class="bhn-label">अध्याय लोड गर्न सकिएन।</p>'; });
-            } else {
-                var ch = BH.cache[key], here = BH.cur.s === pick.s && BH.cur.a === pick.a;
-                html = '<p class="bhn-label">' + esc(BH.heading(ch)) + ' — श्लोक छान्नुहोस् (' + dev(ch.verses.length) + ')</p><div class="bhn-grid">' +
-                    ch.verses.map(function (v) { return cell(v.n, dev(v.n), here && BH.sel === v.n, '', !!(BH.anvaya(ch, v) || BH.notes(ch, v).length)); }).join('') + '</div>';
-            }
-        }
-        body.innerHTML = html;
-        var on = body.querySelector('.bhn-cell.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'center' });
-        var nb = { prev: BH.neighbour(-1), next: BH.neighbour(1) };
-        ov.querySelector('[data-act=prev]').disabled = !nb.prev;
-        ov.querySelector('[data-act=next]').disabled = !nb.next;
-    }
 
     // नियन्त्रण पट्टीको नयाँ बटन (पृष्ठ लोड भएपछि)
     function wireButton() {
