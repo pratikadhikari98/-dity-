@@ -228,14 +228,15 @@
         '@media(min-width:600px){.bhn-overlay{align-items:center}.bhn-sheet{border-radius:32px}}' +
         '.bhn-grab{width:46px;height:5px;margin:0 auto 12px;border-radius:3px;background:#dcc3b8}' +
         '.bhn-top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px}' +
-        '.bhn-title{font-family:"Ananda Devanagari Round","Noto Serif Devanagari",serif;-webkit-text-stroke:.55px currentColor;font-size:clamp(1.35rem,6vw,1.8rem);line-height:1.3;color:#5c2f26;white-space:nowrap}' +
-        '.bhn-sub{font-family:"Ananda Devanagari Round","Noto Serif Devanagari",serif;-webkit-text-stroke:.25px currentColor;font-size:clamp(.8rem,3.4vw,1rem);line-height:1.4;color:#935447;white-space:nowrap}' +
-        '.bhn-heading{display:flex;align-items:baseline;gap:8px;min-width:0;overflow:hidden}' +
+        '.bhn-title{font-family:"Ananda Devanagari Round","Noto Serif Devanagari",serif;-webkit-text-stroke:.55px currentColor;font-size:clamp(.95rem,5.3vw,1.5rem);line-height:1.3;color:#5c2f26;white-space:nowrap}' +
+        '.bhn-sub{font-family:"Ananda Devanagari Round","Noto Serif Devanagari",serif;-webkit-text-stroke:.55px currentColor;font-size:clamp(.95rem,5.3vw,1.5rem);line-height:1.3;color:#935447;white-space:nowrap}' +
+        '.bhn-heading{display:flex;align-items:baseline;gap:6px;min-width:0;overflow:hidden}' +
         '.bhn-tools{display:flex;gap:8px}' +
         '.bhn-soft{width:40px;height:40px;border-radius:50%;border:0;background:linear-gradient(145deg,#fffaf7,#f1e1d8);color:#5c2f26;font-size:1.05rem;line-height:1;cursor:pointer;padding:0;box-shadow:4px 4px 10px rgba(120,70,50,.22),-3px -3px 8px rgba(255,255,255,.95)}' +
         '.bhn-soft:active{box-shadow:inset 3px 3px 7px rgba(120,70,50,.22),inset -3px -3px 7px rgba(255,255,255,.9)}' +
         '.bhn-labs,.bhn-drums{position:relative;display:grid;grid-template-columns:1fr 1fr 1fr}' +
-        '.bhn-lab{text-align:center;height:38px;line-height:34px;font-family:"Ananda Devanagari Round","Noto Serif Devanagari",serif;-webkit-text-stroke:.5px currentColor;font-size:1.6rem;color:#c8941a;text-shadow:0 1px 0 rgba(255,255,255,.7)}' +
+        '.bhn-lab{text-align:center;height:40px;display:flex;align-items:center;justify-content:center;font-family:"Ananda Devanagari Round","Noto Serif Devanagari",serif;-webkit-text-stroke:.5px currentColor;font-size:1.5rem;color:#ffd93d}' +
+        '.bhn-chip{display:inline-block;height:34px;line-height:34px;padding:0 16px;border-radius:999px;background:linear-gradient(180deg,#7e3c2e,#5c2f26);color:#ffd93d;box-shadow:0 3px 8px rgba(92,47,38,.32),inset 0 1px 0 rgba(255,255,255,.2)}' +
         '.bhn-drums{height:' + (IH * 4) + 'px}' +
         '.bhn-drums:before{content:"";position:absolute;left:0;right:0;top:' + (IH * 1.5) + 'px;height:' + IH + 'px;border-radius:16px;pointer-events:none;border:1px solid rgba(147,84,71,.38);background:linear-gradient(180deg,#fff,rgba(255,255,255,.7));box-shadow:0 4px 12px rgba(120,70,50,.16),inset 0 -2px 0 rgba(201,162,39,.35)}' +
         '.bhn-drum{position:relative;height:' + (IH * 4) + 'px;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;outline:none;perspective:340px;-webkit-overflow-scrolling:touch;' +
@@ -278,7 +279,7 @@
 
     // एउटा चक्र: अङ्कको सूची, औंलाले/पाङ्ग्राले घुमाउँदा बीचमा रोकिने, ३-D मा झुकिने
     function makeDrum(label, kind, pitch, onPick) {
-        var lab = document.createElement('div'); lab.className = 'bhn-lab'; lab.innerHTML = ananda(label);
+        var lab = document.createElement('div'); lab.className = 'bhn-lab'; lab.innerHTML = '<span class="bhn-chip">' + ananda(label) + '</span>';
         var el = document.createElement('div'); el.className = 'bhn-drum'; el.tabIndex = 0;
         el.setAttribute('role', 'listbox'); el.setAttribute('aria-label', label);
         var st = { nums: [], items: [], idx: 0, quiet: true, timer: 0, raf: 0, near: -1 };
