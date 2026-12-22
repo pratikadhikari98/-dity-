@@ -235,16 +235,21 @@
         '.bhn-soft{width:40px;height:40px;border-radius:50%;border:0;background:linear-gradient(145deg,#fffaf7,#f1e1d8);color:#5c2f26;font-size:1.05rem;line-height:1;cursor:pointer;padding:0;box-shadow:4px 4px 10px rgba(120,70,50,.22),-3px -3px 8px rgba(255,255,255,.95)}' +
         '.bhn-soft:active{box-shadow:inset 3px 3px 7px rgba(120,70,50,.22),inset -3px -3px 7px rgba(255,255,255,.9)}' +
         '.bhn-labs,.bhn-drums{position:relative;display:grid;grid-template-columns:1fr 1fr 1fr}' +
-        '.bhn-lab{text-align:center;height:40px;display:flex;align-items:center;justify-content:center;font-family:"Ananda Devanagari Round","Noto Serif Devanagari",serif;-webkit-text-stroke:.5px currentColor;font-size:1.5rem;color:#ffd93d}' +
+        '.bhn-lab{text-align:center;height:38px;display:flex;align-items:center;justify-content:center;font-family:"Ananda Devanagari Round","Noto Serif Devanagari",serif;-webkit-text-stroke:.5px currentColor;font-size:1.5rem;color:#ffd93d}' +
         '.bhn-chip{display:inline-block;height:34px;line-height:34px;padding:0 16px;border-radius:12px;background:linear-gradient(180deg,#7e3c2e,#5c2f26);color:#ffd93d;box-shadow:0 3px 8px rgba(92,47,38,.32),inset 0 1px 0 rgba(255,255,255,.2)}' +
-        '.bhn-drums{height:' + (IH * 4) + 'px}' +
-        '.bhn-drums:before{content:"";position:absolute;left:0;right:0;top:' + (IH * 1.5) + 'px;height:' + IH + 'px;border-radius:16px;pointer-events:none;border:1px solid rgba(147,84,71,.38);background:linear-gradient(180deg,#fff,rgba(255,255,255,.7));box-shadow:0 4px 12px rgba(120,70,50,.16),inset 0 -2px 0 rgba(201,162,39,.35)}' +
-        '.bhn-drum{position:relative;height:' + (IH * 4) + 'px;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;outline:none;perspective:340px;-webkit-overflow-scrolling:touch;' +
-            '-webkit-mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent);mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent)}.bhn-drum::-webkit-scrollbar{display:none}' +
+        '.bhn-drums{height:' + (IH * 3) + 'px;margin-top:-2px}' +
+        // चुनिने ठाउँ: बाकस होइन — माथि-तल सुनौलो दोहोरो रेखा (दुवै छेउतिर मधुरिँदै), बीचमा हल्का केसरी आभा र दुवै छेउमा ◆ बुट्टा
+        '.bhn-drums:before{content:"";position:absolute;left:0;right:0;top:' + IH + 'px;height:' + IH + 'px;pointer-events:none;' +
+            'background:linear-gradient(90deg,rgba(201,150,40,0),rgba(201,150,40,.13) 16%,rgba(201,150,40,.13) 84%,rgba(201,150,40,0));' +
+            'border-top:2px solid transparent;border-bottom:2px solid transparent;border-image:linear-gradient(90deg,rgba(184,137,58,0),#b8893a 14%,#b8893a 86%,rgba(184,137,58,0)) 1}' +
+        '.bhn-drums:after{content:"";position:absolute;left:8%;right:8%;top:' + (IH + 5) + 'px;height:1px;pointer-events:none;background:linear-gradient(90deg,rgba(184,137,58,0),rgba(184,137,58,.55),rgba(184,137,58,0))}' +
+        '.bhn-orn{position:absolute;top:' + (IH * 1.5) + 'px;width:12px;height:12px;margin-top:-6px;background:#b8893a;transform:rotate(45deg) scale(.7);border-radius:2px;pointer-events:none;box-shadow:0 0 0 2px rgba(255,255,255,.7)}.bhn-orn.l{left:4px}.bhn-orn.r{right:4px}' +
+        '.bhn-drum{position:relative;height:' + (IH * 3) + 'px;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;outline:none;perspective:340px;-webkit-overflow-scrolling:touch;' +
+            '-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}.bhn-drum::-webkit-scrollbar{display:none}' +
         '.bhn-drum:focus-visible{box-shadow:inset 0 0 0 2px rgba(147,84,71,.55);border-radius:14px}' +
-        '.bhn-pad{height:' + (IH * 1.5) + 'px;pointer-events:none}' +
+        '.bhn-pad{height:' + IH + 'px;pointer-events:none}' +
         '.bhn-item{height:' + IH + 'px;display:flex;align-items:center;justify-content:center;scroll-snap-align:center;scroll-snap-stop:always;cursor:pointer;color:#8a5648;font-family:"Ananda Devanagari Round","Noto Serif Devanagari",serif;-webkit-text-stroke:.55px currentColor;font-size:2.35rem;line-height:1;will-change:transform,opacity;transform-origin:center}' +
-        '.bhn-item.sel{color:#4a1f17}' +
+        '.bhn-item.sel{color:#3a150f;text-shadow:0 1px 0 rgba(255,255,255,.85)}' +
         '.bhn-sepv{position:absolute;top:' + (IH * 0.4) + 'px;bottom:' + (IH * 0.4) + 'px;width:1px;background:linear-gradient(transparent,rgba(147,84,71,.26),transparent);pointer-events:none}' +
         '.bhn-in{width:84%;max-width:84px;text-align:center;font:inherit;font-size:1.8rem;font-weight:700;color:#5c2f26;background:#fff;border:2px solid #935447;border-radius:12px;padding:3px 2px;outline:none}' +
         '.bhn-prev{position:relative;margin:12px 0 2px;padding:10px 12px;border-radius:16px;min-height:5.2em;max-height:8.6em;overflow:hidden;text-align:center;color:#5c2f26;font-size:.97rem;line-height:1.6;' +
@@ -399,6 +404,7 @@
             labs.appendChild(drums[k].lab); dr.appendChild(drums[k].el);
             if (n) { var sp = document.createElement('div'); sp.className = 'bhn-sepv'; sp.style.left = (n * 100 / 3) + '%'; dr.appendChild(sp); }
         });
+        ['l', 'r'].forEach(function (c) { var o = document.createElement('i'); o.className = 'bhn-orn ' + c; dr.appendChild(o); });
         var snd = ov.querySelector('.bhn-snd');
         snd.textContent = sound ? '🔊' : '🔇';
         snd.addEventListener('click', function () { sound = !sound; snd.textContent = sound ? '🔊' : '🔇'; try { localStorage.setItem('bhnSound', sound ? '1' : '0'); } catch (e) {} if (sound) { lastTick = 0; tick(1300, 1); } });
