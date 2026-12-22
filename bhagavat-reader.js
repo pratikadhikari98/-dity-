@@ -228,14 +228,14 @@
         '@media(min-width:600px){.bhn-overlay{align-items:center}.bhn-sheet{border-radius:32px}}' +
         '.bhn-grab{width:46px;height:5px;margin:0 auto 12px;border-radius:3px;background:#dcc3b8}' +
         '.bhn-top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px}' +
-        '.bhn-title{font-family:"Ananda Devanagari Round","Noto Serif Devanagari",serif;-webkit-text-stroke:.55px currentColor;font-size:1.9rem;line-height:1.3;color:#5c2f26}' +
-        '.bhn-sub{margin-top:2px;font-family:"Ananda Devanagari Round","Noto Serif Devanagari",serif;-webkit-text-stroke:.3px currentColor;font-size:1.1rem;line-height:1.4;color:#935447}' +
-        '.bhn-heading{min-width:0}' +
+        '.bhn-title{font-family:"Ananda Devanagari Round","Noto Serif Devanagari",serif;-webkit-text-stroke:.55px currentColor;font-size:clamp(1.35rem,6vw,1.8rem);line-height:1.3;color:#5c2f26;white-space:nowrap}' +
+        '.bhn-sub{font-family:"Ananda Devanagari Round","Noto Serif Devanagari",serif;-webkit-text-stroke:.25px currentColor;font-size:clamp(.8rem,3.4vw,1rem);line-height:1.4;color:#935447;white-space:nowrap}' +
+        '.bhn-heading{display:flex;align-items:baseline;gap:8px;min-width:0;overflow:hidden}' +
         '.bhn-tools{display:flex;gap:8px}' +
         '.bhn-soft{width:40px;height:40px;border-radius:50%;border:0;background:linear-gradient(145deg,#fffaf7,#f1e1d8);color:#5c2f26;font-size:1.05rem;line-height:1;cursor:pointer;padding:0;box-shadow:4px 4px 10px rgba(120,70,50,.22),-3px -3px 8px rgba(255,255,255,.95)}' +
         '.bhn-soft:active{box-shadow:inset 3px 3px 7px rgba(120,70,50,.22),inset -3px -3px 7px rgba(255,255,255,.9)}' +
         '.bhn-labs,.bhn-drums{position:relative;display:grid;grid-template-columns:1fr 1fr 1fr}' +
-        '.bhn-lab{text-align:center;height:38px;line-height:34px;font-family:"Ananda Devanagari Round","Noto Serif Devanagari",serif;-webkit-text-stroke:.5px currentColor;font-size:1.6rem;color:#935447}' +
+        '.bhn-lab{text-align:center;height:38px;line-height:34px;font-family:"Ananda Devanagari Round","Noto Serif Devanagari",serif;-webkit-text-stroke:.5px currentColor;font-size:1.6rem;color:#c8941a;text-shadow:0 1px 0 rgba(255,255,255,.7)}' +
         '.bhn-drums{height:' + (IH * 4) + 'px}' +
         '.bhn-drums:before{content:"";position:absolute;left:0;right:0;top:' + (IH * 1.5) + 'px;height:' + IH + 'px;border-radius:16px;pointer-events:none;border:1px solid rgba(147,84,71,.38);background:linear-gradient(180deg,#fff,rgba(255,255,255,.7));box-shadow:0 4px 12px rgba(120,70,50,.16),inset 0 -2px 0 rgba(201,162,39,.35)}' +
         '.bhn-drum{position:relative;height:' + (IH * 4) + 'px;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;outline:none;perspective:340px;-webkit-overflow-scrolling:touch;' +
