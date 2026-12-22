@@ -228,13 +228,14 @@
         '@media(min-width:600px){.bhn-overlay{align-items:center}.bhn-sheet{border-radius:32px}}' +
         '.bhn-grab{width:46px;height:5px;margin:0 auto 12px;border-radius:3px;background:#dcc3b8}' +
         '.bhn-top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px}' +
-        '.bhn-title{font-family:"Ananda Devanagari Round","Noto Serif Devanagari",serif;-webkit-text-stroke:.55px currentColor;font-size:1.75rem;line-height:1.35;color:#5c2f26}' +
+        '.bhn-title{font-family:"Ananda Devanagari Round","Noto Serif Devanagari",serif;-webkit-text-stroke:.55px currentColor;font-size:1.9rem;line-height:1.3;color:#5c2f26}' +
+        '.bhn-sub{margin-top:2px;font-family:"Ananda Devanagari Round","Noto Serif Devanagari",serif;-webkit-text-stroke:.3px currentColor;font-size:1.1rem;line-height:1.4;color:#935447}' +
+        '.bhn-heading{min-width:0}' +
         '.bhn-tools{display:flex;gap:8px}' +
         '.bhn-soft{width:40px;height:40px;border-radius:50%;border:0;background:linear-gradient(145deg,#fffaf7,#f1e1d8);color:#5c2f26;font-size:1.05rem;line-height:1;cursor:pointer;padding:0;box-shadow:4px 4px 10px rgba(120,70,50,.22),-3px -3px 8px rgba(255,255,255,.95)}' +
         '.bhn-soft:active{box-shadow:inset 3px 3px 7px rgba(120,70,50,.22),inset -3px -3px 7px rgba(255,255,255,.9)}' +
-        '.bhn-cap{position:relative;margin:2px 0 4px;color:#7a5a52;font-size:1rem;line-height:1.5;min-height:1.5em}' +
         '.bhn-labs,.bhn-drums{position:relative;display:grid;grid-template-columns:1fr 1fr 1fr}' +
-        '.bhn-lab{text-align:center;height:26px;font-family:"Ananda Devanagari Round","Noto Serif Devanagari",serif;-webkit-text-stroke:.35px currentColor;font-size:1.05rem;color:#935447}' +
+        '.bhn-lab{text-align:center;height:38px;line-height:34px;font-family:"Ananda Devanagari Round","Noto Serif Devanagari",serif;-webkit-text-stroke:.5px currentColor;font-size:1.6rem;color:#935447}' +
         '.bhn-drums{height:' + (IH * 4) + 'px}' +
         '.bhn-drums:before{content:"";position:absolute;left:0;right:0;top:' + (IH * 1.5) + 'px;height:' + IH + 'px;border-radius:16px;pointer-events:none;border:1px solid rgba(147,84,71,.38);background:linear-gradient(180deg,#fff,rgba(255,255,255,.7));box-shadow:0 4px 12px rgba(120,70,50,.16),inset 0 -2px 0 rgba(201,162,39,.35)}' +
         '.bhn-drum{position:relative;height:' + (IH * 4) + 'px;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;outline:none;perspective:340px;-webkit-overflow-scrolling:touch;' +
@@ -253,7 +254,7 @@
             'background:linear-gradient(180deg,#86402f,#5c2f26);box-shadow:0 8px 20px rgba(92,47,38,.38),inset 0 1px 0 rgba(255,255,255,.25)}.bhn-go:active{transform:translateY(1px);box-shadow:0 3px 8px rgba(92,47,38,.35)}.bhn-go:disabled{opacity:.45;cursor:default}';
     document.head.appendChild(nav);
 
-    var ov, capEl, prevEl, goBtn, drums = {}, pick = null, ac = null, sound = true;
+    var ov, prevEl, goBtn, drums = {}, pick = null, ac = null, sound = true;
     try { sound = localStorage.getItem('bhnSound') !== '0'; } catch (e) {}
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     function ananda(t) { return window.toPreeti ? window.toPreeti(String(t)) : esc(t); }
@@ -356,8 +357,6 @@
         var lines = String(v.text).split('\n'), sf = suffixes(lines.length);
         var html = lines.map(function (l, i) { return esc(l) + (sf[i] === '॥' ? '॥ ' + dev(v.n) + '॥' : sf[i]); }).join('<br>');
         prevEl.innerHTML = (v.speaker ? '<small>' + esc(v.speaker) + '।</small>' : '') + html;
-        var c = chaps()[pick.ai];
-        capEl.textContent = BH.skName(pick.s) + ' · ' + BH.heading(ch).replace(/^.*?· ?/, '') + ' · श्लोक ' + dev(v.n);
     }
     function fillVerses(keep) {
         var ch = chapterNow();
@@ -379,12 +378,15 @@
         ov = document.createElement('div'); ov.className = 'bhn-overlay'; ov.hidden = true;
         ov.innerHTML = '<div class="bhn-sheet" role="dialog" aria-modal="true" aria-label="स्कन्ध, अध्याय र श्लोक छान्नुहोस्" lang="hi">' +
             '<div class="bhn-grab"></div>' +
-            '<div class="bhn-top"><div class="bhn-title"></div><div class="bhn-tools"><button type="button" class="bhn-soft bhn-snd" aria-label="आवाज" title="आवाज खोल्ने / बन्द गर्ने"></button><button type="button" class="bhn-soft bhn-x" aria-label="बन्द गर्नुहोस्">✕</button></div></div>' +
-            '<div class="bhn-cap"></div><div class="bhn-labs"></div><div class="bhn-drums"></div><div class="bhn-prev"></div>' +
+            '<div class="bhn-top"><div class="bhn-heading"><div class="bhn-title"></div><div class="bhn-sub"></div></div><div class="bhn-tools"><button type="button" class="bhn-soft bhn-snd" aria-label="आवाज" title="आवाज खोल्ने / बन्द गर्ने"></button><button type="button" class="bhn-soft bhn-x" aria-label="बन्द गर्नुहोस्">✕</button></div></div>' +
+            '<div class="bhn-labs"></div><div class="bhn-drums"></div><div class="bhn-prev"></div>' +
             '<div class="bhn-actions"><button type="button" class="bhn-go"></button></div></div>';
         document.body.appendChild(ov);
-        ov.querySelector('.bhn-title').innerHTML = ananda('श्रीमद्भागवत');
-        capEl = ov.querySelector('.bhn-cap'); prevEl = ov.querySelector('.bhn-prev'); goBtn = ov.querySelector('.bhn-go');
+        // शीर्षक र उपशीर्षक: किताबको कभरकै पाठ (data/bhagavat.json को coverLines / coverSub)
+        var m = BH.meta || {}, full = (m.coverLines && m.coverLines.length ? m.coverLines.join('') : 'श्रीमद्भागवतमहापुराणम्');
+        ov.querySelector('.bhn-title').innerHTML = ananda(full);
+        ov.querySelector('.bhn-sub').innerHTML = ananda(m.coverSub || 'अनेकव्याख्यासमलङ्कृतम्');
+        prevEl = ov.querySelector('.bhn-prev'); goBtn = ov.querySelector('.bhn-go');
         goBtn.innerHTML = ananda('जाउँ');
         drums.s = makeDrum('स्कन्ध', 's', 900, function (i) {
             pick.s = i + 1; pick.ai = 0; pick.vi = 0; drums.a.fill(chaps().map(function (c) { return c.n; }), 0); ensureChapter(false);
