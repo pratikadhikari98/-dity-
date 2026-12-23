@@ -245,7 +245,7 @@
         '.bhn-item{height:' + IH + 'px;display:flex;align-items:center;justify-content:center;scroll-snap-align:center;scroll-snap-stop:always;cursor:pointer;color:#8a5648;font-family:"Ananda Devanagari Round","Noto Serif Devanagari",serif;-webkit-text-stroke:.55px currentColor;font-size:2.35rem;line-height:1;will-change:transform,opacity;transform-origin:center}' +
         '.bhn-item.sel{color:#2b0f0a;-webkit-text-stroke:1.1px currentColor}' +
         '.bhn-sepv{position:absolute;top:' + (IH * 0.4) + 'px;bottom:' + (IH * 0.4) + 'px;width:1px;background:linear-gradient(transparent,rgba(147,84,71,.26),transparent);pointer-events:none}' +
-        '.bhn-in{width:84%;max-width:84px;text-align:center;font:inherit;font-size:1.8rem;font-weight:700;color:#5c2f26;background:#fff;border:2px solid #935447;border-radius:12px;padding:3px 2px;outline:none}' +
+        '.bhn-in{width:84%;max-width:84px;text-align:center;font-family:"Ananda Devanagari Round","Noto Serif Devanagari",serif;font-weight:normal;-webkit-text-stroke:.55px currentColor;font-size:2.1rem;line-height:1.1;color:#2b0f0a;background:#fff;border:2px solid #935447;border-radius:12px;padding:2px 2px;outline:none}.bhn-in::placeholder{color:#c9aea4;opacity:1}' +
         '.bhn-prev{position:relative;margin:12px 0 2px;padding:10px 12px;border-radius:16px;min-height:5.2em;max-height:8.6em;overflow:hidden;text-align:center;color:#5c2f26;font-size:.97rem;line-height:1.6;' +
             'background:#fff;border:1px solid rgba(147,84,71,.38);box-shadow:inset 0 0 0 3px rgba(147,84,71,.06),0 4px 12px rgba(120,70,50,.14)}' +
         '.bhn-prev small{display:block;color:#935447;font-weight:600;font-size:.84em}.bhn-prev .bhn-ph{color:#935447;opacity:.7}' +
@@ -319,12 +319,25 @@
         // बीचको अङ्क थिचेर सिधै नम्बर टाइप गर्ने
         function edit(it, i) {
             if (el.querySelector('.bhn-in')) return;
-            var inp = document.createElement('input'); inp.type = 'text'; inp.inputMode = 'numeric'; inp.className = 'bhn-in'; inp.lang = 'hi'; inp.placeholder = dev(st.nums[i]);
+            var inp = document.createElement('input'); inp.type = 'text'; inp.inputMode = 'numeric'; inp.className = 'bhn-in'; inp.lang = 'hi';
+            // आनन्द फन्टमा अङ्क "१२३" का लागि अलग कुञ्जी-चिह्न (!@#) चल्छ — चक्रमा जस्तै बाकसमा पनि त्यही रूपान्तरण देखाउने।
+            // असली अङ्क digits मा राख्छौँ; नेपाली (१२३), अङ्ग्रेजी (123) वा चिह्न (!@#) जे टाइप गरे पनि ठीक पढिन्छ।
+            var digits = '', KEYS = '!@#$%^&*()';
+            function show() { inp.value = digits ? ananda(dev(digits)) : ''; }
+            inp.placeholder = ananda(dev(st.nums[i]));
             var keep = it.innerHTML; it.innerHTML = ''; it.appendChild(inp); inp.focus();
+            inp.addEventListener('input', function () {
+                var d = '';
+                Array.prototype.forEach.call(inp.value, function (ch) {
+                    var k = KEYS.indexOf(ch), dv = '०१२३४५६७८९'.indexOf(ch);
+                    if (/[0-9]/.test(ch)) d += ch; else if (dv >= 0) d += dv; else if (k >= 0) d += (k + 1) % 10;
+                });
+                digits = d.slice(0, 3); show();
+            });
             var done = false;
             function end(commit) {
                 if (done) return; done = true;
-                var n = commit && inp.value.trim() ? toNum(inp.value) : null, hit = n == null ? -2 : st.nums.indexOf(n);
+                var n = commit && digits ? +digits : null, hit = n == null ? -2 : st.nums.indexOf(n);
                 it.innerHTML = keep;
                 if (hit >= 0 && hit !== st.idx) { st.quiet = false; jump(hit, true); }
                 else if (hit === -1 && it.animate) it.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 260 });
