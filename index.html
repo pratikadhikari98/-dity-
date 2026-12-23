@@ -270,21 +270,8 @@
   .menu-sep { height: 1px; background: #f0ddd3; margin: 4px 0 8px; }
 </style>
 <script>(function(){var m=/view=(showcase|news|book|poems|about)/.exec(location.hash||"");document.documentElement.setAttribute("data-vs",m?((m[1]==="showcase"||m[1]==="news")?"home":m[1]):"home");})();</script>
-<script>
-/* App (PWA) खुल्दा: सिस्टमको स्थिर स्प्लाश पछि सोही आइकन चल्ने स्प्लाश। एउटै session मा एक पटक; ?splash=1 ले जहिल्यै देखाउँछ */
-(function(){try{var q=/[?&]splash=1/.test(location.search),st=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
-if(q||(st&&!sessionStorage.getItem('splashShown'))){document.documentElement.classList.add('splash-on');sessionStorage.setItem('splashShown','1');}}catch(e){}})();
-</script>
-<style>
-#appSplash{display:none}
-.splash-on #appSplash{display:flex;position:fixed;inset:0;z-index:2147483000;background:#fff;align-items:center;justify-content:center;transition:opacity .45s ease}
-.splash-on #appSplash.out{opacity:0;pointer-events:none}
-#appSplash .aditya-access-icon{width:150px;height:150px;cursor:default}
-#appSplash .aditya-access-icon svg{width:150px;height:150px}
-</style>
 </head>
 <body>
-<div id="appSplash" aria-hidden="true"><div class="aditya-access-icon" id="splashIcon"></div></div>
 
 <!-- HEADER -->
 <header id="siteHeader">
@@ -2186,19 +2173,5 @@ if ('serviceWorker' in navigator) {
 })();
 </script>
 <script src="bhagavat-panel.js?v=20261220t"></script>
-<script>
-// स्प्लाश: हेडरको आइकन क्लोन गरी एनिमेसन चलाउने, पेज तयार भएपछि फिका गर्ने
-(function(){
-  var sp = document.getElementById('appSplash'); if (!sp) return;
-  if (!document.documentElement.classList.contains('splash-on')) { sp.remove(); return; }
-  var src = document.querySelector('#adityaAccessIcon svg'), box = document.getElementById('splashIcon');
-  if (src && box) { box.appendChild(src.cloneNode(true)); requestAnimationFrame(function(){ box.classList.add('play'); }); }
-  var t0 = Date.now(), gone = false;
-  function done() { if (gone) return; gone = true; sp.classList.add('out'); setTimeout(function(){ sp.remove(); }, 500); }
-  function after() { setTimeout(done, Math.max(0, 1700 - (Date.now() - t0))); }   // एनिमेसन पुरा हुने समय
-  if (document.readyState === 'complete') after(); else window.addEventListener('load', after);
-  setTimeout(done, 3200);
-})();
-</script>
 </body>
 </html>
