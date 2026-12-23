@@ -4,23 +4,29 @@
   "description": "प्रतीक अधिकारीको व्यक्तिगत पोर्टफोलियो",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#eaf5fb",
+  "background_color": "#ffffff",
   "theme_color": "#5c2f26",
   "lang": "ne",
   "dir": "ltr",
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "/favicon-192x192.png?v=20261216",
+      "src": "/favicon-192x192.png?v=20261223",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icon-512.png?v=20261216",
+      "src": "/icon-512.png?v=20261223",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png?v=20261223",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
   "categories": [
