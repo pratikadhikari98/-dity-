@@ -13,13 +13,16 @@
         var d = new DOMParser().parseFromString(String(h || '').replace(/<br\s*\/?>|<\/(p|div)>/gi, '$&\n'), 'text/html');
         return d.body.textContent.replace(/\n\s*\n/g, '\n').trim();
     }
+    var font = el('link'); font.rel = 'stylesheet'; font.href = 'https://fonts.googleapis.com/css2?family=Eczar:wght@400..800&display=swap';
+    document.head.appendChild(font);
     var css = el('style'); css.textContent = '.bh-body{white-space:pre-line;line-height:1.9;margin-top:8px;overflow-wrap:anywhere}.bh-body b{color:#8b0000}.bh-body small{display:block;margin-top:8px;opacity:.7}';
+    css.textContent += '.bh-panel .bh-an-row{padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid #f0ddd3}.bh-panel .bh-title-row h3,.bh-panel .bh-an-title h3,.bh-panel .bh-an-num{font-family:Eczar,"Noto Serif Devanagari",serif!important;font-size:1.1rem;font-weight:700;color:#5c2f26;margin:0}.bh-an-body,.bh-an-body *{font-family:Eczar,"Noto Serif Devanagari",serif!important}.bh-pad{margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #f0ddd3}';
     document.head.appendChild(css);
 
     var ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>';
 
     // श्रीधरी कार्डकै जस्तो बटन र सूची। load() ले [[नाम, function -> पाठ वा [[पद, अर्थ]]]] दिन्छ
-    function picker(card, body, load, first) {
+    function picker(card, body, load, first, onShow) {
         var btn = el('button', 'bh-more'), menu = null, options = null, current = first ? 0 : -1, run = 0;
         btn.type = 'button'; btn.innerHTML = ICON; btn.title = 'छान्नुहोस्';
         btn.setAttribute('aria-label', 'सामग्री छान्नुहोस्'); btn.setAttribute('aria-haspopup', 'listbox'); btn.setAttribute('aria-expanded', 'false');
@@ -37,8 +40,12 @@
             ready().then(function (o) { return o[i][1](); }).then(function (x) {
                 if (mine !== run) return;
                 body.textContent = '';
-                if (i > 0 || !first) body.appendChild(el('b', '', options[i][0] + '\n'));
-                if (Array.isArray(x) && x.length) x.forEach(function (w) { var l = el('div'); l.append(el('b', '', w[0]), ' — ' + w[1]); body.appendChild(l); });
+                if (onShow) onShow(options[i][0]);
+                else if (i > 0 || !first) body.appendChild(el('b', '', options[i][0] + '\n'));
+                if (Array.isArray(x) && x.length) x.forEach(function (w) { var l = el('div'); l.appendChild(el('b', '', w[0]));
+                    if (w.length > 2) { l.className = 'bh-pad'; ['संस्कृत', 'English', 'नेपाली'].forEach(function (k, j) { if (w[j + 1]) l.appendChild(el('div', '', k + ': ' + w[j + 1])); }); }
+                    else l.append(' — ' + w[1]);
+                    body.appendChild(l); });
                 else body.append((x && x.length) ? x : 'यो सामग्री उपलब्ध छैन।');
                 if (i > 0 || !first) body.appendChild(el('small', '', CREDIT + '; भक्तिवेदान्त भाष्य © BBT'));
             }).catch(function () { if (mine === run) body.textContent = 'सामग्री ल्याउन सकिएन।'; });
@@ -102,7 +109,11 @@
             return english().then(function (o) {
                 return [own].concat(o.map(function (x) { return [x[0], function () { return plain(x[1]); }]; }));
             }).catch(function () { return [own]; });
-        }, true));
+        }, true, function (name) {
+            var h = head.querySelector('h3'), who = name === 'नेपाली श्लोकार्थ' ? '' : name.replace('अनुवाद: ', '');
+            h.textContent = who ? 'श्लोकार्थ  ' + who : 'श्लोकार्थ';
+            h.style.whiteSpace = 'pre-wrap';
+        }));
         // विश्लेषकको data नआए पनि नेपाली अर्थ देखियोस्
         m.append(head, nep);
         panel.insertBefore(m, panel.firstChild);
@@ -110,16 +121,26 @@
         // २. अन्वयको बक्समा पदार्थ, सन्धि, समास
         var an = panel.querySelector('.bh-an-row');
         if (an) {
-            var card = an.parentNode, body = el('div', 'bh-body bh-x');
+            var card = an.parentNode, body = el('div', 'bh-body bh-x bh-an-body');
             Array.prototype.forEach.call(card.children, function (c) { if (c !== an) c.style.display = 'none'; });
+            var title = an.querySelector('.bh-an-title'), num = an.querySelector('.bh-an-num');
+            if (title) { title.textContent = ''; title.appendChild(el('h3', '', 'अन्वयः')); }
+            if (num) {
+                var r = BH.anvaya(BH.cur, BH.verse(n));
+                num.textContent = r && r.to > r.from ? BH.dev(r.from) + '-' + BH.dev(r.to) : BH.dev(n);
+            }
             var ab = picker(card, body, function () {
                 return Promise.resolve([
-                    ['अन्वय', function () { var v = BH.anvaya(BH.cur, BH.verse(n)); return v ? plain(v.text) : full().then(function (d) { return plain(d.proseOrder['3']); }); }],
-                    ['पदार्थ (नेपाली)', function () { return mine().then(function (d) { return d.words || []; }); }],
-                    ['सन्धि', function () { return full().then(function (d) { return (d.grammar.sandhi || []).map(function (g) { return [g.joined, g.first + ' + ' + g.second + (g.rule ? ' (' + g.rule + ')' : '')]; }); }); }],
-                    ['समास', function () { return full().then(function (d) { return (d.grammar.samasa || []).map(function (g) { return [g.word, (g.vigraha || '') + (g.kind ? ' (' + g.kind + ')' : '')]; }); }); }]
+                    ['अन्वयः', function () { var v = BH.anvaya(BH.cur, BH.verse(n)); return v ? plain(v.text) : full().then(function (d) { return plain(d.proseOrder['3']); }); }],
+                    ['पदार्थः', function () { return mine().then(function (d) { return d.words || []; }); }],
+                    ['सन्धिः', function () { return full().then(function (d) { return (d.grammar.sandhi || []).map(function (g) { return [g.joined, g.first + ' + ' + g.second + (g.rule ? ' (' + g.rule + ')' : '')]; }); }); }],
+                    ['समासः', function () { return full().then(function (d) { return (d.grammar.samasa || []).map(function (g) { return [g.word, (g.vigraha || '') + (g.kind ? ' (' + g.kind + ')' : '')]; }); }); }]
                 ]);
-            }, true);
+            }, true, function (name) {
+                // शीर्षकमा छानिएको नाम नै देखाउने (श्लोकार्थ जस्तै)
+                var t = an.querySelector('.bh-an-title h3');
+                if (t) t.textContent = name;
+            });
             ab.classList.add('bh-x');
             an.insertBefore(ab, an.lastElementChild);
             card.appendChild(body);
