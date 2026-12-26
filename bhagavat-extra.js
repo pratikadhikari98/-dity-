@@ -13,25 +13,58 @@
         var d = new DOMParser().parseFromString(String(h || '').replace(/<br\s*\/?>|<\/(p|div)>/gi, '$&\n'), 'text/html');
         return d.body.textContent.replace(/\n\s*\n/g, '\n').trim();
     }
-    var css = el('style'); css.textContent = '.bh-x select{font:inherit;max-width:100%;padding:6px 10px;border-radius:999px;border:1px solid #c9ab8a;background:#fffaf2;color:#5c2f26}.bh-x .bh-body{white-space:pre-line;line-height:1.9;margin-top:8px;overflow-wrap:anywhere}.bh-x b{color:#8b0000}.bh-x small{display:block;margin-top:8px;opacity:.7}';
+    var css = el('style'); css.textContent = '.bh-body{white-space:pre-line;line-height:1.9;margin-top:8px;overflow-wrap:anywhere}.bh-body b{color:#8b0000}.bh-body small{display:block;margin-top:8px;opacity:.7}';
     document.head.appendChild(css);
 
-    // options: [[नाम, function -> पाठ वा [[पद, अर्थ]]]]
-    function chooser(box, options) {
-        var sel = el('select'), body = el('div', 'bh-body');
-        sel.setAttribute('aria-label', 'सामग्री छान्नुहोस्');
-        options.forEach(function (o, i) { var p = el('option', '', o[0]); p.value = i; sel.appendChild(p); });
-        function show() {
-            var i = sel.value; body.textContent = 'लोड हुँदैछ…';
-            Promise.resolve().then(options[i][1]).then(function (x) {
-                if (sel.value !== i) return;
-                body.textContent = '';
-                if (Array.isArray(x) && x.length) x.forEach(function (w) { var l = el('div'); l.append(el('b', '', w[0]), ' — ' + w[1]); body.appendChild(l); });
-                else body.textContent = (x && x.length) ? x : 'यो सामग्री उपलब्ध छैन।';
-            }).catch(function () { if (sel.value === i) body.textContent = 'सामग्री ल्याउन सकिएन।'; });
+    var ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>';
+
+    // श्रीधरी कार्डकै जस्तो बटन र सूची। load() ले [[नाम, function -> पाठ वा [[पद, अर्थ]]]] दिन्छ
+    function picker(card, body, load, first) {
+        var btn = el('button', 'bh-more'), menu = null, options = null, current = first ? 0 : -1, run = 0;
+        btn.type = 'button'; btn.innerHTML = ICON; btn.title = 'छान्नुहोस्';
+        btn.setAttribute('aria-label', 'सामग्री छान्नुहोस्'); btn.setAttribute('aria-haspopup', 'listbox'); btn.setAttribute('aria-expanded', 'false');
+        card.style.position = 'relative';
+        function ready() {
+            return options ? Promise.resolve(options) : load().then(function (o) { options = o; return o; });
         }
-        sel.addEventListener('change', show);
-        box.append(sel, body); show();
+        function close() {
+            if (!menu) return;
+            menu.remove(); menu = null; btn.setAttribute('aria-expanded', 'false');
+            document.removeEventListener('click', close);
+        }
+        function show(i) {
+            var mine = ++run; current = i; body.textContent = 'लोड हुँदैछ…';
+            ready().then(function (o) { return o[i][1](); }).then(function (x) {
+                if (mine !== run) return;
+                body.textContent = '';
+                if (i > 0 || !first) body.appendChild(el('b', '', options[i][0] + '\n'));
+                if (Array.isArray(x) && x.length) x.forEach(function (w) { var l = el('div'); l.append(el('b', '', w[0]), ' — ' + w[1]); body.appendChild(l); });
+                else body.append((x && x.length) ? x : 'यो सामग्री उपलब्ध छैन।');
+                if (i > 0 || !first) body.appendChild(el('small', '', CREDIT + '; भक्तिवेदान्त भाष्य © BBT'));
+            }).catch(function () { if (mine === run) body.textContent = 'सामग्री ल्याउन सकिएन।'; });
+        }
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            if (menu) { close(); return; }
+            btn.disabled = true;
+            ready().then(function (o) {
+                btn.disabled = false;
+                menu = el('div', 'bh-menu'); menu.setAttribute('role', 'listbox');
+                o.forEach(function (x, i) {
+                    var it = el('button', 'bh-menu-it' + (i === current ? ' on' : ''), (i === current ? '✓ ' : '') + x[0]);
+                    it.type = 'button'; it.setAttribute('role', 'option');
+                    it.addEventListener('click', function (ev) { ev.stopPropagation(); close(); show(i); });
+                    menu.appendChild(it);
+                });
+                card.appendChild(menu); btn.setAttribute('aria-expanded', 'true');
+                setTimeout(function () { document.addEventListener('click', close); }, 0);
+            }).catch(function () { btn.disabled = false; body.textContent = 'सामग्री ल्याउन सकिएन।'; });
+        });
+        if (first) show(0);
+        return btn;
+    }
+    function titleRow(title) {
+        var row = el('div', 'bh-title-row'); row.appendChild(el('h3', '', title)); return row;
     }
 
     function extend() {
@@ -63,47 +96,44 @@
         }
 
         // १. नेपाली अर्थ + अंग्रेजी
-        var m = el('div', 'bh-card bh-x'); m.appendChild(el('h3', '', 'श्लोकार्थ'));
-        var nep = el('div', 'bh-body'), more = el('div'), btn = el('button', 'bh-more', 'English');
-        btn.type = 'button'; btn.style.width = 'auto'; btn.style.padding = '4px 16px';
-        mine().then(function (d) { nep.textContent = d.artha || 'नेपाली अर्थ अहिलेसम्म थपिएको छैन।'; });
-        btn.addEventListener('click', function () {
-            btn.disabled = true;
-            english().then(function (o) {
-                chooser(more, o.map(function (x) { return [x[0], function () { return plain(x[1]); }]; }));
-                more.appendChild(el('small', '', CREDIT + '; भक्तिवेदान्त भाष्य © BBT'));
-            }).catch(function () { btn.disabled = false; more.textContent = 'ल्याउन सकिएन।'; });
-        });
-        m.append(nep, btn, more);
+        var m = el('div', 'bh-card bh-x'), head = titleRow('श्लोकार्थ'), nep = el('div', 'bh-body');
+        head.appendChild(picker(m, nep, function () {
+            var own = ['नेपाली श्लोकार्थ', function () { return mine().then(function (d) { return d.artha || 'नेपाली अर्थ अहिलेसम्म थपिएको छैन।'; }); }];
+            return english().then(function (o) {
+                return [own].concat(o.map(function (x) { return [x[0], function () { return plain(x[1]); }]; }));
+            }).catch(function () { return [own]; });
+        }, true));
+        // विश्लेषकको data नआए पनि नेपाली अर्थ देखियोस्
+        m.append(head, nep);
         panel.insertBefore(m, panel.firstChild);
 
         // २. अन्वयको बक्समा पदार्थ, सन्धि, समास
         var an = panel.querySelector('.bh-an-row');
         if (an) {
-            var x = el('div', 'bh-x');
-            chooser(x, [
-                ['अन्वय', function () { var v = BH.anvaya(BH.cur, BH.verse(n)); return v ? plain(v.text) : full().then(function (d) { return plain(d.proseOrder['3']); }); }],
-                ['पदार्थ (नेपाली)', function () { return mine().then(function (d) { return d.words || []; }); }],
-                ['सन्धि', function () { return full().then(function (d) { return (d.grammar.sandhi || []).map(function (g) { return [g.joined, g.first + ' + ' + g.second + (g.rule ? ' (' + g.rule + ')' : '')]; }); }); }],
-                ['समास', function () { return full().then(function (d) { return (d.grammar.samasa || []).map(function (g) { return [g.word, (g.vigraha || '') + (g.kind ? ' (' + g.kind + ')' : '')]; }); }); }]
-            ]);
-            var card = an.parentNode;
+            var card = an.parentNode, body = el('div', 'bh-body bh-x');
             Array.prototype.forEach.call(card.children, function (c) { if (c !== an) c.style.display = 'none'; });
-            card.appendChild(x);
+            var ab = picker(card, body, function () {
+                return Promise.resolve([
+                    ['अन्वय', function () { var v = BH.anvaya(BH.cur, BH.verse(n)); return v ? plain(v.text) : full().then(function (d) { return plain(d.proseOrder['3']); }); }],
+                    ['पदार्थ (नेपाली)', function () { return mine().then(function (d) { return d.words || []; }); }],
+                    ['सन्धि', function () { return full().then(function (d) { return (d.grammar.sandhi || []).map(function (g) { return [g.joined, g.first + ' + ' + g.second + (g.rule ? ' (' + g.rule + ')' : '')]; }); }); }],
+                    ['समास', function () { return full().then(function (d) { return (d.grammar.samasa || []).map(function (g) { return [g.word, (g.vigraha || '') + (g.kind ? ' (' + g.kind + ')' : '')]; }); }); }]
+                ]);
+            }, true);
+            ab.classList.add('bh-x');
+            an.insertBefore(ab, an.lastElementChild);
+            card.appendChild(body);
         }
 
         // ३. श्रीधरीपछि अरू व्याख्या
-        var o = el('div', 'bh-card bh-x'), holder = el('div'), ob = el('button', 'bh-more', 'अरू व्याख्याहरू');
-        ob.type = 'button'; ob.style.width = 'auto'; ob.style.padding = '4px 16px';
-        ob.addEventListener('click', function () {
-            ob.disabled = true;
-            works().then(function (w) {
-                var list = w.filter(function (k) { return k.texts && k.texts['3']; });
-                chooser(holder, list.map(function (k) { return [k.name + ' — ' + k.author, function () { return plain(k.texts['3']); }]; }));
-                holder.appendChild(el('small', '', CREDIT));
-            }).catch(function () { ob.disabled = false; holder.textContent = 'ल्याउन सकिएन।'; });
-        });
-        o.append(ob, holder); panel.appendChild(o);
+        var o = el('div', 'bh-card bh-x'), oh = titleRow('अरू व्याख्याहरू'), holder = el('div', 'bh-body');
+        oh.appendChild(picker(o, holder, function () {
+            return works().then(function (w) {
+                return w.filter(function (k) { return k.texts && k.texts['3']; })
+                    .map(function (k) { return [k.name + ' — ' + k.author, function () { return plain(k.texts['3']); }]; });
+            });
+        }, false));
+        o.append(oh, holder); panel.appendChild(o);
     }
     document.addEventListener('bh:ready', extend);
     document.addEventListener('bh:verse', extend);
