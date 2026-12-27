@@ -20,7 +20,7 @@
         '.bh-form button{font:inherit;padding:6px 14px;margin:4px 6px 4px 0;border:1px solid #c9ab8a;border-radius:999px;background:#fffaf2;color:#5c2f26;cursor:pointer}' +
         '.bh-an-pen{margin-left:auto;width:40px;height:40px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;border:1px solid #c9ab8a;border-radius:50%;background:#fffaf2;color:#5c2f26;cursor:pointer}.bh-an-pen svg{width:20px;height:20px}' +
         '.bh-anv-body p,.bh-anv-body div{margin:0 0 .2em}' +
-        '.bh-anv .bh-anv-body,.bh-anv .bh-anv-body *{text-align:left!important}' +   /* justify ले शब्दबीच ठूलो खाली ठाउँ बनाउँछ */
+        '.bh-anv .bh-anv-body,.bh-anv .bh-anv-body *{text-align:justify!important}' +   /* दुवै किनारा बराबर; ब्राकेट नटुक्रियोस् भनी शब्दबीच खाली बढ्न सक्छ */
         '.bh-anv-body{white-space:pre-line;line-height:1.9;overflow-wrap:anywhere}' +
         '.bh-anv,.bh-anv .bh-anv-body,.bh-anv h3{font-family:Eczar,"Noto Serif Devanagari",serif!important}' +
         '.bh-panel .bh-anv .bh-an-row{padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid #f0ddd3}' +
