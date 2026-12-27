@@ -9,6 +9,8 @@
     css.textContent = '.bh-panel>.bh-card:not(.bh-anv):not(.bh-cm):not(.bh-adm){display:none!important}' +
         '.bh-plus{min-width:40px;height:40px;border-radius:50%;border:1px solid #e3c9b8;background:#fff;color:#8b0000;font-size:1.5rem;line-height:1;cursor:pointer}' +
         '.bh-adm{text-align:right}.bh-form{text-align:left;margin-top:10px}.bh-form input,.bh-form textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px;margin:4px 0;border:1px solid #c9ab8a;border-radius:10px}' +
+        '.bh-paste{min-height:9em;max-height:60vh;overflow:auto;padding:8px;margin:4px 0;border:1px solid #c9ab8a;border-radius:10px;background:#fff;white-space:pre-wrap}.bh-paste:empty:before{content:attr(data-hint);opacity:.55}' +
+        '.bh-cm .bh-text ul{list-style:disc;padding-left:1.4em}.bh-cm .bh-text ol{list-style:decimal;padding-left:1.6em}.bh-cm .bh-text table{border-collapse:collapse;max-width:100%}.bh-cm .bh-text td{border:1px solid #e3c9b8;padding:4px}' +
         '.bh-form button{font:inherit;padding:6px 14px;margin:4px 6px 4px 0;border:1px solid #c9ab8a;border-radius:999px;background:#fffaf2;color:#5c2f26;cursor:pointer}' +
         '.bh-anv-body{white-space:pre-line;line-height:1.9;overflow-wrap:anywhere}' +
         '.bh-anv,.bh-anv .bh-anv-body,.bh-anv h3{font-family:Eczar,"Noto Serif Devanagari",serif!important}' +
@@ -54,10 +56,40 @@
         });
     }
 
+    // Google Docs आदिबाट पेस्ट: ढाँचा र रङ राख्ने, बाँकी (script, class, फन्ट आदि) हटाउने
+    var TAGS = /^(P|DIV|BR|SPAN|B|STRONG|I|EM|U|S|SUP|SUB|UL|OL|LI|H1|H2|H3|H4|H5|H6|BLOCKQUOTE|TABLE|TBODY|THEAD|TR|TD|TH|A)$/;
+    var STYLES = ['color', 'background-color', 'font-weight', 'font-style', 'text-decoration', 'text-align', 'font-size', 'margin-left', 'text-indent', 'vertical-align', 'border'];
+    function clean(html) {
+        var doc = new DOMParser().parseFromString(String(html), 'text/html');
+        function walk(from, to) {
+            from.childNodes.forEach(function (x) {
+                if (x.nodeType === 3) { to.appendChild(document.createTextNode(x.nodeValue.replace(/[\r\n]+/g, ' '))); return; }
+                if (x.nodeType !== 1 || /^(SCRIPT|STYLE|META|TITLE|IFRAME|OBJECT)$/.test(x.tagName)) return;
+                if (!TAGS.test(x.tagName)) { walk(x, to); return; }
+                var e = document.createElement(x.tagName);
+                STYLES.forEach(function (k) { var v = x.style.getPropertyValue(k); if (v && v !== 'transparent' && !/url\(/i.test(v)) e.style.setProperty(k, v); });
+                if (x.tagName === 'A' && /^https?:/i.test(x.getAttribute('href') || '')) { e.href = x.getAttribute('href'); e.rel = 'noopener'; }
+                ['colspan', 'rowspan'].forEach(function (k) { if (x.hasAttribute(k)) e.setAttribute(k, x.getAttribute(k)); });
+                walk(x, e); to.appendChild(e);
+            });
+        }
+        var out = document.createElement('div');
+        walk(doc.body, out);
+        return out.innerHTML;
+    }
+
     function form(box, BH) {
         var s = BH.cur.s, a = BH.cur.a, n = BH.sel, verse = BH.verse(n);
-        var f = el('div', '', 'bh-form'), name = el('input'), text = el('textarea'), add = el('button', 'थप्नुहोस्'), msg = el('div');
-        name.placeholder = 'व्याख्याको नाम'; text.placeholder = 'व्याख्या'; text.rows = 6;
+        var f = el('div', '', 'bh-form'), name = el('input'), text = el('div', '', 'bh-paste'), add = el('button', 'थप्नुहोस्'), msg = el('div');
+        name.placeholder = 'व्याख्याको नाम';
+        text.contentEditable = 'true'; text.setAttribute('role', 'textbox'); text.setAttribute('aria-multiline', 'true');
+        text.setAttribute('aria-label', 'व्याख्या'); text.dataset.hint = 'व्याख्या यहाँ लेख्नुहोस् वा पेस्ट गर्नुहोस्';
+        text.addEventListener('paste', function (e) {
+            var h = e.clipboardData && e.clipboardData.getData('text/html');
+            if (!h) return;             // सादा पाठ: ब्राउजरकै पेस्ट
+            e.preventDefault();
+            document.execCommand('insertHTML', false, clean(h));
+        });
         msg.setAttribute('role', 'status');
         function run(btn, change) {
             btn.disabled = true; msg.textContent = 'सेभ हुँदैछ…';
@@ -67,7 +99,7 @@
             }).catch(function (e) { btn.disabled = false; msg.textContent = e.message; });
         }
         add.addEventListener('click', function () {
-            var nm = name.value.trim(), tx = text.value.trim();
+            var nm = name.value.trim(), tx = text.textContent.trim() ? clean(text.innerHTML) : '';
             if (!nm || !tx) { msg.textContent = 'नाम र व्याख्या दुवै लेख्नुहोस्।'; return; }
             run(add, function (list) {
                 if (list.some(function (x) { return x.name === nm; })) throw new Error('यो नामको व्याख्या पहिले नै छ');
