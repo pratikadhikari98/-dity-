@@ -170,7 +170,7 @@
     // ( … ) एउटै लाइनमा: छोटो समूह पूरै जोड्ने; धेरै लामो भए कोष्ठक मात्र छेउको शब्दसँग टाँस्ने
     function keepBrackets(body) {
         var w = document.createTreeWalker(body, NodeFilter.SHOW_TEXT), t;
-        while ((t = w.nextNode())) t.nodeValue = t.nodeValue.replace(/\(([^()]*)\)/g, function (m, inner) {
+        while ((t = w.nextNode())) t.nodeValue = t.nodeValue.replace(/॥\s*([०-९]+)\s*॥/g, '॥\u00a0$1\u00a0॥').replace(/\(([^()]*)\)/g, function (m, inner) {
             var x = inner.trim();
             return '(\u00a0' + (x.length <= 32 ? x.replace(/\s+/g, '\u00a0') : x) + '\u00a0)';
         });
