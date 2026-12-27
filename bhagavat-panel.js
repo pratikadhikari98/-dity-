@@ -74,6 +74,13 @@
             return /^<p[\s>]/i.test(b) ? b : '<p>' + b + '</p>';
         }).join('');
     }
+    // दण्ड (।) र श्लोक-संख्या (॥ ७ ॥) एक्लै अर्को लाइनमा नझरून् — अघिल्लो शब्दसँगै रहून्
+    function glueDanda(node) {
+        var w = document.createTreeWalker(node, NodeFilter.SHOW_TEXT), t;
+        while ((t = w.nextNode())) t.nodeValue = t.nodeValue
+            .replace(/॥\s*([०-९]+)\s*॥/g, '॥\u00a0$1\u00a0॥')
+            .replace(/[ \t]+(?=[।॥])/g, '\u00a0');
+    }
     // अन्वय: सादा पाठ (पुरानो HTML भए ट्याग हटाएर)
     function plain(txt) { var d = document.createElement('div'); d.innerHTML = String(txt); return tidy((d.textContent || '').replace(/\s+/g, ' ').trim()); }
 
@@ -177,7 +184,7 @@
             }
             s.appendChild(row);
             if (m.to > m.from) s.appendChild(el('div', 'bh-range', 'श्लोक ' + dev(m.from) + '–' + dev(m.to) + ' को साझा व्याख्या'));
-            var b = el('div', 'bh-text'); b.innerHTML = richHtml(m.text); tidyNodes(b); s.appendChild(b);
+            var b = el('div', 'bh-text'); b.innerHTML = richHtml(m.text); tidyNodes(b); glueDanda(b); s.appendChild(b);
             track.appendChild(s); slides.push(s);
         });
         c.appendChild(track);
@@ -236,7 +243,7 @@
                     if (!t.trim()) { msg.className = 'bh-edstatus err'; msg.textContent = 'पाठ खाली छ — सेभ गरिएन'; return; }
                     sv.disabled = cx.disabled = true; sv.innerHTML = IC('<circle cx="12" cy="12" r="8" stroke-dasharray="30 20"/>') + '<span>सेभ…</span>'; msg.className = 'bh-edstatus'; msg.textContent = '';
                     saveComment(m, t).then(function () {
-                        txt.innerHTML = richHtml(t); tidyNodes(txt);
+                        txt.innerHTML = richHtml(t); tidyNodes(txt); glueDanda(txt);
                         activeStop();
                     }).catch(function (err) {
                         sv.disabled = cx.disabled = false; sv.innerHTML = SV;
