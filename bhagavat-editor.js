@@ -5,6 +5,9 @@
     css.textContent = [
         '.be{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;background:#f4f1ef;color:#241a16;font-family:Eczar,"Noto Serif Devanagari",serif}',
         '.be *{box-sizing:border-box}',
+        'html.be-lock,html.be-lock body{overflow:hidden!important;overscroll-behavior:none}',
+        'html.be-lock body>*:not(.be):not(.pk-back){opacity:0!important;pointer-events:none!important}',
+        '.be{overscroll-behavior:none}.be-page{overscroll-behavior:contain;background:#f4f1ef}',
         '.be-head,.be-foot{display:flex;align-items:center;gap:8px;padding:8px 10px;background:rgba(255,255,255,.92)}',
         '.be-head{border-bottom:1px solid #e8dcd5;padding-top:calc(8px + env(safe-area-inset-top,0px))}',
         '.be-foot{justify-content:space-between;font-size:.82rem;color:#7a5a52;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}',
@@ -222,7 +225,7 @@
         });
 
         var oldOverflow = document.body.style.overflow;
-        function close() { if (window.CSS && CSS.highlights) CSS.highlights.delete('bhsel'); clearTimeout(timer); document.removeEventListener('selectionchange', states); document.body.style.overflow = oldOverflow; root.remove(); }
+        function close() { if (window.CSS && CSS.highlights) CSS.highlights.delete('bhsel'); clearTimeout(timer); document.removeEventListener('selectionchange', states); document.body.style.overflow = oldOverflow; document.documentElement.classList.remove('be-lock'); root.remove(); }
         back.addEventListener('click', function () {
             if (dirty && back.textContent === '✕') { back.textContent = 'छोड्ने?'; setTimeout(function () { back.textContent = '✕'; }, 3000); return; }
             close();
@@ -235,7 +238,7 @@
                 .catch(function (e) { saveBtn.disabled = false; msg.textContent = e.message; });
         });
 
-        page.appendChild(doc); root.append(head, tools, bar, page, foot); document.body.appendChild(root); document.body.style.overflow = 'hidden';
+        page.appendChild(doc); root.append(head, tools, bar, page, foot); document.body.appendChild(root); document.body.style.overflow = 'hidden'; document.documentElement.classList.add('be-lock');
         try {
             var d = JSON.parse(localStorage.getItem(draftKey));
             if (d && d.html && d.html !== doc.innerHTML) {
