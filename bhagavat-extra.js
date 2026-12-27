@@ -20,6 +20,7 @@
         '.bh-form button{font:inherit;padding:6px 14px;margin:4px 6px 4px 0;border:1px solid #c9ab8a;border-radius:999px;background:#fffaf2;color:#5c2f26;cursor:pointer}' +
         '.bh-an-pen{margin-left:auto;width:40px;height:40px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;border:1px solid #c9ab8a;border-radius:50%;background:#fffaf2;color:#5c2f26;cursor:pointer}.bh-an-pen svg{width:20px;height:20px}' +
         '.bh-anv-body p,.bh-anv-body div{margin:0 0 .2em}' +
+        '.bh-anv .bh-anv-body,.bh-anv .bh-anv-body *{text-align:left!important}' +   /* justify ले शब्दबीच ठूलो खाली ठाउँ बनाउँछ */
         '.bh-anv-body{white-space:pre-line;line-height:1.9;overflow-wrap:anywhere}' +
         '.bh-anv,.bh-anv .bh-anv-body,.bh-anv h3{font-family:Eczar,"Noto Serif Devanagari",serif!important}' +
         '.bh-panel .bh-anv .bh-an-row{padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid #f0ddd3}' +
@@ -164,6 +165,15 @@
     function show(body, text) {
         if (/<(p|div|br|span|b|strong|i|em|u|ul|ol|table|h\d|blockquote)[\s>\/]/i.test(text)) { body.style.whiteSpace = 'normal'; body.innerHTML = clean(text); }
         else body.textContent = plain(text);
+        keepBrackets(body);
+    }
+    // ( … ) एउटै लाइनमा: छोटो समूह पूरै जोड्ने; धेरै लामो भए कोष्ठक मात्र छेउको शब्दसँग टाँस्ने
+    function keepBrackets(body) {
+        var w = document.createTreeWalker(body, NodeFilter.SHOW_TEXT), t;
+        while ((t = w.nextNode())) t.nodeValue = t.nodeValue.replace(/\(([^()]*)\)/g, function (m, inner) {
+            var x = inner.trim();
+            return '(\u00a0' + (x.length <= 32 ? x.replace(/\s+/g, '\u00a0') : x) + '\u00a0)';
+        });
     }
 
     function extend() {
@@ -204,7 +214,7 @@
         fetch(RAW + 'full-' + s + '-' + a + '-' + n + '.json').then(function (r) { if (!r.ok) throw 0; return r.json(); })
             .then(function (d) {
                 current = plain(d.proseOrder['3']);
-                body.textContent = current || 'अन्वय उपलब्ध छैन।';
+                body.textContent = current || 'अन्वय उपलब्ध छैन।'; keepBrackets(body);
                 var c = document.createElement('small'); c.textContent = 'स्रोत: विश्लेषक, शास्त्रनिधि'; body.appendChild(c);
             }).catch(function () { body.textContent = 'अन्वय ल्याउन सकिएन।'; });
     }
