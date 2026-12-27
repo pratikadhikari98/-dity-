@@ -11,6 +11,12 @@
         '.bh-adm{text-align:right}.bh-form{text-align:left;margin-top:10px}.bh-form input,.bh-form textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px;margin:4px 0;border:1px solid #c9ab8a;border-radius:10px}' +
         '.bh-paste{min-height:9em;max-height:60vh;overflow:auto;padding:8px;margin:4px 0;border:1px solid #c9ab8a;border-radius:10px;background:#fff;white-space:pre-wrap}.bh-paste:empty:before{content:attr(data-hint);opacity:.55}' +
         '.bh-cm .bh-text ul{list-style:disc;padding-left:1.4em}.bh-cm .bh-text ol{list-style:decimal;padding-left:1.6em}.bh-cm .bh-text table{border-collapse:collapse;max-width:100%}.bh-cm .bh-text td{border:1px solid #e3c9b8;padding:4px}' +
+        '@media(max-width:640px){#bookEmbedSection .bh-panel{margin-left:-14px;margin-right:-14px}#bookEmbedSection .bh-panel>.bh-card{padding-left:10px;padding-right:10px}}' +
+        '.bh-panel .bh-cm .bh-text{text-align:left;overflow-wrap:anywhere}' +
+        '.bh-panel .bh-cm .bh-text *{max-width:100%;margin-right:0!important;text-indent:0!important;white-space:normal!important}' +
+        '.bh-panel .bh-cm .bh-text p,.bh-panel .bh-cm .bh-text div,.bh-panel .bh-editing .re-editor p{margin:0 0 .2em!important}' +
+        '.bh-panel .bh-cm .bh-text p+br,.bh-panel .bh-cm .bh-text br+br,.bh-panel .bh-cm .bh-text p:empty{display:none}' +
+        '.bh-panel .bh-cm .bh-track{clip-path:inset(-20px 0 -600px 0)}' +
         '.bh-form button{font:inherit;padding:6px 14px;margin:4px 6px 4px 0;border:1px solid #c9ab8a;border-radius:999px;background:#fffaf2;color:#5c2f26;cursor:pointer}' +
         '.bh-anv-body{white-space:pre-line;line-height:1.9;overflow-wrap:anywhere}' +
         '.bh-anv,.bh-anv .bh-anv-body,.bh-anv h3{font-family:Eczar,"Noto Serif Devanagari",serif!important}' +
