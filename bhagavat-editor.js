@@ -58,7 +58,7 @@
 
     function open(o) {
         var root = el('div', 'be'), head = el('div', 'be-head'), tools = el('div', 'be-tools'), page = el('div', 'be-page'), doc = el('div', 'be-doc'), foot = el('div', 'be-foot');
-        root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'व्याख्या editor');
+        root.lang = 'hi'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'व्याख्या editor');
         var back = el('button'), name = el('input', 'be-name'), saveBtn = el('button', 'be-save', 'सेभ');
         back.innerHTML = svg('close');
         back.setAttribute('aria-label', 'बन्द गर्नुहोस्'); name.placeholder = 'व्याख्याको नाम'; name.value = o.name || '';
