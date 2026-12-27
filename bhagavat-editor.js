@@ -23,6 +23,7 @@
         '.be svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}',
         '.be svg text{fill:currentColor;stroke:none;font:700 19px Eczar,serif}',
         '.be .be-panel select,.be-wide{grid-column:span 3;height:44px;border:1px solid #efe3dd;background:#fdfbfa;padding:0 8px;min-width:0;border-radius:12px;font:inherit}',
+        '::highlight(bhsel){background:#ffd59a;color:inherit}',
         '.be-label{grid-column:1/-1;font-size:.8rem;color:#7a5a52;margin-top:2px}',
         '.be-dot{display:block;width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0003}',
         '.be input[type=color]{width:100%;height:44px;border:1px solid #efe3dd;border-radius:12px;background:#fdfbfa;padding:4px}',
@@ -69,9 +70,12 @@
         var count = el('span'), msg = el('span'); msg.setAttribute('role', 'status'); foot.append(count, msg);
         var draftKey = 'bhDraft_' + o.key, range = null, dirty = false, timer, plainPaste = false;
 
-        function keep() { var s = getSelection(); if (s.rangeCount && doc.contains(s.anchorNode)) range = s.getRangeAt(0).cloneRange(); }
+        function mark() { if (window.Highlight && CSS.highlights) { if (range && !range.collapsed) CSS.highlights.set('bhsel', new Highlight(range)); else CSS.highlights.delete('bhsel'); } }
+        function keep() { var s = getSelection(); if (s.rangeCount && doc.contains(s.anchorNode) && doc.contains(s.focusNode)) { range = s.getRangeAt(0).cloneRange(); mark(); } }
         function restore() { doc.focus(); if (range) { var s = getSelection(); s.removeAllRanges(); s.addRange(range); } }
-        function cmd(c, v) { restore(); document.execCommand('styleWithCSS', false, true); document.execCommand(c, false, v); keep(); changed(); }
+        function cmd(c, v) { restore(); document.execCommand('styleWithCSS', false, true); document.execCommand(c, false, v); keep(); changed(); reselect(); }
+        // केही कामपछि मोबाइलले selection छोड्छ, त्यसैले फेरि लगाउने
+        function reselect() { setTimeout(function () { if (root.isConnected && doc.contentEditable === 'true' && bar.hidden) { restore(); mark(); showSize(); } }, 60); }
         function words() { var t = doc.innerText.trim(); count.textContent = (t ? t.split(/\s+/).length : 0) + ' शब्द · ' + t.length + ' अक्षर'; }
         function changed() {
             dirty = true; words(); clearTimeout(timer);
@@ -81,7 +85,7 @@
         // execCommand को साइज 7 लाई अस्थायी चिनो बनाएर छानिएको px साइज राख्ने
         var pendingSize = null;
         function applySize() {
-            var made = [];
+            var made = [], caret = getSelection().isCollapsed;
             doc.querySelectorAll('font[size="7"]').forEach(function (f) {
                 var x = document.createElement('span'); x.style.fontSize = pendingSize + 'px';
                 if (f.color) x.style.color = f.color;
@@ -92,13 +96,13 @@
             if (!made.length) return;
             var r = document.createRange(), s = getSelection();
             r.setStart(made[0], 0); r.setEnd(made[made.length - 1], made[made.length - 1].childNodes.length);
-            if (s.isCollapsed) r.collapse(false);
+            if (caret) r.collapse(false);
             s.removeAllRanges(); s.addRange(r); keep();
         }
         function setSize(v) {
             restore(); pendingSize = v;
             document.execCommand('styleWithCSS', false, false); document.execCommand('fontSize', false, '7');
-            applySize(); changed();
+            applySize(); changed(); reselect();
         }
 
         var tabs = el('div', 'be-tabs'), panel, bar = el('div', 'be-bar');
@@ -119,7 +123,8 @@
             var s = el('select'); s.setAttribute('aria-label', title);
             [[title, '']].concat(items).forEach(function (i) { var p = el('option', '', i[0]); p.value = i[1]; s.appendChild(p); });
             s.addEventListener('change', function () { if (s.value) fn(s.value); s.value = ''; });
-            panel.appendChild(s);
+            s.options[0].setAttribute('data-ph', ''); panel.appendChild(s);
+            return s;
         }
         function swatches(title, command, colors) {
             label(title);
@@ -154,13 +159,28 @@
         btn('select', 'सबै छान्ने', run('selectAll')); btn('clear', 'ढाँचा हटाउने', run('removeFormat'));
         select('शैली', [['सामान्य', 'P'], ['ठूलो शीर्षक', 'H2'], ['शीर्षक', 'H3'], ['उपशीर्षक', 'H4']], function (v) { cmd('formatBlock', v); });
         var sizes = []; for (var i = 0; i <= 40; i++) sizes.push(i); sizes = sizes.concat([44, 48, 56, 64, 72]);
-        select('साइज', sizes.map(function (n) { return [String(n).replace(/\d/g, function (d) { return '०१२३४५६७८९'[d]; }), String(n)]; }), setSize);
+        var sizeSel = select('साइज', sizes.map(function (n) { return [String(n).replace(/\d/g, function (d) { return '०१२३४५६७८९'[d]; }), String(n)]; }), setSize);
+        sizeSel.dataset.custom = '1';
+        sizeSel.addEventListener('pick-custom', function (e) { setSize(e.detail); });
+        function deva(n) { return String(n).replace(/\d/g, function (d) { return '०१२३४५६७८९'[d]; }); }
+        // छानिएको पाठ (वा cursor) को साइज देखाउने
+        function showSize() {
+            if (!range) return;
+            var nodes = [], c = range.commonAncestorContainer;
+            if (c.nodeType === 3 || range.collapsed) nodes = [range.startContainer];
+            else { var w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT), t; while ((t = w.nextNode())) if (range.intersectsNode(t) && t.nodeValue.trim() && !(t === range.startContainer && range.startOffset === t.length) && !(t === range.endContainer && !range.endOffset)) nodes.push(t); }
+            var found = [];
+            nodes.forEach(function (n) { var e = n.nodeType === 1 ? n : n.parentElement; if (!e || !doc.contains(e)) return; var px = Math.round(parseFloat(getComputedStyle(e).fontSize)); if (found.indexOf(px) < 0) found.push(px); });
+            if (!found.length) return;
+            sizeSel.dataset.current = found.length === 1 ? found[0] : '';
+            sizeSel.options[0].textContent = 'साइज: ' + (found.length === 1 ? deva(found[0]) : 'मिश्रित');
+        }
 
         tab('अनुच्छेद', 'para');
         [['left', 'बायाँ', 'justifyLeft'], ['center', 'बीचमा', 'justifyCenter'], ['right', 'दायाँ', 'justifyRight'], ['justify', 'दुवैतिर', 'justifyFull']].forEach(function (x) { btn(x[0], x[1], run(x[2]), x[2]); });
         btn('ul', 'बुँदा सूची', run('insertUnorderedList'), 'insertUnorderedList'); btn('ol', 'अङ्क सूची', run('insertOrderedList'), 'insertOrderedList');
         btn('indent', 'भित्र सार्ने', run('indent')); btn('outdent', 'बाहिर सार्ने', run('outdent')); btn('quote', 'उद्धरण', run('formatBlock', 'BLOCKQUOTE'));
-        select('लाइनको दूरी', [['कसिलो', '1.3'], ['सामान्य', '1.75'], ['खुला', '2.2']], function (v) { var b = near('p,div,li,h2,h3,h4,blockquote'); if (!b) { cmd('formatBlock', 'P'); b = near('p'); } if (b) { b.style.lineHeight = v; changed(); } });
+        select('लाइनको दूरी', [['कसिलो', '1.3'], ['सामान्य', '1.75'], ['खुला', '2.2']], function (v) { var b = near('p,div,li,h2,h3,h4,blockquote'); if (!b) { cmd('formatBlock', 'P'); b = near('p'); } if (b) { b.style.lineHeight = v; changed(); reselect(); } });
 
         tab('रङ', 'color');
         swatches('अक्षरको रङ', 'foreColor', ['#241a16', '#8b0000', '#d32f2f', '#0b4ea2', '#1b6b2a', '#6a1b9a', '#b45309', '#00695c', '#616161']);
@@ -189,7 +209,7 @@
 
         function states() {
             if (!doc.contains(getSelection().anchorNode)) return;
-            keep(); tools.querySelectorAll('[data-state]').forEach(function (b) { b.classList.toggle('on', document.queryCommandState(b.dataset.state)); });
+            keep(); showSize(); tools.querySelectorAll('[data-state]').forEach(function (b) { b.classList.toggle('on', document.queryCommandState(b.dataset.state)); });
         }
         document.addEventListener('selectionchange', states);
         doc.addEventListener('input', function () { if (pendingSize !== null) applySize(); changed(); });
@@ -202,7 +222,7 @@
         });
 
         var oldOverflow = document.body.style.overflow;
-        function close() { clearTimeout(timer); document.removeEventListener('selectionchange', states); document.body.style.overflow = oldOverflow; root.remove(); }
+        function close() { if (window.CSS && CSS.highlights) CSS.highlights.delete('bhsel'); clearTimeout(timer); document.removeEventListener('selectionchange', states); document.body.style.overflow = oldOverflow; root.remove(); }
         back.addEventListener('click', function () {
             if (dirty && back.textContent === '✕') { back.textContent = 'छोड्ने?'; setTimeout(function () { back.textContent = '✕'; }, 3000); return; }
             close();
