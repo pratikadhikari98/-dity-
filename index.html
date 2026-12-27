@@ -130,7 +130,7 @@
   /* भागवत: किताब सधैं खुला (कभरले बन्द नगर्ने) र लामो व्याख्या स्क्रोल गर्दा किताब माथि एउटै ठाउँमा टाँसिने */
   #bookEmbedSection.bk-bh.bk-nostick #bookStick { position: static; box-shadow: none; }
   #bookEmbedWrap.bk-always-open .front_cover label { pointer-events: none; cursor: default; }
-  #bookEmbedSection.bk-bh #bookStick { position: sticky; top: var(--bk-top, 44px); z-index: 30; background: #faf1ec; padding-bottom: 6px; box-shadow: 0 10px 10px -10px rgba(60,30,20,.4); }
+  #bookEmbedSection.bk-bh #bookStick { position: sticky; top: var(--bk-top, 44px); z-index: 30; background: #faf1ec; padding-bottom: 6px; box-shadow: 0 0 0 100vmax #faf1ec; clip-path: inset(0 -100vmax); }   /* दुवै किनारासम्म ढाक्ने, नत्र पछाडिको पाठ देखिन्छ */
   #bookEmbedWrap.bk-instant .page, #bookEmbedWrap.bk-instant .front_cover, #bookEmbedWrap.bk-instant #flip_book { transition: none !important; }
   .bn-wrap { will-change: transform; --bn-bg: var(--sky-pale); --bn-dark: rgba(92,47,38,.20); --bn-light: rgba(255,255,255,.95); --bn-accent: var(--blue-mid);
     max-width: 440px; margin: 18px auto 6px; padding: 0 10px; display: flex; flex-direction: column; align-items: center; gap: 16px; -webkit-user-select: none; user-select: none; }
@@ -1076,11 +1076,6 @@ document.addEventListener('click', function(e){
         // चिप्किने किताबको top = स्थिर हेडरको उचाइ
         var hdr = document.getElementById('siteHeader');
         if (hdr) document.getElementById('bookEmbedSection').style.setProperty('--bk-top', Math.round(hdr.getBoundingClientRect().height) + 'px');
-        // किताब+नियन्त्रण पर्दाको आधाभन्दा बढी ओगट्छ भने (ठूलो/ल्यान्डस्केप स्क्रिन) टाँस्ने बन्द — नत्र पाठ पढ्न ठाउँ बाँकी रहँदैन
-        requestAnimationFrame(function () {
-            var sec = document.getElementById('bookEmbedSection'), stk = document.getElementById('bookStick');
-            if (sec && stk) sec.classList.toggle('bk-nostick', stk.offsetHeight > window.innerHeight * 0.5);
-        });
         // बन्द हुँदा (कभर मात्र) एउटा पानाको चौडाइमा जुम-इन गरेर मोबाइल स्क्रिनमा फिट;
         // खोल्दा (दुई पाना देखिने) दोब्बर चौडाइमा जुम-आउट गरेर दुवै पाना फिट हुने।
         var TARGET_W = isOpen ? 596 : 298;
@@ -1089,6 +1084,15 @@ document.addEventListener('click', function(e){
         if (!isOpen) scale = Math.min(scale, 1.6); // कभर अवस्थामा अत्यधिक ठूलो नहोस्
         else scale = Math.min(scale, 1.3); // खुल्दा पनि डेस्कटपमा अक्षर अति ठूला नहोऊन्
         var nav = document.getElementById('bookNav'), before = nav ? nav.getBoundingClientRect().top : 0;
+        // भागवत: किताब सधैं माथि टाँसिने; व्याख्या पढ्ने ठाउँ बचोस् भनेर किताब+पट्टी पर्दाको ५५% भित्र अटाउने।
+        // धेरै होचो (ल्यान्डस्केप) पर्दामा मात्र नटाँस्ने।
+        var sec = document.getElementById('bookEmbedSection');
+        var short = window.innerHeight < 480;
+        sec.classList.toggle('bk-nostick', short);
+        if (sec.classList.contains('bk-bh') && !short) {
+            var navH = nav ? nav.offsetHeight : 0;
+            scale = Math.min(scale, Math.max(0.4, (window.innerHeight * 0.55 - navH) / 420));
+        }
         wrap.style.transform = 'scale(' + scale + ')';
         host.style.height = Math.round(420 * scale) + 'px';
         // उचाइ एकैपटक बदलिन्छ (लेआउट एनिमेसन छैन); नियन्त्रण पट्टी चाहिँ पुरानो ठाउँबाट सहज (GPU) रूपमा आइपुग्छ
