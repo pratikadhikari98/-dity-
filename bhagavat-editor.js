@@ -65,7 +65,7 @@
         root.lang = 'hi'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'व्याख्या editor');
         var back = el('button'), name = el('input', 'be-name'), saveBtn = el('button', 'be-save', 'सेभ');
         back.innerHTML = svg('close');
-        back.setAttribute('aria-label', 'बन्द गर्नुहोस्'); name.placeholder = 'व्याख्याको नाम'; name.value = o.name || '';
+        back.setAttribute('aria-label', 'बन्द गर्नुहोस्'); name.placeholder = 'व्याख्याको नाम'; name.value = o.name || ''; if (o.fixedName) name.readOnly = true;
         head.append(back, name, saveBtn);
         doc.contentEditable = 'true'; doc.setAttribute('role', 'textbox'); doc.setAttribute('aria-multiline', 'true');
         doc.dataset.hint = 'यहाँ लेख्नुहोस् वा Google Docs बाट पेस्ट गर्नुहोस्';

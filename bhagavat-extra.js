@@ -18,6 +18,8 @@
         '.bh-panel .bh-cm .bh-text p+br,.bh-panel .bh-cm .bh-text br+br,.bh-panel .bh-cm .bh-text p:empty{display:none}' +
         '.bh-panel .bh-cm .bh-track{clip-path:inset(-20px 2px -600px 0)}.bh-panel .bh-cm .bh-title-row{padding-right:4px}' +
         '.bh-form button{font:inherit;padding:6px 14px;margin:4px 6px 4px 0;border:1px solid #c9ab8a;border-radius:999px;background:#fffaf2;color:#5c2f26;cursor:pointer}' +
+        '.bh-an-pen{margin-left:auto;width:40px;height:40px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;border:1px solid #c9ab8a;border-radius:50%;background:#fffaf2;color:#5c2f26;cursor:pointer}.bh-an-pen svg{width:20px;height:20px}' +
+        '.bh-anv-body p,.bh-anv-body div{margin:0 0 .2em}' +
         '.bh-anv-body{white-space:pre-line;line-height:1.9;overflow-wrap:anywhere}' +
         '.bh-anv,.bh-anv .bh-anv-body,.bh-anv h3{font-family:Eczar,"Noto Serif Devanagari",serif!important}' +
         '.bh-panel .bh-anv .bh-an-row{padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid #f0ddd3}' +
@@ -52,7 +54,7 @@
             var v = data.verses.filter(function (x) { return x.n === n; })[0];
             if (!v) throw new Error('श्लोक भेटिएन');
             list = v.commentaries || [];
-            change(list);
+            change(list, v);
             if (list.length) v.commentaries = list; else delete v.commentaries;
             var body = btoa(unescape(encodeURIComponent(JSON.stringify(data, null, 2))));
             return fetch(url, { method: 'PUT', headers: hd, body: JSON.stringify({ message: 'site: bhagavat commentary ' + s + '.' + a + '.' + n, content: body, sha: f.sha, branch: c.branch }) });
@@ -158,6 +160,12 @@
         panel.insertBefore(box, cm);
     }
 
+    // editor ले बनाएको HTML ढाँचासहित, पुरानो सादा पाठ जस्ताको तस्तै
+    function show(body, text) {
+        if (/<(p|div|br|span|b|strong|i|em|u|ul|ol|table|h\d|blockquote)[\s>\/]/i.test(text)) { body.style.whiteSpace = 'normal'; body.innerHTML = clean(text); }
+        else body.textContent = plain(text);
+    }
+
     function extend() {
         var BH = window.BH, panel = document.querySelector('.bh-panel');
         var row = panel && panel.querySelector('.bh-an-row');
@@ -173,11 +181,30 @@
         var own = BH.anvaya(BH.cur, BH.verse(n));
         if (num) num.textContent = own && own.to > own.from ? BH.dev(own.from) + '-' + BH.dev(own.to) : BH.dev(n);
         var body = document.createElement('div'); body.className = 'bh-anv-body'; card.appendChild(body);
-        if (own) { body.textContent = plain(own.text); return; }
+        // कलम: अन्वय पनि उही editor मा सम्पादन
+        var current = own ? own.text : '';
+        row.querySelectorAll('.bh-an-pen').forEach(function (x) { x.remove(); });
+        if (creds() && window.BHEditor) {
+            var pen = el('button', '', 'bh-an-pen'); pen.setAttribute('aria-label', 'अन्वय सम्पादन'); pen.title = 'अन्वय सम्पादन';
+            pen.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M14.5 7.5l3 3"/></svg>';
+            pen.addEventListener('click', function () {
+                var at = own ? own.from : n;
+                window.BHEditor.open({
+                    name: 'अन्वयः', fixedName: true, html: current ? asHtml(current) : '', clean: clean, key: s + '.' + a + '.' + at + '.anvaya',
+                    save: function (nm, html) {
+                        return save(s, a, at, function (list, v) { v.anvaya = html; })
+                            .then(function () { BH.verse(at).anvaya = html; document.dispatchEvent(new CustomEvent('bh:verse')); });
+                    }
+                });
+            });
+            row.appendChild(pen);
+        }
+        if (own) { show(body, own.text); return; }
         body.textContent = 'लोड हुँदैछ…';
         fetch(RAW + 'full-' + s + '-' + a + '-' + n + '.json').then(function (r) { if (!r.ok) throw 0; return r.json(); })
             .then(function (d) {
-                body.textContent = plain(d.proseOrder['3']) || 'अन्वय उपलब्ध छैन।';
+                current = plain(d.proseOrder['3']);
+                body.textContent = current || 'अन्वय उपलब्ध छैन।';
                 var c = document.createElement('small'); c.textContent = 'स्रोत: विश्लेषक, शास्त्रनिधि'; body.appendChild(c);
             }).catch(function () { body.textContent = 'अन्वय ल्याउन सकिएन।'; });
     }
