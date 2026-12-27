@@ -78,6 +78,29 @@
             timer = setTimeout(function () { try { localStorage.setItem(draftKey, JSON.stringify({ name: name.value, html: doc.innerHTML })); msg.textContent = 'मस्यौदा सुरक्षित'; } catch (e) {} }, 700);
         }
 
+        // execCommand को साइज 7 लाई अस्थायी चिनो बनाएर छानिएको px साइज राख्ने
+        var pendingSize = null;
+        function applySize() {
+            var made = [];
+            doc.querySelectorAll('font[size="7"]').forEach(function (f) {
+                var x = document.createElement('span'); x.style.fontSize = pendingSize + 'px';
+                if (f.color) x.style.color = f.color;
+                while (f.firstChild) x.appendChild(f.firstChild);
+                x.querySelectorAll('[style]').forEach(function (c) { c.style.fontSize = ''; });
+                f.replaceWith(x); made.push(x);
+            });
+            if (!made.length) return;
+            var r = document.createRange(), s = getSelection();
+            r.setStart(made[0], 0); r.setEnd(made[made.length - 1], made[made.length - 1].childNodes.length);
+            if (s.isCollapsed) r.collapse(false);
+            s.removeAllRanges(); s.addRange(r); keep();
+        }
+        function setSize(v) {
+            restore(); pendingSize = v;
+            document.execCommand('styleWithCSS', false, false); document.execCommand('fontSize', false, '7');
+            applySize(); changed();
+        }
+
         var tabs = el('div', 'be-tabs'), panel, bar = el('div', 'be-bar');
         tools.appendChild(tabs); bar.hidden = true;
         function tab(label, icon) {
@@ -130,7 +153,8 @@
         btn('strike', 'काट्ने रेखा', run('strikeThrough'), 'strikeThrough'); btn('sup', 'माथिल्लो अक्षर', run('superscript'), 'superscript'); btn('sub', 'तल्लो अक्षर', run('subscript'), 'subscript');
         btn('select', 'सबै छान्ने', run('selectAll')); btn('clear', 'ढाँचा हटाउने', run('removeFormat'));
         select('शैली', [['सामान्य', 'P'], ['ठूलो शीर्षक', 'H2'], ['शीर्षक', 'H3'], ['उपशीर्षक', 'H4']], function (v) { cmd('formatBlock', v); });
-        select('साइज', [['सानो', '2'], ['सामान्य', '3'], ['ठूलो', '4'], ['धेरै ठूलो', '5'], ['विशाल', '6']], function (v) { cmd('fontSize', v); });
+        var sizes = []; for (var i = 0; i <= 40; i++) sizes.push(i); sizes = sizes.concat([44, 48, 56, 64, 72]);
+        select('साइज', sizes.map(function (n) { return [String(n).replace(/\d/g, function (d) { return '०१२३४५६७८९'[d]; }), String(n)]; }), setSize);
 
         tab('अनुच्छेद', 'para');
         [['left', 'बायाँ', 'justifyLeft'], ['center', 'बीचमा', 'justifyCenter'], ['right', 'दायाँ', 'justifyRight'], ['justify', 'दुवैतिर', 'justifyFull']].forEach(function (x) { btn(x[0], x[1], run(x[2]), x[2]); });
@@ -168,7 +192,7 @@
             keep(); tools.querySelectorAll('[data-state]').forEach(function (b) { b.classList.toggle('on', document.queryCommandState(b.dataset.state)); });
         }
         document.addEventListener('selectionchange', states);
-        doc.addEventListener('input', changed);
+        doc.addEventListener('input', function () { if (pendingSize !== null) applySize(); changed(); });
         name.addEventListener('input', changed);
         doc.addEventListener('paste', function (e) {
             var d = e.clipboardData; if (!d) return;
