@@ -17,7 +17,6 @@
         '.bh-panel .bh-cm .bh-text p,.bh-panel .bh-cm .bh-text div,.bh-panel .bh-editing .re-editor p{margin:0 0 .2em!important}' +
         '.bh-panel .bh-cm .bh-text p+br,.bh-panel .bh-cm .bh-text br+br,.bh-panel .bh-cm .bh-text p:empty{display:none}' +
         '.bh-panel .bh-cm .bh-track{clip-path:inset(-20px 2px -600px 0)}.bh-panel .bh-cm .bh-title-row{padding-right:4px}' +
-        '.bh-panel .bh-edit{display:none!important}' +
         '.bh-form button{font:inherit;padding:6px 14px;margin:4px 6px 4px 0;border:1px solid #c9ab8a;border-radius:999px;background:#fffaf2;color:#5c2f26;cursor:pointer}' +
         '.bh-anv-body{white-space:pre-line;line-height:1.9;overflow-wrap:anywhere}' +
         '.bh-anv,.bh-anv .bh-anv-body,.bh-anv h3{font-family:Eczar,"Noto Serif Devanagari",serif!important}' +
@@ -64,8 +63,8 @@
     }
 
     // Google Docs आदिबाट पेस्ट: ढाँचा र रङ राख्ने, बाँकी (script, class, फन्ट आदि) हटाउने
-    var TAGS = /^(P|DIV|BR|SPAN|B|STRONG|I|EM|U|S|SUP|SUB|UL|OL|LI|H1|H2|H3|H4|H5|H6|BLOCKQUOTE|TABLE|TBODY|THEAD|TR|TD|TH|A)$/;
-    var STYLES = ['color', 'background-color', 'font-weight', 'font-style', 'text-decoration', 'text-align', 'font-size', 'margin-left', 'text-indent', 'vertical-align', 'border'];
+    var TAGS = /^(P|DIV|BR|SPAN|B|STRONG|I|EM|U|S|STRIKE|HR|SUP|SUB|UL|OL|LI|H1|H2|H3|H4|H5|H6|BLOCKQUOTE|TABLE|TBODY|THEAD|TR|TD|TH|A)$/;
+    var STYLES = ['color', 'background-color', 'font-weight', 'font-style', 'text-decoration', 'text-align', 'font-size', 'margin-left', 'text-indent', 'line-height', 'vertical-align', 'border'];
     function clean(html) {
         var doc = new DOMParser().parseFromString(String(html), 'text/html');
         function walk(from, to) {
@@ -91,31 +90,46 @@
         return String(t).split(/\n\s*\n/).map(function (b) { return b.trim() ? '<p>' + b.trim().replace(/\n/g, '<br>') + '</p>' : ''; }).join('');
     }
 
+    function openEditor(BH, old) {
+        var s = BH.cur.s, a = BH.cur.a, n = BH.sel, verse = BH.verse(n);
+        window.BHEditor.open({
+            name: old ? old.name : '', html: old ? asHtml(old.text) : '', clean: clean,
+            key: s + '.' + a + '.' + n + '.' + (old ? old.name : 'नयाँ'),
+            save: function (nm, html) {
+                return save(s, a, n, function (list) {
+                    var names = list.map(function (x) { return x.name; }), i = old ? names.indexOf(old.name) : -1, j = names.indexOf(nm);
+                    if (j >= 0 && j !== i) throw new Error('यो नामको व्याख्या पहिले नै छ');
+                    if (old && i < 0) throw new Error('यो व्याख्या अर्को ठाउँबाट हटाइएको वा फेरिएको छ');
+                    if (old) list[i] = { name: nm, text: html }; else list.push({ name: nm, text: html });
+                }).then(function (list) { verse.commentaries = list; document.dispatchEvent(new CustomEvent('bh:verse')); });
+            }
+        });
+    }
+
+    // कलम बटन: पुरानो editor को सट्टा नयाँ editor मा त्यही व्याख्या खोल्ने
+    document.addEventListener('click', function (e) {
+        var pen = e.target.closest && e.target.closest('.bh-panel .bh-edit');
+        var BH = window.BH;
+        if (!pen || !BH || !BH.cur || !creds() || !window.BHEditor) return;
+        var slide = pen.closest('.bh-slide'), title = slide && slide.querySelector('h3');
+        var list = BH.verse(BH.sel).commentaries || [];
+        var old = list.filter(function (c) { return title && c.name.trim() === title.textContent.trim(); })[0];
+        if (!old) return;       // मिलेन भने पुरानो editor नै खुल्छ
+        e.preventDefault(); e.stopImmediatePropagation();
+        openEditor(BH, old);
+    }, true);
+
     function form(box, BH) {
         var s = BH.cur.s, a = BH.cur.a, n = BH.sel, verse = BH.verse(n);
         var f = el('div', '', 'bh-form'), msg = el('div');
         msg.setAttribute('role', 'status');
         function done(list) { verse.commentaries = list; document.dispatchEvent(new CustomEvent('bh:verse')); }
-        function edit(old) {
-            window.BHEditor.open({
-                name: old ? old.name : '', html: old ? asHtml(old.text) : '', clean: clean,
-                key: s + '.' + a + '.' + n + '.' + (old ? old.name : 'नयाँ'),
-                save: function (nm, html) {
-                    return save(s, a, n, function (list) {
-                        var names = list.map(function (x) { return x.name; }), i = old ? names.indexOf(old.name) : -1, j = names.indexOf(nm);
-                        if (j >= 0 && j !== i) throw new Error('यो नामको व्याख्या पहिले नै छ');
-                        if (old && i < 0) throw new Error('यो व्याख्या अर्को ठाउँबाट हटाइएको वा फेरिएको छ');
-                        if (old) list[i] = { name: nm, text: html }; else list.push({ name: nm, text: html });
-                    }).then(done);
-                }
-            });
-        }
+        function edit(old) { openEditor(BH, old); }
         var add = el('button', '+ नयाँ व्याख्या');
         add.addEventListener('click', function () { edit(null); });
         f.append(add, msg);
         (verse.commentaries || []).forEach(function (cm) {
-            var line = el('div'), ed = el('button', 'सम्पादन'), del = el('button', 'हटाउने'), sure = false;
-            ed.addEventListener('click', function () { edit(cm); });
+            var line = el('div'), del = el('button', 'हटाउने'), sure = false;
             del.addEventListener('click', function () {
                 if (!sure) { sure = true; del.textContent = 'पक्का? फेरि थिच्नुहोस्'; return; }
                 del.disabled = true; msg.textContent = 'सेभ हुँदैछ…';
@@ -124,7 +138,7 @@
                     if (i >= 0) list.splice(i, 1);
                 }).then(done).catch(function (e) { del.disabled = false; msg.textContent = e.message; });
             });
-            line.append(el('strong', cm.name + ' '), ed, del); f.appendChild(line);
+            line.append(el('strong', cm.name + ' '), del); f.appendChild(line);
         });
         box.appendChild(f);
     }
