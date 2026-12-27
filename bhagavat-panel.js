@@ -48,7 +48,7 @@
         '.bh-panel.bh-edonly>:not(.bh-editing){display:none}#bookNav.bh-edmode{margin:6px auto 0;gap:0}' +
         '#bookNav .re-pal{max-height:34vh;overflow:auto;border:1px solid #e6d3ca;border-radius:14px;margin:0 10px 8px;background:#fff}' +
         '.bh-edstatus{font-size:.85rem;margin:6px 2px 0;color:#7a5a52}.bh-edstatus.err{color:#b3261e}.bh-edstatus.ok{color:#2e7d32}' +
-        '.bh-track{display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;transition:height .25s ease}.bh-track::-webkit-scrollbar{display:none}' +
+        '.bh-track{display:flex;align-items:flex-start;overflow:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;transition:height .25s ease}.bh-track::-webkit-scrollbar{display:none}' +
         '.bh-slide{flex:0 0 100%;min-width:0;box-sizing:border-box;scroll-snap-align:start}';
     document.head.appendChild(css);
 
@@ -152,7 +152,7 @@
         });
     }
 
-    // व्याख्याको कार्ड: श्रीधरी मूल व्याख्या सुरुमा; शीर्षकको छेउको बटनले अरू व्याख्यामा जान मिल्ने (swipe पनि चल्छ)
+    // व्याख्याको कार्ड: श्रीधरी मूल व्याख्या सुरुमा; शीर्षकको छेउको बटनले अरू व्याख्यामा जान मिल्ने (swipe बन्द; आइकनबाट मात्र)
     function commentCard(cms) {
         var c = card('', 'bh-cm'), slides = [], menuBtns = [];
         var track = el('div', 'bh-track');
