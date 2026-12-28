@@ -15,8 +15,14 @@
         '.bh-panel .bh-cm .bh-text{text-align:left;overflow-wrap:anywhere;padding-right:4px}' +
         '.bh-panel .bh-cm .bh-text *{max-width:100%;margin-right:0!important;text-indent:0!important;white-space:normal!important}' +
         '.bh-panel .bh-cm .bh-text p,.bh-panel .bh-cm .bh-text div,.bh-panel .bh-editing .re-editor p{margin:0 0 .2em!important}' +
-        '.bh-panel .bh-cm .bh-text p+br,.bh-panel .bh-cm .bh-text br+br,.bh-panel .bh-cm .bh-text p:empty{display:none}' +
         '.bh-panel .bh-cm .bh-track{clip-path:inset(-20px 2px -600px 0)}.bh-panel .bh-cm .bh-title-row{padding-right:4px}' +
+        (function () {
+            var both = function (sel) { return ['.bh-panel .bh-cm .bh-text', '.be .be-doc'].map(function (r) { return r + sel; }).join(','); };
+            return both('') + '{font-family:Eczar,"Noto Serif Devanagari",serif!important;font-size:17px!important;line-height:1.75!important;text-align:left;color:#241a16;overflow-wrap:anywhere}' +
+                both(' p') + ',' + both(' div') + '{margin:0 0 .2em!important}' +
+                both(' h2') + '{font:700 1.4em/1.5 Eczar,serif;margin:.4em 0;color:inherit}' + both(' h3') + ',' + both(' h4') + '{font:700 1.15em/1.5 Eczar,serif;margin:.3em 0;color:inherit}' +
+                both(' blockquote') + '{margin:.4em 0;padding-left:12px;border-left:4px solid #e3c9b8}';
+        })() +
         '.bh-form button{font:inherit;padding:6px 14px;margin:4px 6px 4px 0;border:1px solid #c9ab8a;border-radius:999px;background:#fffaf2;color:#5c2f26;cursor:pointer}' +
         '.bh-an-pen{margin-left:auto;width:40px;height:40px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;border:1px solid #c9ab8a;border-radius:50%;background:#fffaf2;color:#5c2f26;cursor:pointer}.bh-an-pen svg{width:20px;height:20px}' +
         '.bh-anv-body p,.bh-anv-body div{margin:0 0 .2em}' +
@@ -84,6 +90,11 @@
         }
         var out = document.createElement('div');
         walk(doc.body, out);
+        var BLOCK = /^(P|DIV|UL|OL|TABLE|H\d|BLOCKQUOTE)$/;
+        out.querySelectorAll('br').forEach(function (br) {
+            var prev = br.previousSibling, next = br.nextSibling;
+            if ((prev && BLOCK.test(prev.nodeName)) && (!next || BLOCK.test(next.nodeName))) br.remove();
+        });
         return out.innerHTML;
     }
 
