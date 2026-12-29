@@ -125,6 +125,12 @@
         window.BHEditor.open({
             name: old ? old.name : '', html: old ? asHtml(old.text) : '', clean: clean,
             key: s + '.' + a + '.' + n + '.' + (old ? old.name : 'नयाँ'),
+            remove: old ? function () {
+                return save(s, a, n, function (list) {
+                    var i = list.map(function (x) { return x.name; }).indexOf(old.name);
+                    if (i >= 0) list.splice(i, 1);
+                }).then(function (list) { verse.commentaries = list; document.dispatchEvent(new CustomEvent('bh:verse')); });
+            } : null,
             save: function (nm, html) {
                 return save(s, a, n, function (list) {
                     var names = list.map(function (x) { return x.name; }), i = old ? names.indexOf(old.name) : -1, j = names.indexOf(nm);
@@ -178,16 +184,10 @@
         panel.querySelectorAll('.bh-adm, .bh-add').forEach(function (x) { x.remove(); });
         if (!creds()) return;
         var box = el('div', '', 'bh-card bh-adm'); box.style.display = 'none';
-        function toggle() {
-            var open = box.querySelector('.bh-form');
-            if (open) open.remove(); else form(box, BH);
-            box.style.display = open ? 'none' : '';
-            if (!open) box.scrollIntoView({ block: 'center', behavior: 'smooth' });
-        }
         function plus() {
             var p = el('button', '+', 'bh-more bh-add'); p.type = 'button';
-            p.title = 'व्याख्या थप्ने वा हटाउने'; p.setAttribute('aria-label', p.title);
-            p.style.fontSize = '1.4rem'; p.addEventListener('click', toggle); return p;
+            p.title = 'नयाँ व्याख्या थप्ने'; p.setAttribute('aria-label', p.title);
+            p.style.fontSize = '1.4rem'; p.addEventListener('click', function (e) { e.stopPropagation(); openEditor(BH, null); }); return p;
         }
         panel.querySelectorAll('.bh-acts').forEach(function (acts) { acts.insertBefore(plus(), acts.querySelector('.bh-edit') || acts.firstChild); });
         var row = panel.querySelector('.bh-an-row');

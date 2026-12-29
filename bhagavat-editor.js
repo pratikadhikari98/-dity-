@@ -47,7 +47,8 @@
         '.be .be-panel select{flex:0 0 auto;width:8.5em;height:40px}.be .be-panel input[type=color]{flex:0 0 44px;width:44px;height:40px}',
         '.be-panel .be-label{flex:0 0 auto;margin:0 2px;font-weight:700}',
         '.be-tools.view .be-panel>:not([aria-label="पूर्वावलोकन"]){opacity:.35;pointer-events:none}',
-        '.be-page{padding-top:2px}'
+        '.be-page{padding-top:2px}',
+        '.be .be-panel button.be-wide{flex:0 0 auto;width:auto;padding:0 12px;color:#b3261e;white-space:nowrap}'
     ].join('');
     document.head.appendChild(css);
 
@@ -220,6 +221,16 @@
         });
         var eye = btn('eye', 'पूर्वावलोकन', function () { var on = doc.contentEditable === 'true'; doc.contentEditable = String(!on); eye.classList.toggle('on', on); tools.classList.toggle('view', on); msg.textContent = on ? 'पूर्वावलोकन' : 'सम्पादन'; });
 
+        if (o.remove) {
+            var del = el('button', 'be-wide', 'यो व्याख्या हटाउने'); panel.appendChild(del);
+            del.addEventListener('click', function () {
+                if (!confirm('यो व्याख्या सधैँका लागि हटाउने?')) return;
+                del.disabled = true; msg.textContent = 'हट्दैछ…';
+                o.remove().then(function () { saved = true; try { localStorage.removeItem(draftKey); } catch (e) {} close(); })
+                    .catch(function (e) { del.disabled = false; msg.textContent = e.message; });
+            });
+        }
+
         function states() {
             if (!doc.contains(getSelection().anchorNode)) return;
             keep(); showSize(); tools.querySelectorAll('[data-state]').forEach(function (b) { b.classList.toggle('on', document.queryCommandState(b.dataset.state)); });
@@ -261,7 +272,7 @@
                 foot.appendChild(use);
             }
         } catch (e) {}
-        words(); doc.focus();
+        words(); (name.value ? doc : name).focus();
     }
     window.BHEditor = { open: open };
 })();
