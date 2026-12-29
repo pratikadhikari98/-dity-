@@ -1309,3 +1309,5 @@ html[data-vs="book"] .news-page-inner { min-height: 100vh; }
 /* तलको पट्टी: दुवै छेउ नछुने, अलि माथि उठेको, हल्का ब्लर र पारदर्शी पृष्ठभूमि */
 #bookNav.bn-wrap { left: 8px; right: 8px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); padding: 8px; border-radius: 14px; background: rgba(250,241,236,.3); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 #bookNav.bn-wrap.bn-hide { transform: translateY(calc(100% + 24px)); }
+#bookNav.bn-wrap { border: 1px solid rgba(147,84,71,.28); }
+#bookNav.bn-wrap { left: 20px; right: 20px; padding-left: 6px; padding-right: 6px; }
