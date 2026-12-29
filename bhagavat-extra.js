@@ -17,13 +17,13 @@
         '.bh-panel .bh-cm .bh-text p,.bh-panel .bh-cm .bh-text div,.bh-panel .bh-editing .re-editor p{margin:0 0 .2em!important}' +
         // शीर्षक पट्टी स्क्रोल नहुने (sticky): त्यसका लागि track मा overflow राख्नु हुँदैन, छानिएको slide मात्र देखिने
         '.bh-panel .bh-cm .bh-track{display:block;overflow:visible;height:auto!important;transition:none}.bh-panel .bh-cm .bh-slide:not(.on):not(:only-child){display:none}' +
-        '#bookEmbedSection.bk-bh #bookStick::before{top:-14px}#bookEmbedSection .bh-panel{margin-top:0}.bh-panel>.bh-card.bh-cm{padding-top:0;border:0;box-shadow:none;background:linear-gradient(transparent 49px,#fff 49px)}.bh-panel .bh-cm .bh-menu{top:calc(100% + 4px);right:4px}' +
+        '#bookEmbedSection.bk-bh #bookStick::before{top:-14px}#bookEmbedSection .bh-panel{margin-top:0}.bh-panel>.bh-card.bh-cm{padding-top:0;border:0;box-shadow:none;background:#fff}.bh-panel .bh-cm .bh-menu{top:calc(100% + 4px);right:4px}' +
         // शीर्षक पट्टी (अन्वय र व्याख्या दुवै): तलको नेभिगेसन पट्टीकै शैली
         (function () {
             var row = function (x) { return ['.bh-title-row', '.bh-an-row'].map(function (r) { return '.bh-panel .bh-cm ' + r + (x || ''); }).join(','); };
             return row() + '{position:sticky;top:calc(var(--bh-st,110px) - 1px);z-index:5;box-sizing:border-box;min-height:50px;margin:0 -16px;padding:6px 7px;gap:8px;border:1px solid transparent;background:none}' +
                 // पछाडि पृष्ठभूमिकै रङ (पाठको सेतो भाग सरेको नदेखियोस्), त्यसमाथि पट्टी
-                row('::before') + '{content:"";position:absolute;z-index:-2;pointer-events:none;top:-1px;bottom:-15px;left:-9px;right:-9px;background:linear-gradient(#faf1ec,#faf1ec) top/100% calc(100% - 14px) no-repeat,radial-gradient(circle at 100% 100%,transparent 13.5px,#faf1ec 14px) left 8px bottom/14px 14px no-repeat,radial-gradient(circle at 0 100%,transparent 13.5px,#faf1ec 14px) right 8px bottom/14px 14px no-repeat}' +
+                row('::before') + '{content:"";position:absolute;z-index:-2;pointer-events:none;top:-1px;bottom:15px;left:-9px;right:-9px;background:#faf1ec}' +
                 row('::after') + '{content:"";position:absolute;z-index:-1;inset:-1px;border:1px solid rgba(147,84,71,.45);border-radius:14px;background:linear-gradient(180deg,#fff,#f8f1ee)}' +
                 '@media(max-width:640px){#bookEmbedSection .bh-panel>.bh-card.bh-cm{width:auto;margin-left:calc(50% - 50vw + 8px);margin-right:calc(50% - 50vw + 8px)}' + row() + '{margin-left:calc(50% - 50vw + 8px);margin-right:calc(50% - 50vw + 8px)}}' +
                 '.bh-panel .bh-cm .bh-an-row .bh-nav{order:1}.bh-panel .bh-cm .bh-an-row .bh-add,.bh-panel .bh-cm .bh-an-row .bh-an-pen,.bh-panel .bh-cm .bh-an-row .bh-more{order:2}' +
