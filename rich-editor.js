@@ -104,10 +104,16 @@ function reLoad(raw) {
       buf = [];
       if (html.replace(/<[^>]*>/g, '').trim()) out.push(rePara(html, al));
     };
-    nodes.forEach(n => {
+    const walk = list => list.forEach(n => {
       if (n.nodeType === 1 && n.tagName === 'IMG') { flush(); out.push(reImgBlock(n.getAttribute('src') || '', al)); }
-      else buf.push(n);
+      else if (n.nodeType === 1 && /^(P|DIV|H[1-6]|UL|OL|LI|BLOCKQUOTE|TABLE|TBODY|THEAD|TR)$/.test(n.tagName)) {
+        flush();
+        const prev = al, a = n.style.textAlign;
+        if (/^(left|center|right)$/.test(a)) al = a;
+        walk(Array.from(n.childNodes)); flush(); al = prev;
+      } else buf.push(n);
     });
+    walk(nodes);
     flush();
   });
   return out.join('');
@@ -170,6 +176,9 @@ function makeRichEditor(opts) {
         '<button type="button" data-c="justifyCenter">↔ बीचमा</button>' +
         '<button type="button" data-c="justifyRight">➡ दायाँ</button>' +
         '<button type="button" data-c="justifyFull">☰ सामान्य</button>' : '') +
+      '<span class="re-sep"></span>' +
+      ['।', '॥', 'ऽ'].map(ch => '<button type="button" data-c="ins" data-ch="' + ch + '" title="' + ch + ' थप्नुहोस्">' + ch + '</button>').join('') +
+      '<button type="button" data-c="selectAll" title="सबै छान्नुहोस्">सबै</button>' +
       '<span class="re-sep"></span>' +
       (opts.upload ? '<button type="button" data-c="photo">📷 फोटो</button>' : '') +
       '<button type="button" data-c="undo" title="Undo">↶</button>' +
@@ -297,7 +306,7 @@ function makeRichEditor(opts) {
     changed();
   }
   ed._reUpdate = () => {
-    ['bold', 'italic', 'underline', 'strikeThrough'].forEach(c => {
+    ['bold', 'italic', 'underline', 'strikeThrough', 'justifyLeft', 'justifyCenter', 'justifyRight', 'justifyFull'].forEach(c => {
       const b = root.querySelector('.re-toolbar [data-c=' + c + ']');
       let on = false; try { on = document.queryCommandState(c); } catch (e) {}
       if (b) b.classList.toggle('on', on);
@@ -319,6 +328,8 @@ function makeRichEditor(opts) {
     if (c === 'sizeUp' || c === 'sizeDown') { resize(c === 'sizeUp' ? 1 : -1); return; }
     if (c === 'photo') { fileInput.click(); return; }
     if (c === 'clear') { exec('removeFormat'); return; }
+    if (c === 'ins') { exec('insertText', b.dataset.ch); return; }
+    if (c === 'selectAll') { restore(); document.execCommand('selectAll'); return; }
     if (c === 'undo' || c === 'redo') { exec(c); return; }
     exec(c, null, /^justify/.test(c));
   });
@@ -329,11 +340,11 @@ function makeRichEditor(opts) {
     const f = fileInput.files[0];
     if (!f) return;
     const btn = root.querySelector('[data-c=photo]'); if (!btn || !opts.upload) return;
-    const label = btn.textContent;
+    const label = btn.innerHTML;
     btn.textContent = 'अपलोड हुँदैछ...'; btn.disabled = true;
     try { insertImage(await opts.upload(f)); }
     catch (err) { alert('फोटो अपलोड गर्न सकिएन: ' + err.message); }
-    finally { btn.textContent = label; btn.disabled = false; fileInput.value = ''; }
+    finally { btn.innerHTML = label; btn.disabled = false; fileInput.value = ''; }
   });
   ed.addEventListener('focus', () => { try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) {} });
   ed.addEventListener('input', () => { ensureBlock(); changed(); });

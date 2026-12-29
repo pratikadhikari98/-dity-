@@ -627,7 +627,7 @@ textarea.preeti-input { font-family: 'Ananda Devanagari Round', sans-serif; font
   <div class="status" id="newsStatus"></div>
 </div>
 
-<script src="rich-editor.js?v=3"></script>
+<script src="rich-editor.js?v=4"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 
@@ -1001,7 +1001,7 @@ $('likesSaveBtn').addEventListener('click', async () => {
 });
 
 // ═══════════════ RICH (WYSIWYG) EDITOR — कोड नदेखिने, real-time ═══════════════
-// RICH EDITOR: rich-editor.js मा सारिएको
+// RICH EDITOR: rich-editor.js?v=4 मा सारिएको
 async function reUploadImage(file) {
   let path;
   await runGithubTask([async () => { path = await ghUploadImage(file); }], 'भित्री फोटो अपलोड हुँदै…', 'भित्री फोटो अपलोड भयो', { watch: false });

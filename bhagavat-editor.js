@@ -38,7 +38,16 @@
         '.be-doc p,.be-doc div{margin:0 0 .2em}.be-doc ul{list-style:disc;padding-left:1.4em}.be-doc ol{list-style:decimal;padding-left:1.6em}',
         '.be-doc table{border-collapse:collapse;max-width:100%}.be-doc td,.be-doc th{border:1px solid #c9ab8a;padding:4px 6px;min-width:40px}',
         '.be-doc a{color:#0b4ea2}.be-doc hr{border:0;border-top:2px solid #e3c9b8}',
-        '.be-doc blockquote{margin:.4em 0;padding-left:12px;border-left:4px solid #e3c9b8;color:#0b4ea2}'
+        '.be-doc blockquote{margin:.4em 0;padding-left:12px;border-left:4px solid #e3c9b8;color:#0b4ea2}',
+        '.be-tools{margin:6px 8px;padding:6px;border:1px solid rgba(147,84,71,.45);border-radius:14px;background:linear-gradient(180deg,#fff,#f8f1ee);box-shadow:0 4px 12px rgba(92,47,38,.12)}',
+        '.be-tabs{margin-bottom:6px}',
+        '.be .be-panel{display:flex;gap:7px;overflow-x:auto;padding:3px 2px;scrollbar-width:none;align-items:center}.be .be-panel[hidden]{display:none}.be-panel::-webkit-scrollbar{display:none}',
+        '.be .be-panel button{flex:0 0 40px;width:40px;height:40px;min-width:40px;color:#935447;border:1px solid transparent;border-color:rgba(151,85,72,.14) rgba(151,85,72,.45) rgba(151,85,72,.55) rgba(151,85,72,.14);border-radius:13px;background:linear-gradient(135deg,#f3edeb,#fffdfc 70%);box-shadow:inset 3px 3px 6px rgba(92,47,38,.11),inset -2px -2px 3px #fff}',
+        '.be .be-panel button.on{background:#935447;color:#fff}',
+        '.be .be-panel select{flex:0 0 auto;width:8.5em;height:40px}.be .be-panel input[type=color]{flex:0 0 44px;width:44px;height:40px}',
+        '.be-panel .be-label{flex:0 0 auto;margin:0 2px;font-weight:700}',
+        '.be-tools.view .be-panel>:not([aria-label="पूर्वावलोकन"]){opacity:.35;pointer-events:none}',
+        '.be-page{padding-top:2px}'
     ].join('');
     document.head.appendChild(css);
 
@@ -71,7 +80,7 @@
         doc.dataset.hint = 'यहाँ लेख्नुहोस् वा Google Docs बाट पेस्ट गर्नुहोस्';
         doc.innerHTML = o.html || '';
         var count = el('span'), msg = el('span'); msg.setAttribute('role', 'status'); foot.append(count, msg);
-        var draftKey = 'bhDraft_' + o.key, range = null, dirty = false, timer, plainPaste = false;
+        var draftKey = 'bhDraft_' + o.key, range = null, dirty = false, timer, plainPaste = false, saved = false;
 
         function mark() { if (window.Highlight && CSS.highlights) { if (range && !range.collapsed) CSS.highlights.set('bhsel', new Highlight(range)); else CSS.highlights.delete('bhsel'); } }
         function keep() { var s = getSelection(); if (s.rangeCount && doc.contains(s.anchorNode) && doc.contains(s.focusNode)) { range = s.getRangeAt(0).cloneRange(); mark(); } }
@@ -82,8 +91,9 @@
         function words() { var t = doc.innerText.trim(); count.textContent = (t ? t.split(/\s+/).length : 0) + ' शब्द · ' + t.length + ' अक्षर'; }
         function changed() {
             dirty = true; words(); clearTimeout(timer);
-            timer = setTimeout(function () { try { localStorage.setItem(draftKey, JSON.stringify({ name: name.value, html: doc.innerHTML })); msg.textContent = 'मस्यौदा सुरक्षित'; } catch (e) {} }, 700);
+            timer = setTimeout(draft, 700);
         }
+        function draft() { try { localStorage.setItem(draftKey, JSON.stringify({ name: name.value, html: doc.innerHTML })); msg.textContent = 'मस्यौदा सुरक्षित'; } catch (e) {} }
 
         // execCommand को साइज 7 लाई अस्थायी चिनो बनाएर छानिएको px साइज राख्ने
         var pendingSize = null;
@@ -208,7 +218,7 @@
                 msg.textContent = n + ' ठाउँमा फेरियो'; if (n) changed();
             });
         });
-        var eye = btn('eye', 'पूर्वावलोकन', function () { var on = doc.contentEditable === 'true'; doc.contentEditable = String(!on); eye.classList.toggle('on', on); msg.textContent = on ? 'पूर्वावलोकन' : 'सम्पादन'; });
+        var eye = btn('eye', 'पूर्वावलोकन', function () { var on = doc.contentEditable === 'true'; doc.contentEditable = String(!on); eye.classList.toggle('on', on); tools.classList.toggle('view', on); msg.textContent = on ? 'पूर्वावलोकन' : 'सम्पादन'; });
 
         function states() {
             if (!doc.contains(getSelection().anchorNode)) return;
@@ -217,6 +227,7 @@
         document.addEventListener('selectionchange', states);
         doc.addEventListener('input', function () { if (pendingSize !== null) applySize(); changed(); });
         name.addEventListener('input', changed);
+        root.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); if (!saveBtn.disabled) saveBtn.click(); } });
         doc.addEventListener('paste', function (e) {
             var d = e.clipboardData; if (!d) return;
             var h = !plainPaste && d.getData('text/html');
@@ -225,16 +236,19 @@
         });
 
         var oldOverflow = document.body.style.overflow;
-        function close() { if (window.CSS && CSS.highlights) CSS.highlights.delete('bhsel'); clearTimeout(timer); document.removeEventListener('selectionchange', states); document.body.style.overflow = oldOverflow; document.documentElement.classList.remove('be-lock'); root.remove(); }
+        function close() { if (dirty && !saved) draft(); if (window.CSS && CSS.highlights) CSS.highlights.delete('bhsel'); clearTimeout(timer); document.removeEventListener('selectionchange', states); document.body.style.overflow = oldOverflow; document.documentElement.classList.remove('be-lock'); root.remove(); }
         back.addEventListener('click', function () {
-            if (dirty && back.textContent === '✕') { back.textContent = 'छोड्ने?'; setTimeout(function () { back.textContent = '✕'; }, 3000); return; }
+            if (dirty && !back.dataset.ask) {
+                back.dataset.ask = '1'; back.textContent = 'छोड्ने?'; msg.textContent = 'सेभ भएको छैन — छोड्न फेरि थिच्नुहोस्';
+                setTimeout(function () { delete back.dataset.ask; back.innerHTML = svg('close'); }, 3000); return;
+            }
             close();
         });
         saveBtn.addEventListener('click', function () {
             var n = name.value.trim(), h = doc.textContent.trim() ? o.clean(doc.innerHTML) : '';
             if (!n || !h) { msg.textContent = 'नाम र व्याख्या दुवै लेख्नुहोस्'; return; }
             saveBtn.disabled = true; msg.textContent = 'सेभ हुँदैछ…';
-            o.save(n, h).then(function () { try { localStorage.removeItem(draftKey); } catch (e) {} close(); })
+            o.save(n, h).then(function () { saved = true; try { localStorage.removeItem(draftKey); } catch (e) {} close(); })
                 .catch(function (e) { saveBtn.disabled = false; msg.textContent = e.message; });
         });
 
