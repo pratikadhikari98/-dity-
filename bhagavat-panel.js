@@ -84,6 +84,15 @@
     // अन्वय: सादा पाठ (पुरानो HTML भए ट्याग हटाएर)
     function plain(txt) { var d = document.createElement('div'); d.innerHTML = String(txt); return tidy((d.textContent || '').replace(/\s+/g, ' ').trim()); }
 
+    // व्याख्याको शीर्षक पट्टी टाँसिने उचाइ: टाँसिएको किताबको ठीक मुनि
+    function stickTop() {
+        var st = document.getElementById('bookStick'); if (!st) return;
+        var cs = getComputedStyle(st), top = cs.position === 'sticky' ? (parseFloat(cs.top) || 0) + st.offsetHeight : 44;
+        document.documentElement.style.setProperty('--bh-st', Math.round(top) + 'px');
+    }
+    window.addEventListener('resize', stickTop);
+    window.addEventListener('scroll', stickTop, { passive: true });
+
     function card(heading, cls) { var c = el('div', 'bh-card' + (cls ? ' ' + cls : '')); if (heading) c.appendChild(el('h3', '', heading)); return c; }
 
     // कार्डको सुरु टाँसिएको किताबको ठीक मुनि ल्याउने (किताब टाँसिएको छ र कार्डको सुरु माथि छुटेको छ भने मात्र)
@@ -289,12 +298,11 @@
             if (instant) { void track.offsetHeight; track.style.transition = ''; }
         }
         function setActive(i, user) {
-            idx = i; chosen = cms[i].name; fitHeight(user);
+            idx = i; chosen = cms[i].name; slides.forEach(function (s, k) { s.classList.toggle('on', k === i); }); stickTop();
             if (user) scrollUnderBook(c);
         }
         function go(i) {
             i = Math.max(0, Math.min(cms.length - 1, i));
-            track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' });
             setActive(i, true);
         }
         track.addEventListener('scroll', function () {

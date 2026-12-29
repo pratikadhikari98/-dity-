@@ -15,7 +15,11 @@
         '.bh-panel .bh-cm .bh-text{text-align:left;overflow-wrap:anywhere;padding-right:4px}' +
         '.bh-panel .bh-cm .bh-text *{max-width:100%;margin-right:0!important;text-indent:0!important;white-space:normal!important}' +
         '.bh-panel .bh-cm .bh-text p,.bh-panel .bh-cm .bh-text div,.bh-panel .bh-editing .re-editor p{margin:0 0 .2em!important}' +
-        '.bh-panel .bh-cm .bh-track{clip-path:inset(-20px 2px -600px 0)}.bh-panel .bh-cm .bh-title-row{padding-right:4px}' +
+        // शीर्षक पट्टी स्क्रोल नहुने (sticky): त्यसका लागि track मा overflow राख्नु हुँदैन, छानिएको slide मात्र देखिने
+        '.bh-panel .bh-cm .bh-track{display:block;overflow:visible;height:auto!important;transition:none}.bh-panel .bh-cm .bh-slide:not(.on){display:none}' +
+        '#bookEmbedSection .bh-panel{margin-top:2px}.bh-panel>.bh-card.bh-cm{padding-top:4px}' +
+        '.bh-panel .bh-cm .bh-title-row{position:sticky;top:var(--bh-st,110px);z-index:5;background:#fff;margin:0 0 6px;padding:6px 4px 6px 0}' +
+        '.bh-panel .bh-cm .bh-title-row h3{font-size:.98rem}' +
         (function () {
             var both = function (sel) { return ['.bh-panel .bh-cm .bh-text', '.be .be-doc'].map(function (r) { return r + sel; }).join(','); };
             return both('') + '{font-family:Eczar,"Noto Serif Devanagari",serif!important;font-size:17px!important;line-height:1.75!important;text-align:left;color:#241a16;overflow-wrap:anywhere}' +
