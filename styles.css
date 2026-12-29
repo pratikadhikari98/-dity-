@@ -1269,24 +1269,25 @@ html[data-vs="book"] .news-page-inner { min-height: 100vh; }
 /* प्रतीक साहित्य सङ्ग्रह शीर्षकको रङ — पोस्ट आइकनकै जस्तो */
 .tc-heading .preeti-title { color: var(--blue-mid); }
 
-/* किताब नियन्त्रण — glass run bar शैली: चाँदी खोल, भित्र दूधे काँचको bar, खाल्डोमा बसेका key; थिच्दा हल्का सानो */
-#bookNav .bn-row-zip .bn-btn { border: 0; color: #111; background: linear-gradient(115deg, #dbe6ea, #eceef0 45%, #c9cacd);
-  box-shadow: inset 0 2px 1px #fff, inset 0 -2px 2px #9a9fae, 0 0 0 1px #eef0f3, 0 0 0 2px #596070, 0 4px 6px #2b315055; transition: transform .12s; }
-#bookNav .bn-row-zip .bn-btn:active { transform: scale(.96); }
-#bookNav .bn-row-zip .bn-btn.is-on { background: linear-gradient(115deg, #6d7490, #3f4360); color: #fff; }
-#bookNav .bn-zip-track { background-color: #fff; box-shadow: inset 0 2px 5px #2b315055; background-image: repeating-linear-gradient(90deg, #9ba2b5 0 2px, transparent 2px 6px); background-size: 100% 8px; background-position: 0 8px; }
-#bookNav .bn-zip-fill { background-image: repeating-linear-gradient(90deg, #3f4360 0 2px, transparent 2px 6px); background-size: 100% 8px; background-position: 0 8px; }
-#bookNav .bn-zip-pull { color: #111; border: 0; background: linear-gradient(115deg, #dbe6ea, #eceef0 45%, #c9cacd); box-shadow: inset 0 2px 1px #fff, 0 0 0 2px #596070, 0 4px 6px #2b315055; }
-#bookNav .bn-zip.is-drag .bn-zip-pull { color: #111; transform-origin: center; }
-#bookNav .bn-row-zip .bn-input { background: #fff; color: #111; }
-#bookNav .bn-row-zip .bn-go-icon { color: #111; }
-/* Run button जस्तै: धातुको खाल्डो (बाहिर) + भित्र बसेको key (::before) */
-#bookNav .bn-row-zip { gap: 5px; }
-#bookNav .bn-row-zip .bn-btn, #bookNav .bn-zip-pull { isolation: isolate; border: 0; border-radius: 14px;
-  background: linear-gradient(160deg, #596070, #eef0f3 30%, #fff 60%, #3c415c); box-shadow: inset 0 3px 5px #222a4499, 0 1px 0 #fff; }
-#bookNav .bn-row-zip .bn-btn::before, #bookNav .bn-zip-pull::before { content: ''; position: absolute; z-index: -1; inset: 3px; border-radius: 11px;
-  background: linear-gradient(115deg, #dbe6ea, #eceef0 45%, #c9cacd); box-shadow: inset 0 2px 1px #fff, inset 0 -2px 2px #9a9fae, 0 3px 3px #2b315066; transition: transform .12s; }
-#bookNav .bn-row-zip .bn-btn:active { transform: none; box-shadow: inset 0 3px 5px #222a4499, 0 1px 0 #fff; }
-#bookNav .bn-row-zip .bn-btn:active::before, #bookNav .bn-row-zip .bn-btn:active svg { transform: scale(.94); }
-#bookNav .bn-row-zip .bn-btn.is-on { background: linear-gradient(160deg, #596070, #eef0f3 30%, #fff 60%, #3c415c); }
-#bookNav .bn-row-zip .bn-btn.is-on::before { background: linear-gradient(115deg, #6d7490, #3f4360); box-shadow: inset 0 2px 3px #0006; }
+/* किताब नियन्त्रण — शास्त्री पोर्टलको select पट्टी जस्तै: पातलो रेखाको capsule, भित्र धसिएका गोलो-कुने button */
+#bookNav .bn-row-zip { gap: 5px; padding: 6px 8px; border-radius: 999px; background: #fffdfc; border: 1px solid var(--blue-mid); box-shadow: 0 6px 18px rgba(92,47,38,.16); }
+#bookNav .bn-row-zip .bn-btn, #bookNav .bn-zip-pull { color: var(--blue-mid); background: #fffaf7; border: 1px solid var(--blue-mid); border-radius: 12px;
+  box-shadow: inset 2px 2px 5px rgba(92,47,38,.16), inset -2px -2px 4px #fff; }
+#bookNav .bn-row-zip .bn-btn:active { transform: scale(.94); }
+#bookNav .bn-row-zip .bn-btn.is-on { background: var(--blue-mid); color: #fff; }
+#bookNav #bnNext { margin-right: 6px; position: relative; }
+#bookNav #bnNext::after { content: ''; position: absolute; right: -7px; top: 3px; bottom: 3px; width: 1px; background: rgba(92,47,38,.22); }
+#bookNav .bn-row-zip .bn-jump { border-left: 1px solid rgba(92,47,38,.22) !important; padding-left: 6px !important; border-radius: 0; }
+#bookNav .bn-row-zip .bn-input, #bookNav .bn-row-zip .bn-go-icon { color: var(--blue-mid); border: 1px solid var(--blue-mid); background: #fffaf7; box-shadow: inset 2px 2px 5px rgba(92,47,38,.16); }
+/* थोप्ला, गोलाइ र धसाइ — फोटोको अनुपातमा */
+#bookNav .bn-row-zip::before { content: ''; flex: 0 0 11px; height: 28px; background: radial-gradient(circle, #9b8a86 2px, transparent 2.4px) 0 0 / 6px 7px; }
+#bookNav .bn-row-zip { padding: 7px 9px; }
+#bookNav .bn-row-zip .bn-btn, #bookNav .bn-zip-pull { width: 36px; height: 36px; flex-basis: 36px; border-radius: 13px; border-color: rgba(151,85,72,.65);
+  background: linear-gradient(135deg, #f3edeb, #fffdfc 70%); box-shadow: inset 3px 3px 6px rgba(92,47,38,.11), inset -2px -2px 3px #fff, 0 0 0 1px #fff; }
+#bookNav .bn-zip-pull { margin-top: -18px; }
+#bookNav .bn-row-zip .bn-btn svg { stroke-width: 2.3; }
+/* घेरा पूरै रङ्गीन होइन: माथि-बायाँ सेतो, तल-दायाँ मात्र हल्का रेखा */
+#bookNav .bn-row-zip, #bookNav .bn-row-zip .bn-btn, #bookNav .bn-zip-pull, #bookNav .bn-row-zip .bn-input, #bookNav .bn-row-zip .bn-go-icon {
+  border: 1px solid transparent; border-right-color: rgba(151,85,72,.45); border-bottom-color: rgba(151,85,72,.55); border-top-color: rgba(151,85,72,.14); border-left-color: rgba(151,85,72,.14); }
+/* तलको गोलो पृष्ठभूमि पट्टी हटाइयो */
+#bookNav .bn-row-zip { background: none; border: 0; box-shadow: none; border-radius: 0; padding: 0; }
