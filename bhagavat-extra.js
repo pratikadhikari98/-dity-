@@ -17,9 +17,12 @@
         '.bh-panel .bh-cm .bh-text p,.bh-panel .bh-cm .bh-text div,.bh-panel .bh-editing .re-editor p{margin:0 0 .2em!important}' +
         // शीर्षक पट्टी स्क्रोल नहुने (sticky): त्यसका लागि track मा overflow राख्नु हुँदैन, छानिएको slide मात्र देखिने
         '.bh-panel .bh-cm .bh-track{display:block;overflow:visible;height:auto!important;transition:none}.bh-panel .bh-cm .bh-slide:not(.on){display:none}' +
-        '#bookEmbedSection .bh-panel{margin-top:2px}.bh-panel>.bh-card.bh-cm{padding-top:4px}' +
-        '.bh-panel .bh-cm .bh-title-row{position:sticky;top:var(--bh-st,110px);z-index:5;background:#fff;margin:0 0 6px;padding:6px 4px 6px 0}' +
-        '.bh-panel .bh-cm .bh-title-row h3{font-size:.98rem}' +
+        '#bookEmbedSection .bh-panel{margin-top:0}.bh-panel>.bh-card.bh-cm{padding-top:0}' +
+        '.bh-panel .bh-cm .bh-title-row{position:sticky;top:var(--bh-st,110px);z-index:5;isolation:isolate;margin:0 -10px 8px;padding:7px 10px 7px 14px;min-height:46px;box-sizing:border-box;border:0;border-radius:15px 15px 0 0;background:linear-gradient(135deg,#7a4238,#5c2f26);box-shadow:inset 0 -2px 0 #d9a86c,0 6px 12px -8px rgba(92,47,38,.6)}' +
+        '.bh-panel .bh-cm .bh-title-row h3{font-size:.95rem;line-height:1.55;color:#fff6ec;letter-spacing:.01em}' +
+        '.bh-panel .bh-cm .bh-title-row h3::before{content:"";display:inline-block;width:6px;height:6px;margin-right:8px;vertical-align:middle;background:#e8bd82;transform:rotate(45deg)}' +
+        '.bh-panel .bh-cm .bh-title-row .bh-more{width:32px;height:32px;color:#fff6ec;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28)}.bh-panel .bh-cm .bh-title-row .bh-more svg{width:17px;height:17px}' +
+        '@media(min-width:641px){.bh-panel .bh-cm .bh-title-row{margin-left:-16px;margin-right:-16px}}' +
         (function () {
             var both = function (sel) { return ['.bh-panel .bh-cm .bh-text', '.be .be-doc'].map(function (r) { return r + sel; }).join(','); };
             return both('') + '{font-family:Eczar,"Noto Serif Devanagari",serif!important;font-size:17px!important;line-height:1.75!important;text-align:left;color:#241a16;overflow-wrap:anywhere}' +

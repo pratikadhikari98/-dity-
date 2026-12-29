@@ -87,8 +87,14 @@
     // व्याख्याको शीर्षक पट्टी टाँसिने उचाइ: टाँसिएको किताबको ठीक मुनि
     function stickTop() {
         var st = document.getElementById('bookStick'); if (!st) return;
-        var cs = getComputedStyle(st), top = cs.position === 'sticky' ? (parseFloat(cs.top) || 0) + st.offsetHeight : 44;
-        document.documentElement.style.setProperty('--bh-st', Math.round(top) + 'px');
+        var cs = getComputedStyle(st), top = 44;
+        if (cs.position === 'sticky') {
+            // किताब सुरुकै ठाउँमा अडिने: पहिलो स्क्रोलमा किताब र पट्टी अलिकति पनि नसरून्
+            var p = st.parentElement, y = p.getBoundingClientRect().top + window.scrollY + (parseFloat(getComputedStyle(p).paddingTop) || 0) + p.clientTop;
+            st.style.top = y + 'px';
+            top = y + st.offsetHeight + 1;
+        } else st.style.top = '';
+        document.documentElement.style.setProperty('--bh-st', top + 'px');
     }
     window.addEventListener('resize', stickTop);
     window.addEventListener('scroll', stickTop, { passive: true });
