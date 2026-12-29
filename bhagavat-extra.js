@@ -35,7 +35,7 @@
         })() +
         (function () {
             var both = function (sel) { return ['.bh-panel .bh-cm .bh-text', '.be .be-doc'].map(function (r) { return r + sel; }).join(','); };
-            return both('') + '{font-family:Eczar,"Noto Serif Devanagari",serif!important;font-size:17px!important;line-height:1.75!important;text-align:left;color:#241a16;overflow-wrap:anywhere}' +
+            return both('') + '{font-family:Eczar,"Noto Serif Devanagari",serif!important;font-size:17px!important;line-height:1.6!important;text-align:left;color:#241a16;overflow-wrap:anywhere}' +
                 both(' p') + ',' + both(' div') + '{margin:0 0 .2em!important}' +
                 both(' h2') + '{font:700 1.4em/1.5 Eczar,serif;margin:.4em 0;color:inherit}' + both(' h3') + ',' + both(' h4') + '{font:700 1.15em/1.5 Eczar,serif;margin:.3em 0;color:inherit}' +
                 both(' blockquote') + '{margin:.4em 0;padding-left:12px;border-left:4px solid #e3c9b8}';
@@ -44,7 +44,7 @@
         '.bh-an-pen{margin-left:auto;width:40px;height:40px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;border:1px solid #c9ab8a;border-radius:50%;background:#fffaf2;color:#5c2f26;cursor:pointer}.bh-an-pen svg{width:20px;height:20px}' +
         '.bh-anv-body p,.bh-anv-body div{margin:0 0 .2em}' +
         '.bh-anv .bh-anv-body,.bh-anv .bh-anv-body *{text-align:justify!important}' +   /* दुवै किनारा बराबर; ब्राकेट नटुक्रियोस् भनी शब्दबीच खाली बढ्न सक्छ */
-        '.bh-anv-body{white-space:pre-line;line-height:1.9;overflow-wrap:anywhere}' +
+        '.bh-anv-body{white-space:pre-line;line-height:1.65;overflow-wrap:anywhere}' +
         '.bh-anv,.bh-anv .bh-anv-body,.bh-anv h3{font-family:Eczar,"Noto Serif Devanagari",serif!important}' +
         '.bh-anv small{display:block;margin-top:8px;opacity:.7}';
     document.head.append(font, css);
