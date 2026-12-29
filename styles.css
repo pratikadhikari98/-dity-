@@ -1291,3 +1291,6 @@ html[data-vs="book"] .news-page-inner { min-height: 100vh; }
   border: 1px solid transparent; border-right-color: rgba(151,85,72,.45); border-bottom-color: rgba(151,85,72,.55); border-top-color: rgba(151,85,72,.14); border-left-color: rgba(151,85,72,.14); }
 /* तलको गोलो पृष्ठभूमि पट्टी हटाइयो */
 #bookNav .bn-row-zip { background: none; border: 0; box-shadow: none; border-radius: 0; padding: 0; }
+
+/* किताब र नियन्त्रण पट्टीबीचको खाली ठाउँ घटाइयो (पहिले 18px) */
+#bookNav.bn-wrap { margin-top: 0; }
