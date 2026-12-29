@@ -1294,3 +1294,7 @@ html[data-vs="book"] .news-page-inner { min-height: 100vh; }
 
 /* किताब र नियन्त्रण पट्टीबीचको खाली ठाउँ घटाइयो (पहिले 18px) */
 #bookNav.bn-wrap { margin-top: 0; }
+
+/* किताब पट्टी तल: तल scroll गर्दा लुक्ने, माथि गर्दा देखिने */
+#bookNav.bn-wrap { position: fixed; left: 0; right: 0; bottom: 0; margin: 0 auto; z-index: 900; padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; transition: transform .25s ease; }
+#bookNav.bn-wrap.bn-hide { transform: translateY(110%); }
