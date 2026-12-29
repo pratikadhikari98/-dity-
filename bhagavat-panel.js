@@ -160,11 +160,37 @@
     }
 
     // व्याख्याको कार्ड: श्रीधरी मूल व्याख्या सुरुमा; शीर्षकको छेउको बटनले अरू व्याख्यामा जान मिल्ने (swipe बन्द; आइकनबाट मात्र)
-    function commentCard(cms) {
+    var chosen = '';
+    function commentCard(cms, anv) {
         var c = card('', 'bh-cm'), slides = [], menuBtns = [];
         var track = el('div', 'bh-track');
         var idx = 0, timer = 0, menu = null;
+        if (anv) cms = [{ name: 'अन्वयः', anv: anv }].concat(cms);
+        var names = document.getElementById('bhNames');
+        if (!names) {   // किताबमुनि, पहिले पट्टी भएको ठाउँमा व्याख्याका नाम
+            names = el('div', 'bh-chips'); names.id = 'bhNames';
+            var nv = document.getElementById('bookNav'); if (nv) nv.parentNode.insertBefore(names, nv);
+        }
+        names.innerHTML = '';
+        var chips = cms.map(function (m, i) {
+            var b = el('button', 'bh-chip', m.name || 'व्याख्या'); b.type = 'button';
+            b.addEventListener('click', function () { go(i); }); names.appendChild(b); return b;
+        });
+        function chooser() {
+            var mb = el('button', 'bh-more'); mb.type = 'button';
+            mb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>';
+            mb.setAttribute('aria-haspopup', 'listbox'); mb.setAttribute('aria-expanded', 'false');
+            mb.setAttribute('aria-label', 'अन्वय वा व्याख्या छान्नुहोस्'); mb.title = 'अन्वय / व्याख्या';
+            mb.addEventListener('click', function (e) { e.stopPropagation(); toggleMenu(mb); });
+            menuBtns.push(mb); return mb;
+        }
         cms.forEach(function (m) {
+            if (m.anv) {
+                var a = el('div', 'bh-slide');
+                while (m.anv.firstChild) a.appendChild(m.anv.firstChild);
+                if (cms.length > 1) { var r = a.querySelector('.bh-an-row'); r.insertBefore(chooser(), r.lastChild); }
+                track.appendChild(a); slides.push(a); return;
+            }
             var s = el('div', 'bh-slide'), row = el('div', 'bh-title-row');
             row.appendChild(el('h3', '', m.name || 'व्याख्या'));
             var acts = el('div', 'bh-acts'); row.appendChild(acts);
@@ -174,14 +200,7 @@
                 (function (mm, ss, ii) { eb.addEventListener('click', function () { startEdit(ii, mm, ss); }); })(m, s, slides.length);
                 acts.appendChild(eb);
             }
-            if (cms.length > 1) {
-                var mb = el('button', 'bh-more'); mb.type = 'button';
-                mb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>';
-                mb.setAttribute('aria-haspopup', 'listbox'); mb.setAttribute('aria-expanded', 'false');
-                mb.setAttribute('aria-label', 'अरू व्याख्या छान्नुहोस्'); mb.title = 'अरू व्याख्या';
-                mb.addEventListener('click', function (e) { e.stopPropagation(); toggleMenu(mb); });
-                acts.appendChild(mb); menuBtns.push(mb);
-            }
+            if (cms.length > 1) acts.appendChild(chooser());
             s.appendChild(row);
             if (m.to > m.from) s.appendChild(el('div', 'bh-range', 'श्लोक ' + dev(m.from) + '–' + dev(m.to) + ' को साझा व्याख्या'));
             var b = el('div', 'bh-text'); b.innerHTML = richHtml(m.text); tidyNodes(b); glueDanda(b); s.appendChild(b);
@@ -253,7 +272,7 @@
                 scrollUnderBook(c); fitArea(); setTimeout(fitArea, 350);
             }).catch(function (err) { editing = false; alert(err.message); });
         }
-        if (cms.length === 1) return c;
+        if (cms.length === 1) { chips[0].classList.add('on'); return c; }
 
         function closeMenu() {
             if (menu) { menu.remove(); menu = null; }
@@ -279,7 +298,9 @@
             if (instant) { void track.offsetHeight; track.style.transition = ''; }
         }
         function setActive(i, user) {
-            idx = i; fitHeight(user);
+            idx = i; chosen = cms[i].name; fitHeight(user);
+            chips.forEach(function (b, k) { b.classList.toggle('on', k === i); });
+            names.scrollTo({ left: chips[i].offsetLeft - 12, behavior: 'smooth' });
             if (user) scrollUnderBook(c);
         }
         function go(i) {
@@ -294,12 +315,14 @@
                 if (i !== idx && i >= 0 && i < cms.length) setActive(i, true);
             }, 90);
         });
+        cms.forEach(function (m, i) { if (m.name === chosen) idx = i; });   // श्लोक फेरिए पनि उही रोजाइ
+        requestAnimationFrame(function () { track.scrollLeft = idx * track.clientWidth; setActive(idx); });
         if (window.ResizeObserver) {
             ro = new ResizeObserver(function () { track.scrollLeft = idx * track.clientWidth; fitHeight(); });
             roOn = function () { ro.observe(track); slides.forEach(function (s) { ro.observe(s); }); }; roOff = function () { ro.disconnect(); };
             roOn();
         }
-        setActive(0);
+        setActive(idx);
         return c;
     }
 
@@ -346,8 +369,8 @@
         // श्रीधरस्वामीको व्याख्या सधैं पहिलो
         var main = cms.filter(function (c) { return /श्रीधर/.test(c.name || ''); });
         cms = main.concat(cms.filter(function (c) { return main.indexOf(c) < 0; }));
-        if (v) panel.appendChild(anvayaCard(BH, v));
-        if (cms.length) panel.appendChild(commentCard(cms));
+        var anv = v ? anvayaCard(BH, v) : null;
+        if (anv || cms.length) panel.appendChild(commentCard(cms, anv));
         panel.hidden = false;
         if (userChange && panel.firstElementChild) scrollUnderBook(panel.firstElementChild);
     }

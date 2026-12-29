@@ -1298,3 +1298,12 @@ html[data-vs="book"] .news-page-inner { min-height: 100vh; }
 /* किताब पट्टी तल: तल scroll गर्दा लुक्ने, माथि गर्दा देखिने */
 #bookNav.bn-wrap { position: fixed; left: 0; right: 0; bottom: 0; margin: 0 auto; z-index: 900; padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; transition: transform .25s ease; }
 #bookNav.bn-wrap.bn-hide { transform: translateY(110%); }
+
+/* भागवत: #bookStick को clip-path ले तलको पट्टी काटिदिन्थ्यो; पूरा-चौडाइ पृष्ठभूमि अब ::before बाट */
+#bookEmbedSection.bk-bh #bookStick { clip-path: none !important; box-shadow: none !important; }
+#bookEmbedSection.bk-bh #bookStick::before { content: ''; position: absolute; z-index: -1; top: 0; bottom: 0; left: calc(50% - 50vw); width: 100vw; background: #faf1ec; }
+#bookEmbedSection.bk-bh .bn-row-zip .bn-btn { width: 36px; height: 36px; flex-basis: 36px; border-radius: 13px; }
+/* तलको पट्टीमुनि अक्षर नदेखियोस्: सिधा (गोलो नभएको) पृष्ठभूमि */
+#bookNav.bn-wrap { max-width: none; background: #faf1ec; box-shadow: 0 -4px 12px rgba(92,47,38,.12); }
+#bookNav.bn-wrap > .bn-row, #bookNav.bn-wrap > .bn-panel { max-width: 560px; margin-left: auto; margin-right: auto; }
+#bhNames { position: relative; margin: 6px 8px 0; }\n
