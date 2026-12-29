@@ -278,7 +278,7 @@
                 scrollUnderBook(c); fitArea(); setTimeout(fitArea, 350);
             }).catch(function (err) { editing = false; alert(err.message); });
         }
-        if (cms.length === 1) return c;
+        if (cms.length === 1) { requestAnimationFrame(stickTop); return c; }
 
         function closeMenu() {
             if (menu) { menu.remove(); menu = null; }

@@ -16,13 +16,17 @@
         '.bh-panel .bh-cm .bh-text *{max-width:100%;margin-right:0!important;text-indent:0!important;white-space:normal!important}' +
         '.bh-panel .bh-cm .bh-text p,.bh-panel .bh-cm .bh-text div,.bh-panel .bh-editing .re-editor p{margin:0 0 .2em!important}' +
         // शीर्षक पट्टी स्क्रोल नहुने (sticky): त्यसका लागि track मा overflow राख्नु हुँदैन, छानिएको slide मात्र देखिने
-        '.bh-panel .bh-cm .bh-track{display:block;overflow:visible;height:auto!important;transition:none}.bh-panel .bh-cm .bh-slide:not(.on){display:none}' +
-        '#bookEmbedSection .bh-panel{margin-top:0}.bh-panel>.bh-card.bh-cm{padding-top:0}' +
-        '.bh-panel .bh-cm .bh-title-row{position:sticky;top:var(--bh-st,110px);z-index:5;isolation:isolate;margin:0 -10px 8px;padding:7px 10px 7px 14px;min-height:46px;box-sizing:border-box;border:0;border-radius:15px 15px 0 0;background:linear-gradient(135deg,#7a4238,#5c2f26);box-shadow:inset 0 -2px 0 #d9a86c,0 6px 12px -8px rgba(92,47,38,.6)}' +
-        '.bh-panel .bh-cm .bh-title-row h3{font-size:.95rem;line-height:1.55;color:#fff6ec;letter-spacing:.01em}' +
-        '.bh-panel .bh-cm .bh-title-row h3::before{content:"";display:inline-block;width:6px;height:6px;margin-right:8px;vertical-align:middle;background:#e8bd82;transform:rotate(45deg)}' +
-        '.bh-panel .bh-cm .bh-title-row .bh-more{width:32px;height:32px;color:#fff6ec;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28)}.bh-panel .bh-cm .bh-title-row .bh-more svg{width:17px;height:17px}' +
-        '@media(min-width:641px){.bh-panel .bh-cm .bh-title-row{margin-left:-16px;margin-right:-16px}}' +
+        '.bh-panel .bh-cm .bh-track{display:block;overflow:visible;height:auto!important;transition:none}.bh-panel .bh-cm .bh-slide:not(.on):not(:only-child){display:none}' +
+        '#bookEmbedSection.bk-bh #bookStick::before{top:-14px}#bookEmbedSection .bh-panel{margin-top:0}.bh-panel>.bh-card.bh-cm{padding-top:5px}' +
+        // शीर्षक पट्टी (अन्वय र व्याख्या दुवै): तलको नेभिगेसन पट्टीकै शैली
+        (function () {
+            var row = function (x) { return ['.bh-title-row', '.bh-an-row'].map(function (r) { return '.bh-panel .bh-cm ' + r + (x || ''); }).join(','); };
+            return row() + '{position:sticky;top:calc(var(--bh-st,110px) + 5px);z-index:5;box-sizing:border-box;min-height:50px;margin:0 -4px 8px;padding:6px 7px;gap:8px;border:1px solid rgba(147,84,71,.28);border-radius:14px;background:rgba(250,241,236,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 -6px 0 #fff,0 4px 12px rgba(92,47,38,.1)}' +
+                row(' h3') + '{margin:0;padding-left:5px;font-size:.95rem;line-height:1.55;color:#5c2f26}' +
+                row(' .bh-ananda') + '{font-size:1.15rem}.bh-panel .bh-cm .bh-an-title{text-align:center}' +
+                row(' button') + '{flex:0 0 36px;width:36px;min-width:36px;height:36px;border-radius:13px;color:#935447;border:1px solid transparent;border-color:rgba(151,85,72,.14) rgba(151,85,72,.45) rgba(151,85,72,.55) rgba(151,85,72,.14);background:linear-gradient(135deg,#f3edeb,#fffdfc 70%);box-shadow:inset 3px 3px 6px rgba(92,47,38,.11),inset -2px -2px 3px #fff,0 0 0 1px #fff}' +
+                row(' button svg') + '{width:18px;height:18px;stroke-width:2.2}';
+        })() +
         (function () {
             var both = function (sel) { return ['.bh-panel .bh-cm .bh-text', '.be .be-doc'].map(function (r) { return r + sel; }).join(','); };
             return both('') + '{font-family:Eczar,"Noto Serif Devanagari",serif!important;font-size:17px!important;line-height:1.75!important;text-align:left;color:#241a16;overflow-wrap:anywhere}' +
