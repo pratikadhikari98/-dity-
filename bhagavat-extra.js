@@ -157,19 +157,26 @@
         box.appendChild(f);
     }
 
+    // + बटन हरेक शीर्षकको कलमको अगाडि; थिच्दा मात्र फारम खुल्छ (खाली कार्ड देखिँदैन)
     function adminBox(panel, BH) {
-        panel.querySelectorAll('.bh-adm').forEach(function (x) { x.remove(); });
+        panel.querySelectorAll('.bh-adm, .bh-add').forEach(function (x) { x.remove(); });
         if (!creds()) return;
-        var box = el('div', '', 'bh-card bh-adm'), plus = el('button', '+', 'bh-plus');
-        plus.title = 'व्याख्या थप्ने वा हटाउने'; plus.setAttribute('aria-label', plus.title); plus.setAttribute('aria-expanded', 'false');
-        plus.addEventListener('click', function () {
+        var box = el('div', '', 'bh-card bh-adm'); box.style.display = 'none';
+        function toggle() {
             var open = box.querySelector('.bh-form');
             if (open) open.remove(); else form(box, BH);
-            plus.setAttribute('aria-expanded', String(!open));
-        });
-        box.appendChild(plus);
-        var cm = panel.querySelector('.bh-cm');
-        panel.insertBefore(box, cm);
+            box.style.display = open ? 'none' : '';
+            if (!open) box.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        }
+        function plus() {
+            var p = el('button', '+', 'bh-more bh-add'); p.type = 'button';
+            p.title = 'व्याख्या थप्ने वा हटाउने'; p.setAttribute('aria-label', p.title);
+            p.style.fontSize = '1.4rem'; p.addEventListener('click', toggle); return p;
+        }
+        panel.querySelectorAll('.bh-acts').forEach(function (acts) { acts.insertBefore(plus(), acts.querySelector('.bh-edit') || acts.firstChild); });
+        var row = panel.querySelector('.bh-an-row');
+        if (row) row.insertBefore(plus(), row.querySelector('.bh-an-pen') || row.lastChild);
+        panel.insertBefore(box, panel.querySelector('.bh-cm'));
     }
 
     // editor ले बनाएको HTML ढाँचासहित, पुरानो सादा पाठ जस्ताको तस्तै
@@ -191,7 +198,6 @@
         var BH = window.BH, panel = document.querySelector('.bh-panel');
         var row = panel && panel.querySelector('.bh-an-row');
         if (!row || !BH || !BH.cur) return;
-        adminBox(panel, BH);
         var card = row.parentNode, n = BH.sel, s = BH.cur.s, a = BH.cur.a;
         card.classList.add('bh-anv');
         Array.prototype.slice.call(card.children).forEach(function (c) {
@@ -218,8 +224,9 @@
                     }
                 });
             });
-            row.appendChild(pen);
+            row.insertBefore(pen, row.querySelector('.bh-nav:last-of-type'));
         }
+        adminBox(panel, BH);
         if (own) { show(body, own.text); return; }
         body.textContent = 'लोड हुँदैछ…';
         fetch(RAW + 'full-' + s + '-' + a + '-' + n + '.json').then(function (r) { if (!r.ok) throw 0; return r.json(); })
