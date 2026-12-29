@@ -25,7 +25,7 @@
                 // पछाडि पृष्ठभूमिकै रङ (पाठको सेतो भाग सरेको नदेखियोस्), त्यसमाथि पट्टी
                 row('::before') + '{content:"";position:absolute;z-index:-2;top:-1px;bottom:-1px;left:calc(50% - 50vw);width:100vw;background:#faf1ec}' +
                 row('::after') + '{content:"";position:absolute;z-index:-1;inset:-1px;border:1px solid rgba(147,84,71,.45);border-radius:14px;background:linear-gradient(180deg,#fff,#f8f1ee)}' +
-                '@media(max-width:640px){' + row() + '{margin-left:calc(50% - 50vw + 8px);margin-right:calc(50% - 50vw + 8px)}}' +
+                '@media(max-width:640px){#bookEmbedSection .bh-panel>.bh-card.bh-cm{width:auto;margin-left:calc(50% - 50vw + 8px);margin-right:calc(50% - 50vw + 8px)}' + row() + '{margin-left:calc(50% - 50vw + 8px);margin-right:calc(50% - 50vw + 8px)}}' +
                 '.bh-panel .bh-cm .bh-an-row .bh-nav{order:1}.bh-panel .bh-cm .bh-an-row .bh-add,.bh-panel .bh-cm .bh-an-row .bh-an-pen,.bh-panel .bh-cm .bh-an-row .bh-more{order:2}' +
                 row(' h3') + '{margin:0;padding-left:5px;font-size:.95rem;line-height:1.55;color:#5c2f26}' +
                 row(' .bh-ananda') + '{font-size:1.15rem}.bh-panel .bh-cm .bh-an-title{flex:0 0 auto;text-align:left}.bh-panel .bh-cm .bh-an-num{margin-right:auto;font-size:.95rem;color:#5c2f26}' +
