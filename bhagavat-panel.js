@@ -294,7 +294,7 @@
                 it.addEventListener('click', function (e) { e.stopPropagation(); closeMenu(); go(i); });
                 menu.appendChild(it);
             });
-            c.appendChild(menu); btn.setAttribute('aria-expanded', 'true');
+            (btn.closest('.bh-title-row,.bh-an-row') || c).appendChild(menu); btn.setAttribute('aria-expanded', 'true');
             setTimeout(function () { document.addEventListener('click', closeMenu); }, 0);
         }
         fitHeight = function (instant) {
