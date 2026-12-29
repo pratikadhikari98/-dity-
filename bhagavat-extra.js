@@ -21,12 +21,16 @@
         // शीर्षक पट्टी (अन्वय र व्याख्या दुवै): तलको नेभिगेसन पट्टीकै शैली
         (function () {
             var row = function (x) { return ['.bh-title-row', '.bh-an-row'].map(function (r) { return '.bh-panel .bh-cm ' + r + (x || ''); }).join(','); };
-            return row() + '{position:sticky;top:calc(var(--bh-st,110px) - 1px);z-index:5;box-sizing:border-box;min-height:50px;margin:0 -8px 0;padding:6px 7px;gap:8px;border:1px solid rgba(147,84,71,.45);border-radius:14px;background:linear-gradient(180deg,#fff,#f8f1ee);box-shadow:0 4px 10px -6px rgba(92,47,38,.25)}' +
+            return row() + '{position:sticky;top:calc(var(--bh-st,110px) - 1px);z-index:5;box-sizing:border-box;min-height:50px;margin:0 -8px 0;padding:6px 7px;gap:8px;border:1px solid transparent;background:none}' +
+                // पछाडि पृष्ठभूमिकै रङ (पाठको सेतो भाग सरेको नदेखियोस्), त्यसमाथि पट्टी
+                row('::before') + '{content:"";position:absolute;z-index:-2;top:-1px;bottom:-1px;left:calc(50% - 50vw);width:100vw;background:#faf1ec}' +
+                row('::after') + '{content:"";position:absolute;z-index:-1;inset:-1px;border:1px solid rgba(147,84,71,.45);border-radius:14px;background:linear-gradient(180deg,#fff,#f8f1ee)}' +
                 '@media(max-width:640px){' + row() + '{margin-left:calc(50% - 50vw + 8px);margin-right:calc(50% - 50vw + 8px)}}' +
+                '.bh-panel .bh-cm .bh-an-row .bh-nav{order:1}.bh-panel .bh-cm .bh-an-row .bh-add,.bh-panel .bh-cm .bh-an-row .bh-an-pen,.bh-panel .bh-cm .bh-an-row .bh-more{order:2}' +
                 row(' h3') + '{margin:0;padding-left:5px;font-size:.95rem;line-height:1.55;color:#5c2f26}' +
-                row(' .bh-ananda') + '{font-size:1.15rem}.bh-panel .bh-cm .bh-an-title{text-align:center}' +
-                row(' .bh-more') + ',' + row(' .bh-nav') + '{flex:0 0 36px;width:36px;min-width:36px;height:36px;border-radius:13px;color:#935447;border:1px solid transparent;border-color:rgba(151,85,72,.14) rgba(151,85,72,.45) rgba(151,85,72,.55) rgba(151,85,72,.14);background:linear-gradient(135deg,#f3edeb,#fffdfc 70%);box-shadow:inset 3px 3px 6px rgba(92,47,38,.11),inset -2px -2px 3px #fff,0 0 0 1px #fff}' +
-                row(' .bh-more svg') + '{width:18px;height:18px;stroke-width:2.2}';
+                row(' .bh-ananda') + '{font-size:1.15rem}.bh-panel .bh-cm .bh-an-title{flex:0 0 auto;text-align:left}.bh-panel .bh-cm .bh-an-num{margin-right:auto;font-size:.95rem;color:#5c2f26}' +
+                row(' .bh-more') + ',' + row(' .bh-nav') + ',' + row(' .bh-an-pen') + '{margin:0;display:inline-flex;align-items:center;justify-content:center;padding:0;flex:0 0 36px;width:36px;min-width:36px;height:36px;border-radius:13px;color:#935447;border:1px solid transparent;border-color:rgba(151,85,72,.14) rgba(151,85,72,.45) rgba(151,85,72,.55) rgba(151,85,72,.14);background:linear-gradient(135deg,#f3edeb,#fffdfc 70%);box-shadow:inset 3px 3px 6px rgba(92,47,38,.11),inset -2px -2px 3px #fff,0 0 0 1px #fff}' +
+                row(' .bh-more svg') + ',' + row(' .bh-an-pen svg') + '{width:18px;height:18px;stroke-width:2.2}';
         })() +
         (function () {
             var both = function (sel) { return ['.bh-panel .bh-cm .bh-text', '.be .be-doc'].map(function (r) { return r + sel; }).join(','); };
@@ -41,8 +45,7 @@
         '.bh-anv .bh-anv-body,.bh-anv .bh-anv-body *{text-align:justify!important}' +   /* दुवै किनारा बराबर; ब्राकेट नटुक्रियोस् भनी शब्दबीच खाली बढ्न सक्छ */
         '.bh-anv-body{white-space:pre-line;line-height:1.9;overflow-wrap:anywhere}' +
         '.bh-anv,.bh-anv .bh-anv-body,.bh-anv h3{font-family:Eczar,"Noto Serif Devanagari",serif!important}' +
-        '.bh-panel .bh-anv .bh-an-row{padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid #f0ddd3}' +
-        '.bh-panel .bh-anv .bh-an-title h3{margin:0;font-size:1.1rem;color:#5c2f26}.bh-anv small{display:block;margin-top:8px;opacity:.7}';
+        '.bh-anv small{display:block;margin-top:8px;opacity:.7}';
     document.head.append(font, css);
 
     function plain(h) {
