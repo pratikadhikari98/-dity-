@@ -25,7 +25,7 @@
                 // पछाडि पृष्ठभूमिकै रङ (पाठको सेतो भाग सरेको नदेखियोस्), त्यसमाथि पट्टी
                 row('::before') + '{content:"";position:absolute;z-index:-2;pointer-events:none;top:-1px;bottom:15px;left:-9px;right:-9px;background:#faf1ec}' +
                 row('::after') + '{content:"";position:absolute;z-index:-1;inset:-1px;border:1px solid rgba(147,84,71,.45);border-radius:14px;background:linear-gradient(180deg,#fff,#f8f1ee)}' +
-                '#bookEmbedSection .bh-panel>.bh-card.bh-cm{padding-left:0;padding-right:0;border-radius:16px 16px 0 0}' + row() + '{margin-left:-10px;margin-right:-10px}.bh-panel .bh-cm .bh-slide{padding-left:10px;padding-right:10px}' +
+                '#bookEmbedSection .bh-panel>.bh-card.bh-cm{padding-left:0;padding-right:0;border-radius:16px 16px 0 0}' + row() + '{margin-left:-10px;margin-right:-10px;margin-bottom:8px}' + row('::before') + '{bottom:-9px}.bh-panel .bh-cm .bh-slide{padding-left:10px;padding-right:10px}' +
                 '.bh-panel .bh-cm .bh-an-row .bh-nav{order:1}.bh-panel .bh-cm .bh-an-row .bh-add,.bh-panel .bh-cm .bh-an-row .bh-an-pen,.bh-panel .bh-cm .bh-an-row .bh-more{order:2}' +
                 '.bh-panel .bh-cm .bh-slide .bh-text,.bh-panel .bh-cm .bh-slide .bh-anv-body{padding-top:8px}' +
                 row(' h3') + '{margin:0;padding-left:5px;font-size:.95rem;line-height:1.55;color:#5c2f26}' +
