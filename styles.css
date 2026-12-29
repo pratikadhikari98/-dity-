@@ -1304,8 +1304,8 @@ html[data-vs="book"] .news-page-inner { min-height: 100vh; }
 #bookEmbedSection.bk-bh #bookStick::before { content: ''; position: absolute; z-index: -1; top: 0; bottom: 0; left: calc(50% - 50vw); width: 100vw; background: #faf1ec; }
 #bookEmbedSection.bk-bh .bn-row-zip .bn-btn { width: 36px; height: 36px; flex-basis: 36px; border-radius: 13px; }
 /* तलको पट्टीमुनि अक्षर नदेखियोस्: सिधा (गोलो नभएको) पृष्ठभूमि */
-#bookNav.bn-wrap { max-width: none; background: #faf1ec; box-shadow: 0 -4px 12px rgba(92,47,38,.12); }
+#bookNav.bn-wrap { max-width: none; background: #faf1ec; box-shadow: 0 4px 12px rgba(92,47,38,.08); }
 #bookNav.bn-wrap > .bn-row, #bookNav.bn-wrap > .bn-panel { max-width: 560px; margin-left: auto; margin-right: auto; }
 /* तलको पट्टी: दुवै छेउ नछुने, अलि माथि उठेको, हल्का ब्लर र पारदर्शी पृष्ठभूमि */
-#bookNav.bn-wrap { left: 8px; right: 8px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); padding: 8px; border-radius: 14px; background: rgba(250,241,236,.62); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+#bookNav.bn-wrap { left: 8px; right: 8px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); padding: 8px; border-radius: 14px; background: rgba(250,241,236,.3); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 #bookNav.bn-wrap.bn-hide { transform: translateY(calc(100% + 24px)); }
