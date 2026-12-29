@@ -11,7 +11,7 @@
         '.bh-adm{text-align:right}.bh-form{text-align:left;margin-top:10px}.bh-form input,.bh-form textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px;margin:4px 0;border:1px solid #c9ab8a;border-radius:10px}' +
         '.bh-paste{min-height:9em;max-height:60vh;overflow:auto;padding:8px;margin:4px 0;border:1px solid #c9ab8a;border-radius:10px;background:#fff;white-space:pre-wrap}.bh-paste:empty:before{content:attr(data-hint);opacity:.55}' +
         '.bh-cm .bh-text ul{list-style:disc;padding-left:1.4em}.bh-cm .bh-text ol{list-style:decimal;padding-left:1.6em}.bh-cm .bh-text table{border-collapse:collapse;max-width:100%}.bh-cm .bh-text td{border:1px solid #e3c9b8;padding:4px}' +
-        '@media(max-width:640px){#bookEmbedSection .bh-panel{margin-left:-14px;margin-right:-14px}#bookEmbedSection .bh-panel>.bh-card{padding-left:10px;padding-right:10px}}' +
+        '#bookEmbedSection.bk-bh .bh-panel{width:var(--bk-w,100%);max-width:100%;margin-left:auto;margin-right:auto;position:relative;left:var(--bk-x,0px)}#bookEmbedSection .bh-panel>.bh-card{padding-left:10px;padding-right:10px}' +
         '.bh-panel .bh-cm .bh-text{text-align:left;overflow-wrap:anywhere;padding-right:4px}' +
         '.bh-panel .bh-cm .bh-text *{max-width:100%;margin-right:0!important;text-indent:0!important;white-space:normal!important}' +
         '.bh-panel .bh-cm .bh-text p,.bh-panel .bh-cm .bh-text div,.bh-panel .bh-editing .re-editor p{margin:0 0 .2em!important}' +
@@ -25,7 +25,7 @@
                 // पछाडि पृष्ठभूमिकै रङ (पाठको सेतो भाग सरेको नदेखियोस्), त्यसमाथि पट्टी
                 row('::before') + '{content:"";position:absolute;z-index:-2;pointer-events:none;top:-1px;bottom:15px;left:-9px;right:-9px;background:#faf1ec}' +
                 row('::after') + '{content:"";position:absolute;z-index:-1;inset:-1px;border:1px solid rgba(147,84,71,.45);border-radius:14px;background:linear-gradient(180deg,#fff,#f8f1ee)}' +
-                '@media(max-width:640px){#bookEmbedSection .bh-panel>.bh-card.bh-cm{width:auto;margin-left:calc(50% - 50vw + 8px);margin-right:calc(50% - 50vw + 8px)}' + row() + '{margin-left:calc(50% - 50vw + 8px);margin-right:calc(50% - 50vw + 8px)}}' +
+                '#bookEmbedSection .bh-panel>.bh-card.bh-cm{padding-left:0;padding-right:0;border-radius:16px 16px 0 0}' + row() + '{margin-left:-10px;margin-right:-10px}.bh-panel .bh-cm .bh-slide{padding-left:10px;padding-right:10px}' +
                 '.bh-panel .bh-cm .bh-an-row .bh-nav{order:1}.bh-panel .bh-cm .bh-an-row .bh-add,.bh-panel .bh-cm .bh-an-row .bh-an-pen,.bh-panel .bh-cm .bh-an-row .bh-more{order:2}' +
                 '.bh-panel .bh-cm .bh-slide .bh-text,.bh-panel .bh-cm .bh-slide .bh-anv-body{padding-top:8px}' +
                 row(' h3') + '{margin:0;padding-left:5px;font-size:.95rem;line-height:1.55;color:#5c2f26}' +

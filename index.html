@@ -1094,6 +1094,9 @@ document.addEventListener('click', function(e){
             scale = Math.min(scale, Math.max(0.4, (window.innerHeight * 0.55 - navH) / 420));
         }
         wrap.style.transform = 'scale(' + scale + ')';
+        // व्याख्या/अन्वय कार्ड खुला किताबकै चौडाइ र बीचमा (खुला किताब बीचभन्दा ५ एकाइ बायाँ पर्छ)
+        sec.style.setProperty('--bk-w', Math.round(596 * scale) + 'px');
+        sec.style.setProperty('--bk-x', (-5 * scale).toFixed(1) + 'px');
         host.style.height = Math.round(420 * scale) + 'px';
         // उचाइ एकैपटक बदलिन्छ (लेआउट एनिमेसन छैन); नियन्त्रण पट्टी चाहिँ पुरानो ठाउँबाट सहज (GPU) रूपमा आइपुग्छ
         if (nav && ev && ev.type === 'change') { window.bookNavFlip(null, before); }
@@ -2179,7 +2182,7 @@ if ('serviceWorker' in navigator) {
 <script src="bhagavat-panel.js?v=20261229f"></script>
 <script src="bhagavat-editor.js?v=9"></script>
 <script src="bn-float.js?v=1"></script>
-<script src="bhagavat-extra.js?v=20261229o"></script>
+<script src="bhagavat-extra.js?v=20261229q"></script>
 <script src="picker.js?v=2"></script>
 <script>
 /* किताब पट्टी: तल scroll गर्दा लुकाउने, माथि गर्दा देखाउने */
