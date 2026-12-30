@@ -289,7 +289,7 @@
             if (menu) { closeMenu(); return; }
             menu = el('div', 'bh-menu'); menu.setAttribute('role', 'listbox');
             cms.forEach(function (m, i) {
-                var it = el('button', 'bh-menu-it' + (i === idx ? ' on' : ''), (i === idx ? '✓ ' : '') + (m.name || 'व्याख्या'));
+                var it = el('button', 'bh-menu-it' + (i === idx ? ' on' : ''), (m.name || 'व्याख्या'));
                 it.type = 'button'; it.setAttribute('role', 'option');
                 it.addEventListener('click', function (e) { e.stopPropagation(); closeMenu(); go(i); });
                 menu.appendChild(it);
