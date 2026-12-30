@@ -1,6 +1,7 @@
 /* किताब नियन्त्रण: शास्त्री पोर्टलको जस्तै कुनामा टाँसिने गोलो ☰ बटन र लहरै खुल्ने सूची */
 (function () {
   var nav = document.getElementById('bookNav'); if (!nav) return;
+  var SLIDER = false;   // पाना slider अहिले लुकाइएको; पछि true गर्दा फर्किन्छ
   var css = document.createElement('style');
   css.textContent = [
     // पट्टीबाट पाना सार्ने slider मात्र; बाँकी बटन लहरे सूचीमा
@@ -66,8 +67,8 @@
     if (m) m.classList.toggle('on', document.getElementById('bnMark').classList.contains('is-on'));
   }
   function show(on) {
-    menu.hidden = !on; box.classList.toggle('open', on); btn.setAttribute('aria-expanded', String(on)); nav.classList.toggle('bnf-open', on); nav.classList.remove('bn-hide');
-    if (on) { sync(); place(); window.dispatchEvent(new Event('resize')); }
+    menu.hidden = !on; box.classList.toggle('open', on); btn.setAttribute('aria-expanded', String(on)); nav.classList.toggle('bnf-open', on && SLIDER); nav.classList.remove('bn-hide');
+    if (on) { sync(); if (SLIDER) { place(); window.dispatchEvent(new Event('resize')); } }
   }
 
   var KEY = 'bnFabCorner', corner = 'br', start = null, moved = false;
