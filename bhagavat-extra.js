@@ -27,6 +27,10 @@
                 row('::after') + '{content:"";position:absolute;z-index:-1;inset:-1px;border:1px solid rgba(147,84,71,.45);border-radius:14px;background:linear-gradient(180deg,#fff,#f8f1ee)}' +
         // पाठको दुवैतिर बराबर खाली ठाउँ
         '#bookEmbedSection .bh-panel .bh-cm .bh-slide .bh-text,#bookEmbedSection .bh-panel .bh-cm .bh-slide .bh-anv-body{padding-left:0!important;padding-right:0!important;text-align:justify!important;text-align-last:auto}' +
+        // व्याख्या/अन्वय छान्ने कार्ड: पट्टीका आइकनकै शैली
+        '.bh-panel .bh-cm .bh-menu{padding:7px;border:1px solid rgba(147,84,71,.45);border-radius:14px;background:linear-gradient(180deg,#fff,#f8f1ee);box-shadow:0 10px 24px -8px rgba(92,47,38,.4)}' +
+        '.bh-panel .bh-cm .bh-menu .bh-menu-it{margin:0 0 7px;padding:9px 13px;border-radius:13px;color:#935447;border:1px solid transparent;border-color:rgba(151,85,72,.14) rgba(151,85,72,.45) rgba(151,85,72,.55) rgba(151,85,72,.14);background:linear-gradient(135deg,#f3edeb,#fffdfc 70%);box-shadow:inset 3px 3px 6px rgba(92,47,38,.11),inset -2px -2px 3px #fff,0 0 0 1px #fff}.bh-panel .bh-cm .bh-menu .bh-menu-it:last-child{margin-bottom:0}' +
+        '.bh-panel .bh-cm .bh-menu .bh-menu-it.on{background:linear-gradient(135deg,#ecdcd5,#f8efeb 70%);color:#5c2f26;font-weight:700}' +
         // भागवत पृष्ठको पृष्ठभूमि सेतो
         'body:has(#bookEmbedSection.bk-bh:not([style*="display: none"])),body:has(#bookEmbedSection.bk-bh:not([style*="display: none"])) main,#bookEmbedSection.bk-bh{background:#fff!important}' +
         '#bookEmbedSection.bk-bh #bookStick{background:#fff!important}#bookEmbedSection.bk-bh #bookStick::before,#bookEmbedSection .bh-panel .bh-cm .bh-title-row::before,#bookEmbedSection .bh-panel .bh-cm .bh-an-row::before{background:#fff!important}' +
