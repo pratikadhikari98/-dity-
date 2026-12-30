@@ -290,6 +290,13 @@
             menu = el('div', 'bh-menu'); menu.setAttribute('role', 'listbox');
             cms.forEach(function (m, i) {
                 var it = el('button', 'bh-menu-it' + (i === idx ? ' on' : ''), (m.name || 'व्याख्या'));
+            // feather आइकन (MIT): अन्वयमा align-left, व्याख्यामा file-text, छानिएकोमा check
+            var anv = (m.name || '').indexOf('अन्वय') === 0, ic = function (d, c) { return '<svg class="' + (c || '') + '" viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>'; };
+            var label = document.createElement('span'); label.textContent = it.textContent;
+            it.innerHTML = ic(anv ? '<path d="M17 10H3M21 6H3M21 14H3M17 18H3"/>' : '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>');
+            it.appendChild(label);
+            if (i === idx) it.insertAdjacentHTML('beforeend', ic('<path d="M20 6L9 17l-5-5"/>', 'bh-ck'));
+            if (anv) it.classList.add('bh-first');
                 it.type = 'button'; it.setAttribute('role', 'option');
                 it.addEventListener('click', function (e) { e.stopPropagation(); closeMenu(); go(i); });
                 menu.appendChild(it);

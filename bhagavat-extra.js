@@ -27,13 +27,13 @@
                 row('::after') + '{content:"";position:absolute;z-index:-1;inset:-1px;border:1px solid rgba(147,84,71,.45);border-radius:14px;background:linear-gradient(180deg,#fff,#f8f1ee)}' +
         // पाठको दुवैतिर बराबर खाली ठाउँ
         '#bookEmbedSection .bh-panel .bh-cm .bh-slide .bh-text,#bookEmbedSection .bh-panel .bh-cm .bh-slide .bh-anv-body{padding-left:0!important;padding-right:0!important;text-align:justify!important;text-align-last:auto}' +
-        // व्याख्या/अन्वय छान्ने कार्ड: सफा सूची, छानिएकोमा गोलो ✓
-        '.bh-panel .bh-cm .bh-menu{left:0;right:0;max-width:none;padding:4px 14px;border:1px solid rgba(147,84,71,.3);border-radius:16px;background:#fff;box-shadow:0 18px 36px -14px rgba(92,47,38,.38)}' +
-        '.bh-panel .bh-cm .bh-menu .bh-menu-it{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 2px;border-radius:0;background:none;color:#4a3a36;font-size:.92rem;border-bottom:1px solid #f1e6e1}' +
-        '.bh-panel .bh-cm .bh-menu .bh-menu-it:last-child{border-bottom:0}' +
-        '.bh-panel .bh-cm .bh-menu .bh-menu-it::after{content:"";flex:0 0 20px;width:20px;height:20px;box-sizing:border-box;border-radius:50%;border:1.5px solid #d9c3bb}' +
-        '.bh-panel .bh-cm .bh-menu .bh-menu-it.on{background:none;color:#935447;font-weight:700}' +
-        '.bh-panel .bh-cm .bh-menu .bh-menu-it.on::after{content:"✓";border:0;background:#935447;color:#fff;font-size:12px;line-height:20px;text-align:center}' +
+        // व्याख्या/अन्वय छान्ने सूची: feather आइकनसहितको context menu शैली
+        '.bh-panel .bh-cm .bh-menu{right:0;left:auto;width:max-content;min-width:230px;max-width:100%;padding:8px;border:0;border-radius:10px;background:#fff;box-shadow:0 10px 20px rgba(64,64,64,.15),0 0 0 1px rgba(64,64,64,.07)}' +
+        '.bh-panel .bh-cm .bh-menu .bh-menu-it{position:relative;display:flex;align-items:center;gap:10px;margin:0;padding:8px 36px 8px 8px;border-radius:8px;background:#fff;color:#3a3c42;font-size:.9rem;font-weight:400}' +
+        '.bh-panel .bh-cm .bh-menu .bh-menu-it:hover,.bh-panel .bh-cm .bh-menu .bh-menu-it:active{background:#f1f3f7}' +
+        '.bh-panel .bh-cm .bh-menu .bh-menu-it svg{flex:0 0 20px;width:20px;height:20px;fill:none;stroke:#898c94;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}' +
+        '.bh-panel .bh-cm .bh-menu .bh-menu-it svg.bh-ck{position:absolute;right:8px;stroke:#935447}' +
+        '.bh-panel .bh-cm .bh-menu .bh-menu-it.bh-first{margin-bottom:17px}.bh-panel .bh-cm .bh-menu .bh-menu-it.bh-first::after{content:"";position:absolute;left:-8px;right:-8px;bottom:-9px;height:1px;background:#ddd}' +
         // भागवत पृष्ठको पृष्ठभूमि सेतो
         'body:has(#bookEmbedSection.bk-bh:not([style*="display: none"])),body:has(#bookEmbedSection.bk-bh:not([style*="display: none"])) main,#bookEmbedSection.bk-bh{background:#fff!important}' +
         '#bookEmbedSection.bk-bh #bookStick{background:#fff!important}#bookEmbedSection.bk-bh #bookStick::before,#bookEmbedSection .bh-panel .bh-cm .bh-title-row::before,#bookEmbedSection .bh-panel .bh-cm .bh-an-row::before{background:#fff!important}' +
