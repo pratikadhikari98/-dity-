@@ -25,6 +25,8 @@
                 // पछाडि पृष्ठभूमिकै रङ (पाठको सेतो भाग सरेको नदेखियोस्), त्यसमाथि पट्टी
                 row('::before') + '{content:"";position:absolute;z-index:-2;pointer-events:none;top:-1px;bottom:15px;left:-9px;right:-9px;background:#faf1ec}' +
                 row('::after') + '{content:"";position:absolute;z-index:-1;inset:-1px;border:1px solid rgba(147,84,71,.45);border-radius:14px;background:linear-gradient(180deg,#fff,#f8f1ee)}' +
+        // पाठको दुवैतिर बराबर खाली ठाउँ
+        '#bookEmbedSection .bh-panel .bh-cm .bh-slide .bh-text,#bookEmbedSection .bh-panel .bh-cm .bh-slide .bh-anv-body{padding-left:0!important;padding-right:0!important;text-align:justify!important;text-align-last:auto}' +
         // भागवत पृष्ठको पृष्ठभूमि सेतो
         'body:has(#bookEmbedSection.bk-bh:not([style*="display: none"])),body:has(#bookEmbedSection.bk-bh:not([style*="display: none"])) main,#bookEmbedSection.bk-bh{background:#fff!important}' +
         '#bookEmbedSection.bk-bh #bookStick{background:#fff!important}#bookEmbedSection.bk-bh #bookStick::before,#bookEmbedSection .bh-panel .bh-cm .bh-title-row::before,#bookEmbedSection .bh-panel .bh-cm .bh-an-row::before{background:#fff!important}' +
