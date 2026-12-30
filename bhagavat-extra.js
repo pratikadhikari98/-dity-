@@ -25,6 +25,9 @@
                 // पछाडि पृष्ठभूमिकै रङ (पाठको सेतो भाग सरेको नदेखियोस्), त्यसमाथि पट्टी
                 row('::before') + '{content:"";position:absolute;z-index:-2;pointer-events:none;top:-1px;bottom:15px;left:-9px;right:-9px;background:#faf1ec}' +
                 row('::after') + '{content:"";position:absolute;z-index:-1;inset:-1px;border:1px solid rgba(147,84,71,.45);border-radius:14px;background:linear-gradient(180deg,#fff,#f8f1ee)}' +
+        // भागवत पृष्ठको पृष्ठभूमि सेतो
+        'body:has(#bookEmbedSection.bk-bh:not([style*="display: none"])),body:has(#bookEmbedSection.bk-bh:not([style*="display: none"])) main,#bookEmbedSection.bk-bh{background:#fff!important}' +
+        '#bookEmbedSection.bk-bh #bookStick{background:#fff!important}#bookEmbedSection.bk-bh #bookStick::before,#bookEmbedSection .bh-panel .bh-cm .bh-title-row::before,#bookEmbedSection .bh-panel .bh-cm .bh-an-row::before{background:#fff!important}' +
                 '#bookEmbedSection .bh-panel>.bh-card.bh-cm{padding-left:0;padding-right:0;border-radius:0;background:transparent}' + row() + '{margin-left:-10px;margin-right:-10px;margin-bottom:8px}' + row('::before') + '{bottom:-9px}.bh-panel .bh-cm .bh-slide{padding-left:10px;padding-right:10px}' +
                 '.bh-panel .bh-cm .bh-an-row .bh-nav{order:1}.bh-panel .bh-cm .bh-an-row .bh-add,.bh-panel .bh-cm .bh-an-row .bh-an-pen,.bh-panel .bh-cm .bh-an-row .bh-more{order:2}' +
                 '.bh-panel .bh-cm .bh-slide .bh-text,.bh-panel .bh-cm .bh-slide .bh-anv-body{padding-top:8px}' +
