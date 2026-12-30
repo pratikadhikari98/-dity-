@@ -2085,7 +2085,8 @@ if ('serviceWorker' in navigator) {
   function zipMove(e) {
     var K = maxK(); if (!K) return;
     var r = zip.getBoundingClientRect();
-    var fr = Math.max(0, Math.min(1, (e.clientX - r.left - 20) / Math.max(1, r.width - 40)));
+    var up = r.height > r.width;   // ठाडो slider
+    var fr = Math.max(0, Math.min(1, ((up ? e.clientY - r.top : e.clientX - r.left) - 20) / Math.max(1, (up ? r.height : r.width) - 40)));
     setPos(fr);
     var k = Math.round(fr * K);
     if (k !== dragK) { dragK = k; goK(k); }
@@ -2181,7 +2182,7 @@ if ('serviceWorker' in navigator) {
 </script>
 <script src="bhagavat-panel.js?v=20261229f"></script>
 <script src="bhagavat-editor.js?v=9"></script>
-<script src="bn-float.js?v=5"></script>
+<script src="bn-float.js?v=6"></script>
 <script src="bhagavat-extra.js?v=20261229s"></script>
 <script src="picker.js?v=2"></script>
 <script>

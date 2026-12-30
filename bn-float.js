@@ -8,6 +8,7 @@
     'body #bookNav#bookNav{position:fixed!important;z-index:60;max-width:340px!important;margin:0!important;transform:none!important}',
     'body #bookNav#bookNav .bn-row>:not(.bn-zip){display:none!important}body #bookNav#bookNav .bn-row::before,body #bookNav#bookNav .bn-row::after{display:none}',
     'body #bookNav#bookNav .bn-row{background:#faf1ec!important;padding-left:14px;padding-right:14px}',
+    'body #bookNav#bookNav .bn-zip-pull svg{transform:rotate(-90deg)}',
     // समाचारका आइकनजस्तै रेखा आफैँ कोरिने animation
     '.nav-fab-ico svg *,.nav-fab-i svg *{stroke-dasharray:20;animation:nf-draw 3.2s ease-in-out infinite}',
     '@keyframes nf-draw{0%{stroke-dashoffset:20}35%,80%{stroke-dashoffset:0}100%{stroke-dashoffset:-20}}',
@@ -21,7 +22,7 @@
     '.nav-fab-i{position:absolute;display:flex;transition:transform .3s,opacity .2s}.nav-fab-i-close{opacity:0;transform:rotate(-90deg) scale(.6)}',
     '.nav-fab.open .nav-fab-i-menu{opacity:0;transform:rotate(90deg) scale(.6)}.nav-fab.open .nav-fab-i-close{opacity:1;transform:none}',
     '.nav-fab-menu{position:absolute;display:flex;flex-direction:column;gap:10px}.nav-fab-menu[hidden]{display:none}',
-    '.nav-fab[data-corner^="b"] .nav-fab-menu{bottom:calc(100% + 12px)}.nav-fab[data-corner^="t"] .nav-fab-menu{top:calc(100% + 76px)}',
+    '.nav-fab[data-corner^="b"] .nav-fab-menu{bottom:calc(100% + 12px)}.nav-fab[data-corner^="t"] .nav-fab-menu{top:calc(100% + 12px)}',
     '.nav-fab[data-corner$="r"] .nav-fab-menu{right:0;align-items:flex-end}.nav-fab[data-corner$="l"] .nav-fab-menu{left:0;align-items:flex-start}',
     '.nav-fab-item{display:flex;align-items:center;gap:10px;padding:7px;border:1px solid #ead9d2;border-radius:16px;cursor:pointer;color:#3d251f;font:inherit;font-size:.86rem;font-weight:700;white-space:nowrap;background:linear-gradient(135deg,#faf1ec,#fff);box-shadow:3px 3px 8px -1px rgba(92,47,38,.18),8px 8px 16px -5px rgba(92,47,38,.18);animation:navFabIn .3s backwards}',
     '.nav-fab-ico{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:#935447;background:#faf1ec;box-shadow:inset 2px 2px 4px rgba(92,47,38,.14),inset -2px -2px 4px #fff}',
@@ -50,12 +51,13 @@
     menu.appendChild(b);
   });
   box.querySelectorAll('svg *').forEach(function (e) { e.setAttribute('pathLength', '20'); });
-  function place() {   // तेर्सो slider आइकनहरूको माथि
-    var bottom = corner[0] === 'b', m = menu.getBoundingClientRect();
-    var w = Math.min(document.documentElement.clientWidth - 28, 340), side = corner[1] === 'r' ? 'right' : 'left';
-    [['top', bottom ? 'auto' : '130px'], ['bottom', bottom ? (innerHeight - m.top + 10) + 'px' : 'auto'], ['left', 'auto'], ['right', 'auto'], [side, '14px']]
-      .forEach(function (p) { nav.style.setProperty(p[0], p[1], 'important'); });
-    nav.style.setProperty('width', w + 'px', 'important');
+  function place() {   // ठाडो (९०° घुमाइएको) slider आइकनहरूको छेउमा
+    var m = menu.getBoundingClientRect(), right = corner[1] === 'r', L = Math.max(220, Math.round(m.height));
+    var set = function (p, v) { nav.style.setProperty(p, v, 'important'); };
+    set('width', L + 'px'); set('right', 'auto'); set('bottom', 'auto');
+    var H = nav.offsetHeight, cx = right ? m.right - 48 - 14 - H / 2 : m.left + 48 + 14 + H / 2;
+    var cy = corner[0] === 'b' ? m.bottom - L / 2 : m.top + L / 2;
+    set('left', (cx - L / 2) + 'px'); set('top', (cy - H / 2) + 'px'); set('transform', 'rotate(90deg)');
   }
   function sync() {
     var m = menu.querySelector('[data-for="bnMark"]');
